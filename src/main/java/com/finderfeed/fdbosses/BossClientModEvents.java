@@ -172,6 +172,21 @@ public class BossClientModEvents {
     public static void registerClientExtensions(RegisterClientExtensionsEvent event){
 
         event.registerItem(FDModelItemRenderer.createExtensions(FDModelItemRendererOptions.create()
+                .addModel(BossModels.NETZACH_REVOLVER, RenderType.entityCutoutNoCull(FDBosses.location("textures/item/netzach_revolver.png")))
+                .setScale((itemDisplayContext -> {
+                    return 1f;
+                }))
+                .addTranslation(itemDisplayContext -> {
+                    return new Vector3f(0,0,0);
+                })
+                .addRotation3((itemDisplayContext -> {
+                    return new Vector3f(0, 180, 0);
+                }))
+
+
+        ), BossItems.NETZACH_REVOLVER.get());
+
+        event.registerItem(FDModelItemRenderer.createExtensions(FDModelItemRendererOptions.create()
                 .addModel(FDItemModelOptions.builder()
                         .modelInfo(BossModels.DIVINE_GEAR)
                         .renderType((ctx,item)->{

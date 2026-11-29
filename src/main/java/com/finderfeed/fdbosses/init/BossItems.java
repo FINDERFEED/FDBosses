@@ -26,7 +26,6 @@ public class BossItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.createItems(FDBosses.MOD_ID);
 
     public static final Supplier<Item> DEBUG_STICK = ITEMS.register("debug",()->new DebugStick(new Item.Properties()));
-    public static final Supplier<Item> TRAIN_PATH_EDITOR = ITEMS.register("train_path_editor",()->new TrainPathEditor(new Item.Properties().stacksTo(1)));
 
     public static final Supplier<Item> MALKUTH_CANNON_REPAIR_MATERIAL_ICE = ITEMS.register("malkuth_cannon_repair_material_ice",()->new Item(new Item.Properties()));
     public static final Supplier<Item> MALKUTH_CANNON_REPAIR_MATERIAL_FIRE = ITEMS.register("malkuth_cannon_repair_material_fire",()->new Item(new Item.Properties()));
@@ -107,6 +106,8 @@ public class BossItems {
 
     public static final Supplier<Item> DIVINE_GEAR = ITEMS.register("divine_gear",
             ()->new DivineGearItem(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1)));
+
+    public static final Supplier<Item> NETZACH_REVOLVER = ITEMS.register("netzach_revolver",()->new Item(new Item.Properties()));
 
     public static final Supplier<Item> QLIPHOTHIC_CODEX = ITEMS.register("qliphothic_codex",
             ()->new QliphothicCodex(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1)));
