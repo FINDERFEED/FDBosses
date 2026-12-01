@@ -7,6 +7,7 @@ import com.finderfeed.fdbosses.content.items.*;
 import com.finderfeed.fdbosses.content.items.chesed.PhaseSphere;
 import com.finderfeed.fdbosses.content.items.geburah.DivineGearItem;
 import com.finderfeed.fdbosses.content.items.malkuth.MalkuthFist;
+import com.finderfeed.fdbosses.content.items.netzach.NetzachRevolverItem;
 import com.finderfeed.fdbosses.debug.DebugStick;
 import com.finderfeed.fdbosses.debug.TrainPathEditor;
 import com.finderfeed.fdbosses.FDBosses;
@@ -107,7 +108,8 @@ public class BossItems {
     public static final Supplier<Item> DIVINE_GEAR = ITEMS.register("divine_gear",
             ()->new DivineGearItem(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1)));
 
-    public static final Supplier<Item> NETZACH_REVOLVER = ITEMS.register("netzach_revolver",()->new Item(new Item.Properties()));
+    public static final Supplier<NetzachRevolverItem> NETZACH_REVOLVER = ITEMS.register("netzach_revolver",
+            ()->new NetzachRevolverItem(new Item.Properties()));
 
     public static final Supplier<Item> QLIPHOTHIC_CODEX = ITEMS.register("qliphothic_codex",
             ()->new QliphothicCodex(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1)));

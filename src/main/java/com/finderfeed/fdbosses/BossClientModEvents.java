@@ -183,7 +183,6 @@ public class BossClientModEvents {
                     return new Vector3f(0, 180, 0);
                 }))
 
-
         ), BossItems.NETZACH_REVOLVER.get());
 
         event.registerItem(FDModelItemRenderer.createExtensions(FDModelItemRendererOptions.create()

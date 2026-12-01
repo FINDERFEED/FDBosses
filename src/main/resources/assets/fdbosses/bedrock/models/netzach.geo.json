@@ -72,6 +72,11 @@
 					]
 				},
 				{
+					"name": "weapon",
+					"parent": "right_hand_1",
+					"pivot": [6, 13.5, 0]
+				},
+				{
 					"name": "head",
 					"parent": "body",
 					"pivot": [0, 24, 0],
