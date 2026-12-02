@@ -60,7 +60,12 @@ public class NetzachCaneVisualStrike extends BossSimpleProjectile implements IEn
     }
 
     @Override
-    public void onEntityHit(Entity entity){
+    protected boolean canHitEntity(Entity entity){
+        return false;
+    }
+
+    @Override
+    public void onEntityHit(Entity entity, Vec3 hitPos){
     }
 
 

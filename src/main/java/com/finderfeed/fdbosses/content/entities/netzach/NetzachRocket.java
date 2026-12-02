@@ -95,17 +95,7 @@ public class NetzachRocket extends BossSimpleProjectile {
     }
 
     @Override
-    public void processHits() {
-        Vec3 end = this.position();
-        Vec3 start = end.subtract(this.getDeltaMovement());
-        BlockHitResult hit = this.level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        if (hit.getType() == HitResult.Type.BLOCK) {
-            this.onBlockHit(hit);
-        }
-    }
-
-    @Override
-    public void onEntityHit(Entity entity) {
+    public void onEntityHit(Entity entity, Vec3 hitPos) {
     }
 
     @Override

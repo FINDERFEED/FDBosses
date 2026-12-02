@@ -54,6 +54,7 @@ import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_repair_crys
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_slash.MalkuthSlashProjectile;
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_warrior.MalkuthWarriorEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachRocket;
+import com.finderfeed.fdbosses.content.entities.netzach.revolver_bullet.NetzachRevolverBullet;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachAerialGearAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachRollingGearAttack;
@@ -467,6 +468,12 @@ public class BossEntities {
             )
             .sized(0.25F, 0.25F)
             .build("netzach_rolling_gear"));
+
+    public static final Supplier<EntityType<NetzachRevolverBullet>> NETZACH_REVOLVER_BULLET = ENTITIES.register("netzach_revolver_bullet",
+            () -> EntityType.Builder.of(NetzachRevolverBullet::new, MobCategory.MISC)
+                    .sized(0.15f, 0.15f)
+                    .updateInterval(1)
+                    .build("netzach_revolver_bullet"));
 
     public static final Supplier<EntityType<NetzachRocket>> NETZACH_ROCKET = ENTITIES.register("netzach_rocket",
             () -> EntityType.Builder.of(NetzachRocket::new, MobCategory.MISC)

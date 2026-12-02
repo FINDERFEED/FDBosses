@@ -174,7 +174,12 @@ public class NetzachAerialGearAttack extends BossSimpleProjectile implements Aut
     }
 
     @Override
-    public void onEntityHit(Entity entity) {
+    protected boolean canHitEntity(Entity entity){
+        return false;
+    }
+
+    @Override
+    public void onEntityHit(Entity entity, Vec3 hitPos) {
 
     }
 

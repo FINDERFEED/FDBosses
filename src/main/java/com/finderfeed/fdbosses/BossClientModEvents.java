@@ -76,6 +76,7 @@ import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_repair_crys
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_slash.MalkuthSlashRenderer;
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_warrior.MalkuthWarriorEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachRocket;
+import com.finderfeed.fdbosses.content.entities.netzach.revolver_bullet.NetzachRevolverBullet;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachAerialGearAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEffectOverlay;
 import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQTEOverlay;
@@ -511,6 +512,7 @@ public class BossClientModEvents {
         event.registerSpriteSet(BossParticles.GEAR.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.SMALL_GEAR.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.NETZACH_SLASH.get(), AnimatedSpriteParticle.Factory::new);
+        event.registerSpriteSet(BossParticles.NETZACH_REVOLVER_BULLET_TRAIL.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.YELLOW_SPARK.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.CANE_STRIKE.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.NETZACH_CRUSH.get(), AnimatedSpriteParticle.Factory::new);
@@ -544,6 +546,27 @@ public class BossClientModEvents {
                         .light(LightTexture.FULL_BRIGHT)
                         .build())
                 .freeRender(new NetzachQteRenderer())
+                .build());
+
+        event.registerEntityRenderer(BossEntities.NETZACH_REVOLVER_BULLET.get(), FDEntityRendererBuilder.<NetzachRevolverBullet>builder()
+                .ignoreYaw((bullet, partialTick) -> true)
+                .addLayer(FDEntityRenderLayerOptions.<NetzachRevolverBullet>builder()
+                        .model(BossModels.NETZACH_REVOLVER_BULLET)
+                        .renderType(RenderType.entityCutoutNoCull(FDBosses.location("textures/entities/netzach/netzach_revolver_bullet.png")))
+                        .transformation((bullet, matrices, partialTick) -> {
+                            matrices.translate(0, bullet.getBbHeight() / 2,0);
+                            FDRenderUtil.applyMovementMatrixRotations(matrices, bullet.getLastKnownDeltaMovement().reverse());
+                            matrices.mulPose(Axis.XP.rotationDegrees(90));
+                            matrices.mulPose(Axis.ZP.rotationDegrees(180));
+                        })
+                        .build())
+                .freeRender((bullet, yaw, partialTick, matrices, buffers, light)->{
+                    matrices.pushPose();
+                    matrices.translate(0, bullet.getBbHeight() / 2, 0);
+                    FDTrailRenderer.renderTrail(bullet, bullet.trail, buffers.getBuffer(RenderType.lightning()), matrices,
+                            0.04f, 4, 10, partialTick, new FDColor(1f, 0.8f, 0.2f, 1f), new FDColor(1f, 0.5f, 0.05f, 1f));
+                    matrices.popPose();
+                })
                 .build());
 
         event.registerEntityRenderer(BossEntities.NETZACH_ROCKET.get(), FDEntityRendererBuilder.<NetzachRocket>builder()

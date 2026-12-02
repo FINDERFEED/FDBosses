@@ -175,7 +175,7 @@ public class NetzachRollingGearAttack extends BossSimpleProjectile {
     }
 
     @Override
-    public void onEntityHit(Entity entity) {
+    public void onEntityHit(Entity entity, Vec3 hitPos) {
 
     }
 

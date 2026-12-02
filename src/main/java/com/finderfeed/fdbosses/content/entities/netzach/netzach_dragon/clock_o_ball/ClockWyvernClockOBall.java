@@ -42,10 +42,13 @@ public class ClockWyvernClockOBall extends BossSimpleProjectile {
     }
 
     @Override
-    public void onEntityHit(Entity entity) {
-        if (entity instanceof LivingEntity && entity != this.getOwner()){
-            this.explode(entity, entity.getBoundingBox().getCenter());
-        }
+    protected boolean canHitEntity(Entity entity){
+        return entity instanceof LivingEntity;
+    }
+
+    @Override
+    public void onEntityHit(Entity entity, Vec3 hitPos) {
+        this.explode(entity, hitPos);
     }
 
     @Override
