@@ -27,6 +27,9 @@
   "item.fdbosses.phase_sphere": "Phase Sphere",
   "item.fdbosses.malkuth_fist": "Emberfrost Gauntlet",
   "item.fdbosses.divine_gear": "Divine Gear",
+  "item.fdbosses.netzach_bazooka": "Netzach Bazooka",
+  "entity.fdbosses.netzach_stun_clock_o_ball": "Netzach's Stunning Clock-O-Ball",
+  "entity.fdbosses.netzach_rocket": "Netzach Rocket",
   "item.fdbosses.netzach_revolver": "Netzach Revolver",
 
   "death.attack.geburah_judgement_ball": "%s caught a stray sin in his face",

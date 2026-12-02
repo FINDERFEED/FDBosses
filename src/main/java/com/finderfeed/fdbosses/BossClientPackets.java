@@ -31,6 +31,7 @@ import com.finderfeed.fdbosses.content.entities.geburah.sins.attachment.PlayerSi
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.MalkuthAttackType;
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.MalkuthEntity;
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.MalkuthWeaknessHandler;
+import com.finderfeed.fdbosses.content.entities.netzach.NetzachEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.distorted_slam.DistortedSlamEffect;
 import com.finderfeed.fdbosses.content.entities.netzach.distorted_slam.DistortedSlamEffectHandler;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_minigame.TimeStabilizerScreen;
@@ -464,8 +465,11 @@ public class BossClientPackets {
             case BossUtil.NETZACH_PUSH_AWAY -> {
                 netzachPushAway(pos, data);
             }
+            case BossUtil.NETZACH_BAZOOKA_SHOT -> {
+                netzachBazookaShot(data);
+            }
             case BossUtil.NETZACH_CANE_STRIKE -> {
-                netzachCaneStrike(pos, Float.intBitsToFloat(data));
+                netzachCaneStrike(pos, data);
             }
             case BossUtil.NETZACH_CRUSH -> {
                 netzachCrush(pos, data);
@@ -478,6 +482,36 @@ public class BossClientPackets {
             }
             case BossUtil.CLOCK_O_BALL_EXPLOSION -> {
                 clockOBallExplosion(pos, data);
+            }
+        }
+    }
+
+    private static void netzachBazookaShot(int entityId) {
+        Level level = FDClientHelpers.getClientLevel();
+        if (level.getEntity(entityId) instanceof NetzachEntity netzach) {
+            var transform = netzach.getModelPartTransformation(netzach, "weapon", NetzachEntity.getClientModel());
+            Vec3 muzzle = netzach.position().add(FDMathUtil.vector3fToVec3(transform.transformPosition(new Vector3f())));
+            var random = level.random;
+            for (int i = 0; i < 70; i++) {
+                float spread = random.nextFloat();
+                double tilt = spread * Math.PI / 5;
+                double angle = random.nextDouble() * 2 * Math.PI;
+
+                Vector3f direction = new Vector3f((float) (Math.sin(tilt) * Math.cos(angle)),
+                        (float) (Math.sin(tilt) * Math.sin(angle)), (float) Math.cos(tilt));
+
+                transform.transformDirection(direction).mul(-1).normalize();
+                float speed = Mth.lerp(spread, 1.7f, 0.3f);
+                var spark = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                        .size(0.12f + random.nextFloat() * 0.24f)
+                        .friction(0.82f - random.nextFloat() * 0.1f)
+                        .lifetime(10 + random.nextInt(8))
+                        .xyzRotationSpeed(BossUtil.randomPlusMinus() * 20, 0, 0)
+                        .xyzRotation(random.nextFloat() * 90,0,0)
+                        .frictionAffectsRotation()
+                        .lightenedUp().alphaDecreasing().build();
+                level.addParticle(spark, true, muzzle.x, muzzle.y, muzzle.z,
+                        direction.x * speed, direction.y * speed, direction.z * speed);
             }
         }
     }

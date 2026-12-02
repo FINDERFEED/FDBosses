@@ -19,6 +19,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQteAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.time_stabilizer.TimeStabilizer;
 import com.finderfeed.fdbosses.init.BossAnims;
 import com.finderfeed.fdbosses.init.BossEntities;
+import com.finderfeed.fdbosses.init.BossItems;
 import com.finderfeed.fdbosses.init.BossModels;
 import com.finderfeed.fdbosses.init.BossSounds;
 import com.finderfeed.fdbosses.packets.SlamParticlesPacket;
@@ -28,6 +29,8 @@ import com.finderfeed.fdlib.nbt.AutoSerializable;
 import com.finderfeed.fdlib.nbt.SerializableField;
 import com.finderfeed.fdlib.systems.bedrock.animations.animation_system.AnimationTicker;
 import com.finderfeed.fdlib.systems.bedrock.animations.animation_system.entity.FDMob;
+import com.finderfeed.fdlib.systems.bedrock.animations.animation_system.model_system.attachments.BaseModelAttachmentData;
+import com.finderfeed.fdlib.systems.bedrock.animations.animation_system.model_system.attachments.instances.item_stack.ItemStackAttachmentData;
 import com.finderfeed.fdlib.systems.bedrock.models.FDModel;
 import com.finderfeed.fdlib.systems.entity.action_chain.AttackAction;
 import com.finderfeed.fdlib.systems.entity.action_chain.AttackChain;
@@ -46,8 +49,10 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import com.finderfeed.fdbosses.content.entities.netzach.stun_clock_o_ball.NetzachStunClockOBall;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
@@ -65,6 +70,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.UUID;
 import java.util.List;
 
 public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable, AutoSerializable {
@@ -78,11 +84,13 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public static final EntityDataAccessor<Boolean> VISIBLE = SynchedEntityData.defineId(NetzachEntity.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Float> GRAVITY = SynchedEntityData.defineId(NetzachEntity.class, EntityDataSerializers.FLOAT);
 
+    private static final UUID BAZOOKA_ATTACHMENT = UUID.fromString("1e6688bb-4824-4f37-9c44-c8f185d92874");
     public static final String MAIN_LAYER = "main";
 
     public static final String ATTACK_SERIES_1 = "attack_series_1";
     public static final String THROW_GEAR = "throw_gear";
     public static final String ROLLING_GEAR = "rolling_gear";
+    public static final String BAZOOKA_ATTACK = "bazooka_attack";
     public static final String BASIC_ATTACK = "basic_attack";
     public static final String PUSH_AWAY_ATTACK = "push_away_attack";
     public static final String JUMP_CRUSH = "jump_crush";
@@ -90,6 +98,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public static final String PENDULUMS_STRIKE = "pendulums_strike";
     public static final String CLOCK_ATTACK = "clock_attack";
     public static final String NETZACH_ULTIMATE = "netzach_ultimate";
+    public static final String STUN_FIREBALLS = "stun_clock_o_ball_attack";
     public static final String DISAPPEAR = "disappear";
     public static final String APPEAR = "appear";
 
@@ -99,15 +108,23 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
     private int visibilityTicks = 10;
 
-    private static FDModel model;
+    private static FDModel clientModel;
+    private static FDModel serverModel;
 
     public AttackChain attackChain;
 
-    public static FDModel getModel(){
-        if (model == null){
-            model = new FDModel(BossModels.NETZACH.get());
+    public static FDModel getClientModel() {
+        if (clientModel == null) {
+            clientModel = new FDModel(BossModels.NETZACH.get());
         }
-        return model;
+        return clientModel;
+    }
+
+    public static FDModel getServerModel() {
+        if (serverModel == null) {
+            serverModel = new FDModel(BossModels.NETZACH.get());
+        }
+        return serverModel;
     }
 
     @SerializableField
@@ -126,12 +143,16 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(GEAR_CRUSH, this::gearCrush)
                 .registerAttack(PENDULUMS_STRIKE, this::pendulumsStrike)
                 .registerAttack(CLOCK_ATTACK, this::clockAttack)
+                .registerAttack(BAZOOKA_ATTACK, this::bazookaAttack)
+                .registerAttack(STUN_FIREBALLS, this::stunClockOBallAttack)
                 .registerAttack(NETZACH_ULTIMATE, this::netzachUltimate)
                 .registerAttack(DISAPPEAR, this::disappear)
                 .registerAttack(APPEAR, this::appear)
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
-                        .addAttack(NETZACH_ULTIMATE)
+//                        .addAttack(BAZOOKA_ATTACK)
+                        .addAttack(STUN_FIREBALLS)
+//                        .addAttack(NETZACH_ULTIMATE)
 //                        .addAttack(ATTACK_SERIES_1)
 //                        .addAttack(BASIC_ATTACK)
 //                        .addAttack(GEAR_CRUSH)
@@ -170,7 +191,9 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.handleTimeStabilizersRestore();
 
             this.setTarget(this.level().getNearestPlayer(this.getX(),this.getY(),this.getZ(), 120, null));
+
             this.attackChain.tick();
+            
         }else{
 
             this.checkChargingUpEffect();
@@ -182,7 +205,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
 
     public Vec3 getBodyPosition(float partialTick){
-        var transform = this.getModelPartTransformation(this, "body", getModel(), partialTick);
+        var transform = this.getModelPartTransformation(this, "body", this.level().isClientSide ? getClientModel() : getServerModel(), partialTick);
         Vector3f pos = transform.transformPosition(new Vector3f(0,1,0));
         return this.getPosition(partialTick).add(pos.x, pos.y, pos.z);
     }
@@ -207,7 +230,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             return;
         }
 
-        var model = getModel();
+        var model = getClientModel();
 
         Matrix4f tr = this.getModelPartTransformation(this, "right_leg_1", model);
         Matrix4f tl = this.getModelPartTransformation(this, "left_leg_1", model);
@@ -362,7 +385,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     }
 
     private AttackAction attackListener(String s) {
-        if (this.getTarget() == null){
+        if (this.stunTicks > 0 || this.getTarget() == null){
             return AttackAction.WAIT;
         }
         return AttackAction.PROCEED;
@@ -499,6 +522,125 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         Vec3 ground = BossUtil.targetGroundPos(this.level(), position, ARENA_HEIGHT);
         double angle = this.random.nextDouble() * 2 * Math.PI;
         NetzachGhostCrush.summon(this.level(), ground, new Vec3(Math.cos(angle), 0, Math.sin(angle)), duration, 4, 10);
+    }
+
+    @SerializableField
+    private int stunTicks;
+
+    private boolean stunClockOBallAttack(AttackInstance attack){
+        int tick = attack.tick;
+        int stage = attack.stage;
+        int firstShotTick = 11;
+
+        if (stage == 0){
+            this.stunTicks = 0;
+            if (!(this.getTarget() instanceof Player target) || !target.isAlive()) return true;
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
+            if (tick == 0){
+                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_CLOCK_O_BALLS_SHOOT)
+                        .setTransitionTime(5)
+                        .important()
+                        .build());
+            }
+            if (tick >= firstShotTick - 1){
+                attack.nextStage();
+            }
+        }else if (stage == 1){
+            int secondShotTick = 25 - firstShotTick;
+            int thirdShotTick = 38 - firstShotTick;
+            this.stunTicks = 0;
+            if (!(this.getTarget() instanceof Player target) || !target.isAlive()) return true;
+
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
+            if (tick == 0 || tick == secondShotTick || tick == thirdShotTick){
+                Vec3 direction = new Vec3(1, 0, 0).yRot(-this.getYRot() * FDMathUtil.FPI / 180 + FDMathUtil.FPI);
+
+                if (tick == 0){
+                    direction = direction.add(0,1,0);
+                }else if (tick == secondShotTick){
+                    direction = direction.scale(-1).add(0,1,0);
+                }else{
+                    direction = new Vec3(0,1,0);
+                }
+
+                Vec3 pos = this.getEyePosition().add(direction.scale(0.5f));
+                NetzachStunClockOBall.summon(this, target, pos, direction);
+                if (tick == thirdShotTick){
+                    attack.nextStage();
+                }
+            }
+        }else if (stage == 2){
+            int waitTicks = 100;
+            if (tick >= waitTicks){
+                return true;
+            }else{
+                if (this.stunTicks > 0){
+                    attack.nextStage();
+                }
+            }
+        }else{
+            stunTicks = Mth.clamp(stunTicks - 1, 0, Integer.MAX_VALUE);
+            if (stunTicks > 10){
+                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_STUNNED)
+                        .setTransitionTime(5).build());
+                return false;
+            }else if (stunTicks == 0){
+                return true;
+            }else{
+                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_IDLE)
+                        .setTransitionTime(5).build());
+            }
+        }
+        return false;
+    }
+
+    public void netzachReflectedClockOBall(){
+        this.stunTicks += 50;
+    }
+
+    private boolean bazookaAttack(AttackInstance attack) {
+        var target = this.getTarget();
+        if (target != null) {
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
+        }
+        if (attack.tick == 0) {
+            this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_BAZOOKA_SHOOT)
+                            .setTransitionTime(5)
+                    .important().nextAnimation(AnimationTicker.builder(BossAnims.NETZACH_IDLE).build()).build());
+
+            this.getModelSystem().attachToLayer(1, "weapon", BAZOOKA_ATTACHMENT,
+                    new ItemStackAttachmentData(new BaseModelAttachmentData(), BossItems.NETZACH_BAZOOKA.get().getDefaultInstance()));
+        }
+        if (attack.tick == 18 && target != null) {
+            Vec3 muzzle = this.position().add(FDMathUtil.vector3fToVec3(this.getModelPartPosition(this, "weapon", getServerModel())));
+            Vec3 center = target.position();
+            for (int i = 0; i < 16; i++) {
+                Vec3 destination = center;
+
+                if (i > 0) {
+                    double angle = this.random.nextDouble() * 2 * Math.PI;
+                    double radius = Math.sqrt(this.random.nextDouble()) * 12;
+                    destination = center.add(radius * Math.cos(angle), 0, radius * Math.sin(angle));
+                }
+                int travelTicks = 30 + this.random.nextInt(9);
+                float gravity = 0.06f;
+
+                Vec3 velocity = BossUtil.calculateMortarProjectileVelocity(muzzle, destination, -gravity, travelTicks);
+                var rocket = new NetzachRocket(BossEntities.NETZACH_ROCKET.get(), this.level());
+                rocket.setPos(muzzle);
+
+                rocket.setDeltaMovement(velocity.add(0, -gravity * 0.5, 0));
+                this.level().addFreshEntity(rocket);
+            }
+            BossUtil.netzachBazookaShot(this.level(), muzzle, this.getId());
+
+            this.level().playSound(null, muzzle.x, muzzle.y, muzzle.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 2f, 1f);
+        }
+        if (attack.tick >= BossAnims.NETZACH_BAZOOKA_SHOOT.get().getAnimTime() - 1) {
+            this.getModelSystem().removeAttachment(BAZOOKA_ATTACHMENT);
+            return true;
+        }
+        return false;
     }
 
     private boolean clockAttack(AttackInstance attackInstance) {
@@ -1339,7 +1481,6 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-
         var attackChain = tag.getCompound("attackChain");
         this.attackChain.load(attackChain);
 

@@ -75,6 +75,7 @@ import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_repair_crys
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_repair_crystal.MalkuthRepairEntityRenderer;
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_slash.MalkuthSlashRenderer;
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_warrior.MalkuthWarriorEntity;
+import com.finderfeed.fdbosses.content.entities.netzach.NetzachRocket;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachAerialGearAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEffectOverlay;
 import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQTEOverlay;
@@ -87,6 +88,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.netzach_clock_pendulum.N
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyvern;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyvernChargingSpot;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyvernRenderer;
+import com.finderfeed.fdbosses.content.entities.netzach.stun_clock_o_ball.NetzachStunClockOBallRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.clock_o_ball.ClockWyvernClockOBallRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_gear_crush.NetzachGearCrushAttackRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneAttackRenderer;
@@ -172,13 +174,20 @@ public class BossClientModEvents {
     public static void registerClientExtensions(RegisterClientExtensionsEvent event){
 
         event.registerItem(FDModelItemRenderer.createExtensions(FDModelItemRendererOptions.create()
+                .addModel(BossModels.NETZACH_BAZOOKA, RenderType.entityCutoutNoCull(FDBosses.location("textures/item/netzach_bazooka.png")))
+                .setScale(context -> {
+                    return 1f;
+                })
+                .addRotation3(context -> {
+                    return new Vector3f(0, 180, 0);
+                })
+        ), BossItems.NETZACH_BAZOOKA.get());
+
+        event.registerItem(FDModelItemRenderer.createExtensions(FDModelItemRendererOptions.create()
                 .addModel(BossModels.NETZACH_REVOLVER, RenderType.entityCutoutNoCull(FDBosses.location("textures/item/netzach_revolver.png")))
                 .setScale((itemDisplayContext -> {
                     return 1f;
                 }))
-                .addTranslation(itemDisplayContext -> {
-                    return new Vector3f(0,0,0);
-                })
                 .addRotation3((itemDisplayContext -> {
                     return new Vector3f(0, 180, 0);
                 }))
@@ -537,6 +546,15 @@ public class BossClientModEvents {
                 .freeRender(new NetzachQteRenderer())
                 .build());
 
+        event.registerEntityRenderer(BossEntities.NETZACH_ROCKET.get(), FDEntityRendererBuilder.<NetzachRocket>builder()
+                .addLayer(FDEntityRenderLayerOptions.<NetzachRocket>builder()
+                        .model(BossModels.NETZACH_ROCKET)
+                        .renderType(RenderType.entityCutoutNoCull(FDBosses.location("textures/entities/netzach/netzach_rocket.png")))
+                        .transformation((rocket, matrices, partialTick) ->
+                                FDRenderUtil.applyMovementMatrixRotations(matrices, rocket.getLastKnownDeltaMovement()))
+                        .build())
+                .build());
+
         event.registerEntityRenderer(BossEntities.NETZACH_CANE_ATTACK.get(), NetzachCaneAttackRenderer::new);
 
         event.registerEntityRenderer(BossEntities.NETZACH_CANE_VISUAL_STRIKE.get(), FDEntityRendererBuilder.<NetzachCaneVisualStrike>builder()
@@ -610,6 +628,7 @@ public class BossClientModEvents {
                         .build())
                 .build());
 
+        event.registerEntityRenderer(BossEntities.NETZACH_STUN_CLOCK_O_BALL.get(), NetzachStunClockOBallRenderer::new);
         event.registerEntityRenderer(BossEntities.CLOCK_WYVERN_CLOCK_O_BALL.get(), ClockWyvernClockOBallRenderer::new);
 
         event.registerEntityRenderer(BossEntities.CLOCK_WYVERN_CHARGING_SPOT.get(), FDEntityRendererBuilder.<ClockWyvernChargingSpot>builder()

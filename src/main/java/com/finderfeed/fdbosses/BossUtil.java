@@ -107,6 +107,12 @@ public class BossUtil {
     public static final int CLOCK_O_BALL_EXPLOSION = 28;
     public static final int NETZACH_QTE_PARRY = 29;
     public static final int NETZACH_CANE_STRIKE = 30;
+    public static final int NETZACH_BAZOOKA_SHOT = 31;
+
+    public static void netzachBazookaShot(Level level, Vec3 pos, int entityId) {
+        posEvent((ServerLevel) level, pos, NETZACH_BAZOOKA_SHOT, entityId, 120);
+    }
+
 
     public static void netzachCaneStrike(Level level, Vec3 pos, float radius){
         posEvent((ServerLevel) level, pos, NETZACH_CANE_STRIKE, Float.floatToIntBits(radius), 120);

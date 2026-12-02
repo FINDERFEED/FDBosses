@@ -53,6 +53,7 @@ import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_repair_crys
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_repair_crystal.MalkuthRepairEntity;
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_slash.MalkuthSlashProjectile;
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_warrior.MalkuthWarriorEntity;
+import com.finderfeed.fdbosses.content.entities.netzach.NetzachRocket;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachAerialGearAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachRollingGearAttack;
@@ -61,6 +62,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.clock_attack.ClockAttack
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_clock_pendulum.NetzachClockPendulum;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyvern;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyvernChargingSpot;
+import com.finderfeed.fdbosses.content.entities.netzach.stun_clock_o_ball.NetzachStunClockOBall;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.clock_o_ball.ClockWyvernClockOBall;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_gear_crush.NetzachGearCrushAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneAttack;
@@ -466,6 +468,12 @@ public class BossEntities {
             .sized(0.25F, 0.25F)
             .build("netzach_rolling_gear"));
 
+    public static final Supplier<EntityType<NetzachRocket>> NETZACH_ROCKET = ENTITIES.register("netzach_rocket",
+            () -> EntityType.Builder.of(NetzachRocket::new, MobCategory.MISC)
+                    .sized(0.35f, 0.35f)
+                    .updateInterval(1)
+                    .build("netzach_rocket"));
+
     public static final Supplier<EntityType<NetzachCaneAttack>> NETZACH_CANE_ATTACK = ENTITIES.register("netzach_cane_attack",()->EntityType.Builder.of(
                     NetzachCaneAttack::new, MobCategory.MISC
             )
@@ -573,6 +581,13 @@ public class BossEntities {
             )
             .sized(1.5f,1.5f)
             .build("clock_wyvern_charging_spot"));
+
+    public static final Supplier<EntityType<NetzachStunClockOBall>> NETZACH_STUN_CLOCK_O_BALL = ENTITIES.register("netzach_stun_clock_o_ball", () -> EntityType.Builder.of(
+                    NetzachStunClockOBall::new, MobCategory.MISC
+            )
+            .sized(0.75f, 0.75f)
+            .updateInterval(1)
+            .build("netzach_stun_clock_o_ball"));
 
     public static final Supplier<EntityType<ClockWyvernClockOBall>> CLOCK_WYVERN_CLOCK_O_BALL = ENTITIES.register("clock_wyvern_clock_o_ball",()->EntityType.Builder.of(
                     ClockWyvernClockOBall::new, MobCategory.MISC

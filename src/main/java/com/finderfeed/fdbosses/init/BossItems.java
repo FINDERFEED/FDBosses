@@ -108,6 +108,9 @@ public class BossItems {
     public static final Supplier<Item> DIVINE_GEAR = ITEMS.register("divine_gear",
             ()->new DivineGearItem(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1)));
 
+    public static final Supplier<Item> NETZACH_BAZOOKA = ITEMS.register("netzach_bazooka",
+            () -> new Item(new Item.Properties()));
+
     public static final Supplier<NetzachRevolverItem> NETZACH_REVOLVER = ITEMS.register("netzach_revolver",
             ()->new NetzachRevolverItem(new Item.Properties()));
 

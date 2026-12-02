@@ -349,6 +349,22 @@ public class BossAnims {
         return new Animation(FDBosses.location("netzach"));
     });
 
+    public static final DeferredHolder<Animation,Animation> NETZACH_BAZOOKA_SHOOT = ANIMATIONS.register("netzach_bazooka_shoot", () -> {
+        return new Animation(FDBosses.location("netzach"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_CLOCK_O_BALLS_SHOOT = ANIMATIONS.register("netzach_clock_o_balls_shoot", () -> {
+        return new Animation(FDBosses.location("netzach"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_STUNNED = ANIMATIONS.register("netzach_stunned", () -> {
+        return new Animation(FDBosses.location("netzach"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_REVOLVER_SHOOT = ANIMATIONS.register("netzach_revolver_shoot", () -> {
+        return new Animation(FDBosses.location("netzach"));
+    });
+
     public static final DeferredHolder<Animation,Animation> NETZACH_ULTIMATE_END = ANIMATIONS.register("netzach_ultimate_end", ()->{
         return new Animation(FDBosses.location("netzach"));
     });
