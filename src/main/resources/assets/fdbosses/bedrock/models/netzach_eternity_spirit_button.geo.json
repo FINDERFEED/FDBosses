@@ -1,0 +1,35 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 5,
+				"visible_bounds_offset": [0, 0.5, 0]
+			},
+			"bones": [
+				{
+					"name": "main",
+					"pivot": [1.25, 21.375, 0],
+					"cubes": [
+						{"origin": [-3, 0, -3], "size": [6, 18, 6], "uv": [0, 26]},
+						{"origin": [-3, 21, -3], "size": [6, 2, 6], "uv": [24, 26]},
+						{"origin": [-5, 18, -5], "size": [10, 3, 10], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "glass",
+					"parent": "main",
+					"pivot": [5, 21, 0],
+					"rotation": [0, 0, -122.5],
+					"cubes": [
+						{"origin": [-5, 21, -5], "size": [10, 3, 10], "uv": [0, 13]}
+					]
+				}
+			]
+		}
+	]
+}

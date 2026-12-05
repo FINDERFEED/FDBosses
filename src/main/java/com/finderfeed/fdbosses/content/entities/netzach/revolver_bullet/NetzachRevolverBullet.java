@@ -8,6 +8,7 @@ import com.finderfeed.fdlib.systems.trails.FDTrailDataGenerator;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -22,7 +23,7 @@ public class NetzachRevolverBullet extends BossSimpleProjectile {
 
     public NetzachRevolverBullet(EntityType<?> type, Level level){
         super(type, level);
-        this.trail = level.isClientSide ? new FDTrailDataGenerator<>(Entity::getPosition, 3, 0.01f) : null;
+        this.trail = new FDTrailDataGenerator<>(Entity::getPosition, 1, 0.01f);
     }
 
     public static NetzachRevolverBullet summon(Entity owner, Vec3 pos, Vec3 movement){
@@ -60,6 +61,11 @@ public class NetzachRevolverBullet extends BossSimpleProjectile {
                 .build();
 
         this.level().addParticle(particle, previous.x, previous.y + this.getBbHeight() / 2, previous.z, 0, 0, 0);
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity entity){
+        return entity instanceof LivingEntity;
     }
 
     @Override

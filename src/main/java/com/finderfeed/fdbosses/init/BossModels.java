@@ -62,12 +62,15 @@ public class BossModels {
 
 
     //Netzach
+    public static final Supplier<FDModelInfo> NETZACH_ETERNITY_SPIRIT = INFOS.register("netzach_eternity_spirit", () -> new FDModelInfo(FDBosses.location("netzach_eternity_spirit"), 1f));
+    public static final Supplier<FDModelInfo> NETZACH_ETERNITY_SPIRIT_BUTTON = INFOS.register("netzach_eternity_spirit_button", () -> new FDModelInfo(FDBosses.location("netzach_eternity_spirit_button"), 1f));
     public static final Supplier<FDModelInfo> NETZACH = INFOS.register("netzach",()->new FDModelInfo(ResourceLocation.tryBuild(FDBosses.MOD_ID,"netzach"),1.0f));
     public static final Supplier<FDModelInfo> NETZACH_LAYER = INFOS.register("netzach_layer",()->new FDModelInfo(ResourceLocation.tryBuild(FDBosses.MOD_ID,"netzach"),1.05f));
     public static final Supplier<FDModelInfo> NETZACH_CANE = INFOS.register("netzach_cane",()->new FDModelInfo(ResourceLocation.tryBuild(FDBosses.MOD_ID,"netzach_cane"),1.0f));
     public static final Supplier<FDModelInfo> NETZACH_CANE_LAYER = INFOS.register("netzach_cane_layer",()->new FDModelInfo(ResourceLocation.tryBuild(FDBosses.MOD_ID,"netzach_cane"),1.05f));
     public static final Supplier<FDModelInfo> NETZACH_BAZOOKA = INFOS.register("netzach_bazooka",()->new FDModelInfo(FDBosses.location("netzach_bazooka"),1.0f));
     public static final Supplier<FDModelInfo> NETZACH_REVOLVER_BULLET = INFOS.register("netzach_revolver_bullet",()->new FDModelInfo(FDBosses.location("netzach_revolver_bullet"),1.0f));
+    public static final Supplier<FDModelInfo> NETZACH_REVOLVER_BULLET_LAYER = INFOS.register("netzach_revolver_bullet_layer",()->new FDModelInfo(FDBosses.location("netzach_revolver_bullet"),1.05f));
     public static final Supplier<FDModelInfo> NETZACH_ROCKET = INFOS.register("netzach_rocket",()->new FDModelInfo(FDBosses.location("netzach_rocket"),1.0f));
     public static final Supplier<FDModelInfo> NETZACH_REVOLVER = INFOS.register("netzach_revolver",()->new FDModelInfo(FDBosses.location("netzach_revolver"),1.0f));
     public static final Supplier<FDModelInfo> GEAR_ATTACK = INFOS.register("gear_attack",()->new FDModelInfo(ResourceLocation.tryBuild(FDBosses.MOD_ID,"gear_attack"),1.0f));

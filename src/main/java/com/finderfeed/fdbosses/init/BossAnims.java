@@ -298,8 +298,25 @@ public class BossAnims {
 
     //NETZACH
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_QTE = ANIMATIONS.register("netzach_qte",
-            () -> new Animation(FDBosses.location("netzach")));
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_OPEN = ANIMATIONS.register("netzach_eternity_spirit_open", () -> {
+        return new Animation(FDBosses.location("netzach_eternity_spirit"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_CLOSE = ANIMATIONS.register("netzach_eternity_spirit_close", () -> {
+        return new Animation(FDBosses.location("netzach_eternity_spirit"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_BUTTON_SHOW = ANIMATIONS.register("netzach_eternity_spirit_button_show", () -> {
+        return new Animation(FDBosses.location("netzach_eternity_spirit_button"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_BUTTON_HIDE = ANIMATIONS.register("netzach_eternity_spirit_button_hide", () -> {
+        return new Animation(FDBosses.location("netzach_eternity_spirit_button"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_QTE = ANIMATIONS.register("netzach_qte", () -> {
+        return new Animation(FDBosses.location("netzach"));
+    });
 
     public static DeferredHolder<Animation,Animation> NETZACH_IDLE = ANIMATIONS.register("netzach_idle", ()->{
         return new Animation(ResourceLocation.tryBuild(FDBosses.MOD_ID,"netzach"));

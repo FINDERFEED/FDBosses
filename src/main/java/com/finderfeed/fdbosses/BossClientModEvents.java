@@ -1,5 +1,8 @@
 package com.finderfeed.fdbosses;
 
+import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPod;
+import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPodButton;
+
 import com.finderfeed.fdbosses.client.BossParticles;
 import com.finderfeed.fdbosses.client.boss_screen.text_block_processors.BossConfigFloatValueProcessor;
 import com.finderfeed.fdbosses.client.boss_screen.text_block_processors.MobEffectTextProcessor;
@@ -548,11 +551,39 @@ public class BossClientModEvents {
                 .freeRender(new NetzachQteRenderer())
                 .build());
 
+        event.registerEntityRenderer(BossEntities.NETZACH_ETERNITY_SPIRIT_POD.get(), FDEntityRendererBuilder.<NetzachEternitySpiritPod>builder()
+                .addLayer(FDEntityRenderLayerOptions.<NetzachEternitySpiritPod>builder()
+                        .model(BossModels.NETZACH_ETERNITY_SPIRIT)
+                        .renderType(RenderType.entityCutoutNoCull(FDBosses.location("textures/entities/netzach/netzach_eternity_spirit.png")))
+                        .build())
+                .build());
+
+        event.registerEntityRenderer(BossEntities.NETZACH_ETERNITY_SPIRIT_POD_BUTTON.get(), FDEntityRendererBuilder.<NetzachEternitySpiritPodButton>builder()
+                .addLayer(FDEntityRenderLayerOptions.<NetzachEternitySpiritPodButton>builder()
+                        .model(BossModels.NETZACH_ETERNITY_SPIRIT_BUTTON)
+                        .renderType(RenderType.entityCutoutNoCull(FDBosses.location("textures/entities/netzach/netzach_eternity_spirit_button.png")))
+                        .transformation((button, matrices, partialTick) -> matrices.translate(0, -1.25, 0))
+                        .build())
+                .build());
+
         event.registerEntityRenderer(BossEntities.NETZACH_REVOLVER_BULLET.get(), FDEntityRendererBuilder.<NetzachRevolverBullet>builder()
                 .ignoreYaw((bullet, partialTick) -> true)
                 .addLayer(FDEntityRenderLayerOptions.<NetzachRevolverBullet>builder()
+                        .model(BossModels.NETZACH_REVOLVER_BULLET_LAYER)
+                        .renderType(RenderType.EYES.apply(
+                                FDBosses.location("textures/entities/netzach/netzach_revolver_bullet_layer.png"),
+                                RenderStateShard.LIGHTNING_TRANSPARENCY
+                        ))
+                        .transformation((bullet, matrices, partialTick) -> {
+                            matrices.translate(0, bullet.getBbHeight() / 2,0);
+                            FDRenderUtil.applyMovementMatrixRotations(matrices, bullet.getLastKnownDeltaMovement().reverse());
+                            matrices.mulPose(Axis.XP.rotationDegrees(90));
+                            matrices.mulPose(Axis.ZP.rotationDegrees(180));
+                        })
+                        .build())
+                .addLayer(FDEntityRenderLayerOptions.<NetzachRevolverBullet>builder()
                         .model(BossModels.NETZACH_REVOLVER_BULLET)
-                        .renderType(RenderType.entityCutoutNoCull(FDBosses.location("textures/entities/netzach/netzach_revolver_bullet.png")))
+                        .renderType(RenderType.entityTranslucent(FDBosses.location("textures/entities/netzach/netzach_revolver_bullet.png")))
                         .transformation((bullet, matrices, partialTick) -> {
                             matrices.translate(0, bullet.getBbHeight() / 2,0);
                             FDRenderUtil.applyMovementMatrixRotations(matrices, bullet.getLastKnownDeltaMovement().reverse());

@@ -52,6 +52,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import com.finderfeed.fdbosses.content.entities.netzach.revolver_bullet.NetzachRevolverBullet;
 import com.finderfeed.fdbosses.content.entities.netzach.stun_clock_o_ball.NetzachStunClockOBall;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -85,12 +86,14 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public static final EntityDataAccessor<Float> GRAVITY = SynchedEntityData.defineId(NetzachEntity.class, EntityDataSerializers.FLOAT);
 
     private static final UUID BAZOOKA_ATTACHMENT = UUID.fromString("1e6688bb-4824-4f37-9c44-c8f185d92874");
+    private static final UUID REVOLVER_ATTACHMENT = UUID.fromString("ae6c92fb-14e5-4bab-9ba7-8cb4794e5e9f");
     public static final String MAIN_LAYER = "main";
 
     public static final String ATTACK_SERIES_1 = "attack_series_1";
     public static final String THROW_GEAR = "throw_gear";
     public static final String ROLLING_GEAR = "rolling_gear";
     public static final String BAZOOKA_ATTACK = "bazooka_attack";
+    public static final String REVOLVER_ATTACK = "revolver_attack";
     public static final String BASIC_ATTACK = "basic_attack";
     public static final String PUSH_AWAY_ATTACK = "push_away_attack";
     public static final String JUMP_CRUSH = "jump_crush";
@@ -144,6 +147,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(PENDULUMS_STRIKE, this::pendulumsStrike)
                 .registerAttack(CLOCK_ATTACK, this::clockAttack)
                 .registerAttack(BAZOOKA_ATTACK, this::bazookaAttack)
+                .registerAttack(REVOLVER_ATTACK, this::revolverAttack)
                 .registerAttack(STUN_FIREBALLS, this::stunClockOBallAttack)
                 .registerAttack(NETZACH_ULTIMATE, this::netzachUltimate)
                 .registerAttack(DISAPPEAR, this::disappear)
@@ -151,7 +155,8 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
 //                        .addAttack(BAZOOKA_ATTACK)
-                        .addAttack(STUN_FIREBALLS)
+//                        .addAttack(STUN_FIREBALLS)
+                        .addAttack(REVOLVER_ATTACK)
 //                        .addAttack(NETZACH_ULTIMATE)
 //                        .addAttack(ATTACK_SERIES_1)
 //                        .addAttack(BASIC_ATTACK)
@@ -596,6 +601,55 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
     public void netzachReflectedClockOBall(){
         this.stunTicks += 50;
+    }
+
+    private boolean revolverAttack(AttackInstance attack){
+        int tick = attack.tick;
+        int preparationTicks = 20;
+        var target = this.getTarget();
+        if (target != null){
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
+        }
+
+        if (attack.stage == 0){
+            if (tick == 0){
+                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_REVOLVER_SHOOT)
+                        .setTransitionTime(5)
+                        .important()
+                        .nextAnimation(AnimationTicker.builder(BossAnims.NETZACH_IDLE).build()).build());
+                this.getModelSystem().attachToLayer(1, "weapon", REVOLVER_ATTACHMENT,
+                        new ItemStackAttachmentData(new BaseModelAttachmentData(), BossItems.NETZACH_REVOLVER.get().getDefaultInstance()));
+            }
+            if (tick >= preparationTicks - 1){
+                attack.nextStage();
+            }
+        }else if (attack.stage == 1){
+            if (target != null){
+
+                if (tick == 0){
+                    this.shootRevolverFan(target, 5);
+                }else if (tick == 9){
+                    this.shootRevolverFan(target, 6);
+                }else if (tick == 18){
+                    this.shootRevolverFan(target, 7);
+                }
+
+            }
+            if (preparationTicks + tick >= BossAnims.NETZACH_REVOLVER_SHOOT.get().getAnimTime() - 1){
+                this.getModelSystem().removeAttachment(REVOLVER_ATTACHMENT);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void shootRevolverFan(LivingEntity target, int bulletCount){
+        Vec3 muzzle = this.position().add(FDMathUtil.vector3fToVec3(this.getModelPartPosition(this, "weapon", getServerModel())));
+        Vec3 forward = target.getBoundingBox().getCenter().subtract(muzzle).normalize();
+        for (int i = 0; i < bulletCount; i++){
+            float angle = (float) Math.toRadians((i - (bulletCount - 1) / 2.0) * 15);
+            NetzachRevolverBullet.summon(this, muzzle, forward.yRot(angle));
+        }
     }
 
     private boolean bazookaAttack(AttackInstance attack) {

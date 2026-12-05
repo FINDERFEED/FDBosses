@@ -1,5 +1,8 @@
 package com.finderfeed.fdbosses.init;
 
+import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPod;
+import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPodButton;
+
 import com.finderfeed.fdbosses.FDBosses;
 import com.finderfeed.fdbosses.content.entities.EyeOfChesedEntity;
 import com.finderfeed.fdbosses.content.entities.EyeOfMalkuthEntity;
@@ -442,6 +445,16 @@ public class BossEntities {
 
 
     //NETZACH
+    public static final Supplier<EntityType<NetzachEternitySpiritPod>> NETZACH_ETERNITY_SPIRIT_POD = ENTITIES.register("netzach_eternity_spirit_pod", () -> EntityType.Builder.of(
+                    NetzachEternitySpiritPod::new, MobCategory.MISC)
+            .sized(2.75f, 4f)
+            .build("netzach_eternity_spirit_pod"));
+
+    public static final Supplier<EntityType<NetzachEternitySpiritPodButton>> NETZACH_ETERNITY_SPIRIT_POD_BUTTON = ENTITIES.register("netzach_eternity_spirit_pod_button", () -> EntityType.Builder.of(
+                    NetzachEternitySpiritPodButton::new, MobCategory.MISC)
+            .sized(0.4f, 0.2f)
+            .build("netzach_eternity_spirit_pod_button"));
+
 
     public static final Supplier<EntityType<NetzachQteAttack>> NETZACH_QTE = ENTITIES.register("netzach_qte", () -> EntityType.Builder.of(
                     NetzachQteAttack::new, MobCategory.MISC
