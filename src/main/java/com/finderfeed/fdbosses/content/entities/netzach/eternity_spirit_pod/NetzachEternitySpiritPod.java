@@ -33,10 +33,12 @@ public class NetzachEternitySpiritPod extends FDEntity implements AutoSerializab
         if (!this.level().isClientSide){
 
             if (open){
-                this.getAnimationSystem().startAnimation("main", AnimationTicker.builder(BossAnims.NETZACH_ETERNITY_SPIRIT_OPEN)
-                        .setLoopMode(Animation.LoopMode.HOLD_ON_LAST_FRAME)
-                        .setTransitionTime(5)
-                        .build());
+                if (this.getAnimationSystem().getTickerAnimation("main") != BossAnims.NETZACH_ETERNITY_SPIRIT_OPEN.get()){
+                    this.getAnimationSystem().startAnimation("main", AnimationTicker.builder(BossAnims.NETZACH_ETERNITY_SPIRIT_IDLE)
+                            .setLoopMode(Animation.LoopMode.LOOP)
+                            .setTransitionTime(5)
+                            .build());
+                }
 
                 if (this.tickCount % 10 == 0){
                     var button = this.getButton();
@@ -71,6 +73,14 @@ public class NetzachEternitySpiritPod extends FDEntity implements AutoSerializab
         if (!this.level().isClientSide){
             if (!this.open){
                 this.open = true;
+                this.getAnimationSystem().startAnimation("main", AnimationTicker.builder(BossAnims.NETZACH_ETERNITY_SPIRIT_OPEN)
+                        .setLoopMode(Animation.LoopMode.ONCE)
+                        .setTransitionTime(5)
+                        .nextAnimation(AnimationTicker.builder(BossAnims.NETZACH_ETERNITY_SPIRIT_IDLE)
+                                .setLoopMode(Animation.LoopMode.LOOP)
+                                .setTransitionTime(5)
+                                .build())
+                        .build());
                 this.spawnButton();
             }
         }

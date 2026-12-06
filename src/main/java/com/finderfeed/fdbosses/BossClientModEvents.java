@@ -554,7 +554,12 @@ public class BossClientModEvents {
         event.registerEntityRenderer(BossEntities.NETZACH_ETERNITY_SPIRIT_POD.get(), FDEntityRendererBuilder.<NetzachEternitySpiritPod>builder()
                 .addLayer(FDEntityRenderLayerOptions.<NetzachEternitySpiritPod>builder()
                         .model(BossModels.NETZACH_ETERNITY_SPIRIT)
-                        .renderType(RenderType.entityCutoutNoCull(FDBosses.location("textures/entities/netzach/netzach_eternity_spirit.png")))
+                        .renderType(RenderType.entityTranslucentCull(FDBosses.location("textures/entities/netzach/netzach_eternity_spirit.png")))
+                        .build())
+
+                .addLayer(FDEntityRenderLayerOptions.<NetzachEternitySpiritPod>builder()
+                        .model(BossModels.NETZACH_ETERNITY_SPIRIT)
+                        .renderType(RenderType.eyes(FDBosses.location("textures/entities/netzach/netzach_eternity_spirit_spirit.png")))
                         .build())
                 .build());
 

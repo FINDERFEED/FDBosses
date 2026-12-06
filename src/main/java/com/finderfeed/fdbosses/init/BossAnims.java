@@ -298,6 +298,10 @@ public class BossAnims {
 
     //NETZACH
 
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_IDLE = ANIMATIONS.register("netzach_eternity_spirit_idle", () -> {
+        return new Animation(FDBosses.location("netzach_eternity_spirit"));
+    });
+
     public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_OPEN = ANIMATIONS.register("netzach_eternity_spirit_open", () -> {
         return new Animation(FDBosses.location("netzach_eternity_spirit"));
     });
