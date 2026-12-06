@@ -78,4 +78,9 @@ public class NetzachRevolverBullet extends BossSimpleProjectile {
     public void onBlockHit(BlockHitResult hit){
         this.discard();
     }
+
+    @Override
+    protected float targetBoxInflate() {
+        return 0.25f;
+    }
 }

@@ -61,12 +61,11 @@ public abstract class BossSimpleProjectile extends FDOwnableEntity {
         Vec3 closestPoint = null;
         Entity owner = this.getOwner();
 
-        AABB path = new AABB(start, block.getLocation());
+        AABB path = new AABB(start, block.getLocation()).inflate(this.targetBoxInflate());
 
         for (Entity entity : this.level().getEntities(this, path, candidate -> candidate != owner && this.canHitEntity(candidate))){
 
-            AABB box = entity.getBoundingBox();
-
+            AABB box = entity.getBoundingBox().inflate(targetBoxInflate());
 
             Vec3 point = null;
 
@@ -99,6 +98,10 @@ public abstract class BossSimpleProjectile extends FDOwnableEntity {
         }else if (hitBlock){
             this.onBlockHit(block);
         }
+    }
+
+    protected float targetBoxInflate(){
+        return 0f;
     }
 
     protected boolean canHitEntity(Entity entity){

@@ -559,7 +559,12 @@ public class BossClientModEvents {
 
                 .addLayer(FDEntityRenderLayerOptions.<NetzachEternitySpiritPod>builder()
                         .model(BossModels.NETZACH_ETERNITY_SPIRIT)
-                        .renderType(RenderType.eyes(FDBosses.location("textures/entities/netzach/netzach_eternity_spirit_spirit.png")))
+                        .renderType((e, p) -> {
+                            return RenderType.EYES.apply(
+                                    FDBosses.location("textures/entities/netzach/netzach_eternity_spirit_spirit.png"),
+                                    RenderStateShard.LIGHTNING_TRANSPARENCY
+                            );
+                        })
                         .build())
                 .build());
 
@@ -600,7 +605,7 @@ public class BossClientModEvents {
                     matrices.pushPose();
                     matrices.translate(0, bullet.getBbHeight() / 2, 0);
                     FDTrailRenderer.renderTrail(bullet, bullet.trail, buffers.getBuffer(RenderType.lightning()), matrices,
-                            0.04f, 4, 10, partialTick, new FDColor(1f, 0.8f, 0.2f, 1f), new FDColor(1f, 0.5f, 0.05f, 1f));
+                            0.04f, 4, 10, partialTick, new FDColor(1f, 0.8f, 0.2f, 1f), new FDColor(1f, 0.8f, 0.05f, 1f));
                     matrices.popPose();
                 })
                 .build());
@@ -905,7 +910,6 @@ public class BossClientModEvents {
                                 .light(LightTexture.FULL_BRIGHT)
                                 .model(BossModels.GEAR_ATTACK)
                                 .transformation(((netzachAerialGearAttack, matrices, v) -> {
-                                    matrices.translate(0,netzachAerialGearAttack.getBbHeight() / 2,0);
                                     Vec3 lastKnownMovement = netzachAerialGearAttack.getLastKnownDeltaMovement();
                                     FDRenderUtil.applyMovementMatrixRotations(matrices, lastKnownMovement);
 

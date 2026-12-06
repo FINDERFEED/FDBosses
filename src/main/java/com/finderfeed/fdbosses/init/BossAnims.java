@@ -382,6 +382,10 @@ public class BossAnims {
         return new Animation(FDBosses.location("netzach"));
     });
 
+    public static final DeferredHolder<Animation,Animation> NETZACH_STUN_TRANSITION = ANIMATIONS.register("netzach_stun_transition", () -> {
+        return new Animation(FDBosses.location("netzach"));
+    });
+
     public static final DeferredHolder<Animation,Animation> NETZACH_REVOLVER_SHOOT = ANIMATIONS.register("netzach_revolver_shoot", () -> {
         return new Animation(FDBosses.location("netzach"));
     });

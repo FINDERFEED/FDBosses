@@ -479,7 +479,7 @@ public class BossEntities {
     public static final Supplier<EntityType<NetzachRollingGearAttack>> NETZACH_ROLLING_GEAR = ENTITIES.register("netzach_rolling_gear",()->EntityType.Builder.of(
                     NetzachRollingGearAttack::new, MobCategory.MISC
             )
-            .sized(0.25F, 0.25F)
+            .sized(0.25F, 2F)
             .build("netzach_rolling_gear"));
 
     public static final Supplier<EntityType<NetzachRevolverBullet>> NETZACH_REVOLVER_BULLET = ENTITIES.register("netzach_revolver_bullet",

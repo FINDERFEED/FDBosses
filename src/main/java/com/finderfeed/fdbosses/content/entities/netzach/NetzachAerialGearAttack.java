@@ -10,6 +10,8 @@ import com.finderfeed.fdlib.nbt.AutoSerializable;
 import com.finderfeed.fdlib.nbt.SerializableField;
 import com.finderfeed.fdlib.systems.shake.FDShakeData;
 import com.finderfeed.fdlib.systems.shake.PositionedScreenShakePacket;
+import com.finderfeed.fdlib.util.FDTargetFinder;
+import com.finderfeed.fdlib.util.math.FDMathUtil;
 import com.finderfeed.fdlib.util.rendering.FDRenderUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -186,11 +189,13 @@ public class NetzachAerialGearAttack extends BossSimpleProjectile implements Aut
     @Override
     public void onBlockHit(BlockHitResult result) {
         if (flyTo == null) {
+
             this.setDeltaMovement(Vec3.ZERO);
             Vec3 location = result.getLocation();
             this.teleportTo(location.x, location.y, location.z);
             this.setReachedDestination(true);
             Vec3 fwd = this.getLastKnownDeltaMovement().multiply(1, 0, 1).normalize();
+
             BossUtil.netzachGearSlam((ServerLevel) level(), location.add(0, 0.01, 0).subtract(fwd.scale(0.5f)), 60, fwd);
             PositionedScreenShakePacket.send((ServerLevel) level(), FDShakeData.builder()
                     .frequency(5f)
@@ -201,6 +206,15 @@ public class NetzachAerialGearAttack extends BossSimpleProjectile implements Aut
                     .build(), this.position(), 20);
             level().playSound(null, this.getX(), this.getY(), this.getZ(), BossSounds.MALKUTH_SWORD_EARTH_IMPACT.get(), SoundSource.HOSTILE, 2f, 1f);
             level().playSound(null, this.getX(), this.getY(), this.getZ(), BossSounds.ROCK_IMPACT.get(), SoundSource.HOSTILE, 2f, 1f);
+
+            var targets = FDTargetFinder.getEntitiesInArc(LivingEntity.class, level(), result.getLocation().add(fwd.scale(-0.6f)), new Vec2(
+                    (float) fwd.x, (float) fwd.z
+            ), FDMathUtil.FPI / 2, 1.25f, 3.8f);
+
+            for (var target : targets){
+                target.hurt(level().damageSources().magic(), 1);
+            }
+
         }
     }
 

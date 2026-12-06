@@ -8,9 +8,11 @@ import com.finderfeed.fdbosses.content.entities.FDOwnableEntity;
 import com.finderfeed.fdbosses.content.util.HorizontalCircleRandomDirections;
 import com.finderfeed.fdbosses.init.BossEntities;
 import com.finderfeed.fdbosses.init.BossSounds;
+import com.finderfeed.fdlib.FDHelpers;
 import com.finderfeed.fdlib.systems.shake.FDShakeData;
 import com.finderfeed.fdlib.systems.shake.PositionedScreenShakePacket;
 import com.finderfeed.fdlib.util.FDColor;
+import com.finderfeed.fdlib.util.FDUtil;
 import com.finderfeed.fdlib.util.client.particles.ball_particle.BallParticleOptions;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.nbt.CompoundTag;
@@ -25,6 +27,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 public class NetzachGearCrushAttack extends FDOwnableEntity {
@@ -69,8 +73,8 @@ public class NetzachGearCrushAttack extends FDOwnableEntity {
                         .outTime(6)
                         .build(), this.position(), 20);
                 level().playSound(null, this.getX(), this.getY(), this.getZ(), BossSounds.MALKUTH_SWORD_EARTH_IMPACT.get(), SoundSource.HOSTILE, 2f, 1f);
+                this.damageEntities();
             }
-
 
             if (attachedToEntity != null){
                 ServerLevel serverLevel = (ServerLevel) level();
@@ -99,6 +103,31 @@ public class NetzachGearCrushAttack extends FDOwnableEntity {
 
         }
 
+    }
+
+    private void damageEntities(){
+        Vec3 center = this.position().add(0,1.25,0);
+        Entity owner = this.getOwner();
+
+        Set<LivingEntity> targets = new HashSet<>();
+
+        for (int i = 0; i < 4; i++){
+
+            float angle = -this.getYRot() + 180 + i * 90;
+
+            double yOffset = Math.sin(HIT_TIME / 10f + angle) * 0.1;
+
+            Vec3 start = this.position().add(new Vec3(3.5,1.75 + yOffset,0).yRot((float) Math.toRadians(angle)));
+
+            for (Entity target : FDHelpers.traceEntities(this.level(), start, center, 0.5, entity -> entity instanceof LivingEntity && entity != owner)){
+                targets.add((LivingEntity) target);
+            }
+
+        }
+
+        for (LivingEntity target : targets){
+            target.hurt(this.damageSources().magic(), 1);
+        }
     }
 
     private void hitParticles(){

@@ -17,6 +17,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.netzach_gear_crush.Netza
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_ghost_crush.NetzachGhostCrush;
 import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQteAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.time_stabilizer.TimeStabilizer;
+import com.finderfeed.fdbosses.content.util.AttackDecider;
 import com.finderfeed.fdbosses.init.BossAnims;
 import com.finderfeed.fdbosses.init.BossEntities;
 import com.finderfeed.fdbosses.init.BossItems;
@@ -89,6 +90,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     private static final UUID REVOLVER_ATTACHMENT = UUID.fromString("ae6c92fb-14e5-4bab-9ba7-8cb4794e5e9f");
     public static final String MAIN_LAYER = "main";
 
+    public static final String RANDOM_BASIC_ATTACK = "random_basic_attack";
     public static final String ATTACK_SERIES_1 = "attack_series_1";
     public static final String THROW_GEAR = "throw_gear";
     public static final String ROLLING_GEAR = "rolling_gear";
@@ -136,7 +138,21 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public NetzachEntity(EntityType<? extends Mob> type, Level level) {
         super(type, level);
 
+        AttackOptions<?> aLotOfAttacks = AttackOptions.chainOptionsBuilder()
+                .addAttack(RANDOM_BASIC_ATTACK)
+                .addAttack(RANDOM_BASIC_ATTACK)
+                .addAttack(RANDOM_BASIC_ATTACK)
+                .addAttack(RANDOM_BASIC_ATTACK)
+                .addAttack(RANDOM_BASIC_ATTACK)
+                .addAttack(RANDOM_BASIC_ATTACK)
+                .addAttack(RANDOM_BASIC_ATTACK)
+                .addAttack(RANDOM_BASIC_ATTACK)
+                .addAttack(RANDOM_BASIC_ATTACK)
+                .addAttack(STUN_FIREBALLS)
+                .build();
+
         attackChain = new AttackChain(level.random)
+                .registerAttack(RANDOM_BASIC_ATTACK, this::randomBasicAttack)
                 .registerAttack(ATTACK_SERIES_1, this::attackSeriesOne)
                 .registerAttack(THROW_GEAR, this::throwGear)
                 .registerAttack(ROLLING_GEAR, this::throwRollingGear)
@@ -154,23 +170,10 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(APPEAR, this::appear)
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
-//                        .addAttack(BAZOOKA_ATTACK)
-//                        .addAttack(STUN_FIREBALLS)
-                        .addAttack(REVOLVER_ATTACK)
-//                        .addAttack(NETZACH_ULTIMATE)
-//                        .addAttack(ATTACK_SERIES_1)
-//                        .addAttack(BASIC_ATTACK)
-//                        .addAttack(GEAR_CRUSH)
-//                        .addAttack(BASIC_ATTACK)
-//                        .addAttack(JUMP_CRUSH)
-//                        .addAttack(BASIC_ATTACK)
-//                        .addAttack(BASIC_ATTACK)
-//                        .addAttack(GEAR_CRUSH)
-//                        .addAttack(DISAPPEAR)
-//                        .addAttack(PENDULUMS_STRIKE)
-//                        .addAttack(CLOCK_ATTACK)
-//                        .addAttack(CLOCK_ATTACK)
-//                        .addAttack(APPEAR)
+//                                .addAttack(GEAR_CRUSH)
+                        .addAttack(aLotOfAttacks)
+                        .addAttack(DISAPPEAR)
+                        .addAttack(APPEAR)
                         .build())
 
         ;
@@ -209,190 +212,95 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     }
 
 
-    public Vec3 getBodyPosition(float partialTick){
-        var transform = this.getModelPartTransformation(this, "body", this.level().isClientSide ? getClientModel() : getServerModel(), partialTick);
-        Vector3f pos = transform.transformPosition(new Vector3f(0,1,0));
-        return this.getPosition(partialTick).add(pos.x, pos.y, pos.z);
-    }
 
-    private void spawnChargeUpLegSparks(){
-        var ticker = this.getAnimationSystem().getTicker(MAIN_LAYER);
+    //----------------------------------------ATTACKS START----------------------------------------
 
-        if (ticker == null || ticker.getAnimation() != BossAnims.NETZACH_ULTIMATE_CHARGE_UP.get()){
-            this.previousRightLegPosition = null;
-            this.previousLeftLegPosition = null;
-            this.legSparkRemainder = 0;
-            return;
-        }
-        float animTime = BossAnims.NETZACH_ULTIMATE_CHARGE_UP.get().getAnimTime();
-        float time = ticker.getElapsedTime();
+    private static final int ATTACK_RANGED = 0;
+    private static final int ATTACK_PUSH_AWAY = 1;
+    private static final int ATTACK_BAZOOKA_ATTACK = 2;
+    private static final int ATTACK_REVOLVER_ATTACK = 3;
+    private static final int ATTACK_SERIES = 4;
+    private static final int ATTACK_GEAR_CRUSH = 5;
+    private static final int ATTACK_JUMP_CRUSH = 6;
 
-        if (time == animTime - 10 || time == animTime - 3){
-            BossClientPackets.clockOBallExplosion(this.getBodyPosition(1), 0);
-        }
+    @SerializableField
+    private int currentRandomAttack = 0;
 
-        if (time > 10 && time < animTime - 40 || time > animTime - 1){
-            return;
-        }
+    private boolean randomBasicAttack(AttackInstance attackInstance){
 
-        var model = getClientModel();
+        int stage = attackInstance.stage;
 
-        Matrix4f tr = this.getModelPartTransformation(this, "right_leg_1", model);
-        Matrix4f tl = this.getModelPartTransformation(this, "left_leg_1", model);
+        if (stage == 0){
 
-
-        Vec3 rightLeg = this.position().add(FDMathUtil.vector3fToVec3(tr.transformPosition(new Vector3f(0,-0.25f,0))));
-        Vec3 leftLeg = this.position().add(FDMathUtil.vector3fToVec3(tl.transformPosition(new Vector3f(0,-0.25f,0))));
-
-        float progress = Mth.clamp(ticker.getElapsedTime() / (animTime - 1), 0f, 1f);
-        this.legSparkRemainder += Mth.lerp(progress, 0.5f, 1f);
-        int count = (int) this.legSparkRemainder;
-        this.legSparkRemainder -= count;
-        if (count > 0){
-            this.spawnLegSparkTrail(this.previousRightLegPosition, rightLeg, count, progress);
-            this.spawnLegSparkTrail(this.previousLeftLegPosition, leftLeg, count, progress);
-        }
-        this.previousRightLegPosition = rightLeg;
-        this.previousLeftLegPosition = leftLeg;
-    }
-
-    private void spawnLegSparkTrail(Vec3 previous, Vec3 current, int count, float progress){
-
-        float legSparkSize = 0.25f;
-        double maxSpeed = Mth.lerp(progress, 0.06f, 0.2f);
-        float friction = Mth.lerp(progress, 0.9f, 0.8f);
-
-        Vec3 trail = previous == null ? Vec3.ZERO : previous.subtract(current);
-        double length = trail.length();
-        Vec3 direction = trail.normalize();
-
-        for (float distance = 0; distance <= length; distance += legSparkSize){
-
-            Vec3 position = current.add(direction.scale(distance));
-
-            for (int j = 0; j < count; j++){
-                double y = this.random.nextDouble() * 2 - 1;
-                double angle = this.random.nextDouble() * 2 * Math.PI;
-                double horizontal = Math.sqrt(1 - y * y);
-                double speed = maxSpeed * (1 + 2 * this.random.nextDouble()) / 3;
-
-                var spark = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
-                        .size(legSparkSize)
-                        .lifetime(12 + this.random.nextInt(8))
-                        .xyzRotation(this.random.nextFloat() * 360, 0, 0)
-                        .xyzRotationSpeed(20 * BossUtil.randomPlusMinus(), 0, 0)
-                        .friction(friction)
-                        .frictionAffectsRotation()
-                        .alphaDecreasing()
-                        .lightenedUp()
-                        .build();
-
-                this.level().addParticle(spark, true, position.x, position.y, position.z,
-                        speed * horizontal * Math.cos(angle), speed * y, speed * horizontal * Math.sin(angle));
-            }
-        }
-    }
-
-    private void checkChargingUpEffect(){
-        if (this.tickCount % NetzachChargingUpEffectHandler.WATCHDOG_TIMEOUT != 0) return;
-
-        var animation = this.getAnimationSystem().getTicker(MAIN_LAYER);
-        if (animation == null || animation.getAnimation() != BossAnims.NETZACH_ULTIMATE_CHARGE_UP.get()) return;
-        float time = animation.getElapsedTime();
-
-        if (time < 10 || time > 150) return;
-
-        Player player = FDClientHelpers.getClientPlayer();
-
-        if (player == null) return;
-
-        var hit = this.level().clip(new ClipContext(player.getEyePosition(), this.getBodyPosition(0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        if (hit.getType() == HitResult.Type.MISS){
-            NetzachChargingUpEffectHandler.kickWatchdog(this);
-        }
-
-    }
-
-    private static Vec3[] TIME_STABILIZER_OFFSETS = {
-            new Vec3(ARENA_RADIUS, 0,0),
-            new Vec3(0, 0,ARENA_RADIUS),
-            new Vec3(0, 0,-ARENA_RADIUS),
-            new Vec3(-ARENA_RADIUS, 0,0)
-    };
-
-    private void handleTimeStabilizersRestore(){
-
-        if (this.isDeadOrDying()) return;
-
-        if (tickCount % 20 == 0){
-            for (var offset : TIME_STABILIZER_OFFSETS){
-                Vec3 pos = this.spawnPos.add(offset);
-
-                var stabilizers = level().getEntitiesOfClass(TimeStabilizer.class, new AABB(pos,pos).inflate(5));
-                if (stabilizers.isEmpty()){
-                    TimeStabilizer timeStabilizer = new TimeStabilizer(BossEntities.TIME_STABILIZER.get(), level());
-                    timeStabilizer.setPos(pos);
-                    timeStabilizer.lookAt(EntityAnchorArgument.Anchor.FEET, this.position());
-                    level().addFreshEntity(timeStabilizer);
+            var target = this.getTarget();
+            if (target != null){
+                if (target.distanceTo(this) > 7){
+                    this.decideNextAttack();
+                    attackInstance.nextStage();
+                    return false;
                 }
-
             }
+
+            currentRandomAttack = ATTACK_PUSH_AWAY;
+            attackInstance.nextStage();
+
+        }else if (stage > 0){
+
+            attackInstance.stage -= 1;
+
+            boolean result = switch (currentRandomAttack){
+                case ATTACK_RANGED -> this.basicAttack(attackInstance);
+                case ATTACK_REVOLVER_ATTACK -> this.revolverAttack(attackInstance);
+                case ATTACK_BAZOOKA_ATTACK -> this.bazookaAttack(attackInstance);
+                case ATTACK_SERIES -> this.attackSeriesOne(attackInstance);
+                case ATTACK_PUSH_AWAY -> this.pushAway(attackInstance);
+                case ATTACK_JUMP_CRUSH -> this.jumpAndCrush(attackInstance);
+                case ATTACK_GEAR_CRUSH -> this.gearCrush(attackInstance);
+                default -> false;
+            };
+
+            attackInstance.stage += 1;
+
+            return result;
         }
+
+        return false;
     }
 
-    @Override
-    protected void tickDeath() {
-        if (deathTime == 0){
-            var box = this.constructArenaBox().inflate(10);
-            for (var timeStabilizer : level().getEntitiesOfClass(TimeStabilizer.class, box)){
-                timeStabilizer.remove(RemovalReason.DISCARDED);
-            }
-        }
-        super.tickDeath();
-    }
+    @SerializableField
+    private AttackDecider randomAttackDecider = AttackDecider.builder(random)
+            .addAttack(ATTACK_RANGED, 10, 0)
+            .addAttack(ATTACK_BAZOOKA_ATTACK, 3, 2)
+            .addAttack(ATTACK_REVOLVER_ATTACK, 3, 2)
+            .addAttack(ATTACK_GEAR_CRUSH, 3, 2)
+            .addAttack(ATTACK_JUMP_CRUSH, 3, 2)
+            .build();
 
+    @SerializableField
+    private boolean wasAttackSeriesRandomed = false;
 
-    private void handleVisibility(){
-        if (this.isVisible()){
-            this.visibilityTicks = Mth.clamp(visibilityTicks + 1, 0, VISIBILITY_TIME);
+    private void decideNextAttack(){
+
+        if (!wasAttackSeriesRandomed && random.nextFloat() < 0.1f){
+            currentRandomAttack = ATTACK_SERIES;
+            wasAttackSeriesRandomed = true;
         }else{
-            this.visibilityTicks = Mth.clamp(visibilityTicks - 1, 0, VISIBILITY_TIME);
-        }
-    }
-
-    public float getVisibilityPercent(float pticks){
-        if (!this.isVisible()){
-            pticks = -pticks;
-        }
-        float p = Mth.clamp(visibilityTicks + pticks,0, VISIBILITY_TIME) / VISIBILITY_TIME;
-
-        if (this.isVisible()) {
-            return FDEasings.easeIn(p);
-        }else{
-            return FDEasings.easeOut(p);
-        }
-    }
-
-    private void handleGhostSpawning(){
-        if (!this.isSpawningGhosts()) return;
-
-        Vec3 oldPos = new Vec3(xo, yo, zo);
-        Vec3 currentPos = this.position();
-        Vec3 b = oldPos.subtract(currentPos);
-        Vec3 nb = b.normalize();
-        float len = (float) b.length();
-        for (float i = 0; i < len; i+=2){
-            Vec3 ppos = currentPos.add(nb.scale(i));
-            level().addParticle(new EntityGhostParticleOptions(this, 3), true, ppos.x, ppos.y, ppos.z,0,0,0);
+            currentRandomAttack = randomAttackDecider.getRandomAttack();
         }
 
     }
 
     private AttackAction attackListener(String s) {
-        if (this.stunTicks > 0 || this.getTarget() == null){
+
+        if (!s.equals(RANDOM_BASIC_ATTACK)){
+            wasAttackSeriesRandomed = false;
+            this.randomAttackDecider.removeCooldowns();
+        }
+
+        if (this.getTarget() == null){
             return AttackAction.WAIT;
         }
+
         return AttackAction.PROCEED;
     }
 
@@ -576,18 +484,24 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             }
         }else if (stage == 2){
             int waitTicks = 100;
-            if (tick >= waitTicks){
+            if (tick >= waitTicks || this.noClockOBallsAround()){
                 return true;
             }else{
                 if (this.stunTicks > 0){
+                    this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_STUN_TRANSITION)
+                                    .nextAnimation(AnimationTicker.builder(BossAnims.NETZACH_STUNNED)
+                                            .setTransitionTime(5).build())
+                            .build());
                     attack.nextStage();
                 }
             }
         }else{
             stunTicks = Mth.clamp(stunTicks - 1, 0, Integer.MAX_VALUE);
             if (stunTicks > 10){
-                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_STUNNED)
-                        .setTransitionTime(5).build());
+                if (this.getAnimationSystem().getTickerAnimation(MAIN_LAYER) != BossAnims.NETZACH_STUN_TRANSITION.get()){
+                    this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_STUNNED)
+                            .setTransitionTime(5).build());
+                }
                 return false;
             }else if (stunTicks == 0){
                 return true;
@@ -597,6 +511,13 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             }
         }
         return false;
+    }
+
+    private boolean noClockOBallsAround(){
+        var balls = FDTargetFinder.getEntitiesInSphere(NetzachStunClockOBall.class, level(), this.position(), ARENA_RADIUS * 2, (ball) -> {
+            return ball.getOwner() == this;
+        });
+        return balls.isEmpty();
     }
 
     public void netzachReflectedClockOBall(){
@@ -717,6 +638,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
         if (stage == 0) {
             anims.startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_PUSH_AWAY)
+                    .nextAnimation(AnimationTicker.builder(BossAnims.NETZACH_IDLE).build())
                     .startTime(30)
                     .important()
                     .build());
@@ -869,6 +791,9 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     @SerializableField
     private Vec3 jumpFlyTo;
 
+    @SerializableField
+    private Vec3 crushTargetPos = null;
+
     private boolean jumpAndCrush(AttackInstance instance){
 
         int tick = instance.tick;
@@ -904,18 +829,28 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                     this.setSpawnGhosts(true);
                 }
 
-
+                if (tick == 12){
+                    if (this.getTarget() != null){
+                        crushTargetPos = BossUtil.targetGroundPos(level(), this.getTarget().position(), 60);
+                    }
+                }
 
             }else{
                 level().playSound(null, this.getX(), this.getY(), this.getZ(), BossSounds.ATTACK_DING.get(), SoundSource.HOSTILE, 3f, 1f);
 
-                if (this.getTarget() == null){
+                if (this.getTarget() == null || !this.getTarget().isAlive() || this.getTarget().distanceTo(this) > 80){
                     this.noPhysics = false;
                     return true;
                 }else{
+
+                    Vec3 p = crushTargetPos;
+                    if (p == null){
+                        p = BossUtil.targetGroundPos(level(), this.getTarget().position(), 60);
+                    }
+
                     this.jumpAndCrushPath = new ProjectileMovementPath(2, false)
                             .addPos(this.position())
-                            .addPos(this.getTarget().position());
+                            .addPos(p);
                 }
 
                 instance.nextStage();
@@ -966,6 +901,11 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 this.setDeltaMovement(Vec3.ZERO);
             }else if (tick == 2){
 
+                var targets = FDTargetFinder.getEntitiesInSphere(LivingEntity.class, level(), this.position(), 3.5f);
+                for (var target : targets){
+                    target.hurt(level().damageSources().magic(), 10f);
+                }
+
                 this.setSpawnGhosts(false);
                 BossUtil.netzachCrush((ServerLevel) level(), this.position(), 60);
 
@@ -1007,9 +947,8 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
 
     public static final int RANGED_ATTACK_THROW_GEAR = 0;
-    public static final int RANGED_ATTACK_ROLLING_GEAR = 1;
-    public static final int PUSH_AWAY = 2;
 
+    public static final int RANGED_ATTACK_ROLLING_GEAR = 1;
     private int rangedAttackType = RANGED_ATTACK_THROW_GEAR;
 
     private boolean basicAttack(AttackInstance attackInstance){
@@ -1025,32 +964,25 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
         if (stage == 0){
 
-            if (this.distanceTo(target) > 7) {
-
-                ClipContext clipContext = new ClipContext(target.position(), target.position().add(0, -2.5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty());
-                var result = level().clip(clipContext);
-                if (result.getType() == HitResult.Type.MISS) {
-                    rangedAttackType = RANGED_ATTACK_THROW_GEAR;
+            ClipContext clipContext = new ClipContext(target.position(), target.position().add(0, -2.5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty());
+            var result = level().clip(clipContext);
+            if (result.getType() == HitResult.Type.MISS) {
+                rangedAttackType = RANGED_ATTACK_THROW_GEAR;
+            } else {
+                if (rangedAttackType == RANGED_ATTACK_THROW_GEAR) {
+                    rangedAttackType = RANGED_ATTACK_ROLLING_GEAR;
                 } else {
-                    if (rangedAttackType == RANGED_ATTACK_THROW_GEAR) {
-                        rangedAttackType = RANGED_ATTACK_ROLLING_GEAR;
-                    } else {
-                        rangedAttackType = RANGED_ATTACK_THROW_GEAR;
-                    }
+                    rangedAttackType = RANGED_ATTACK_THROW_GEAR;
                 }
-
-            }else{
-                rangedAttackType = PUSH_AWAY;
             }
+
         }
 
         if (rangedAttackType == RANGED_ATTACK_ROLLING_GEAR){
             return this.throwRollingGear(attackInstance);
         }else if (rangedAttackType == RANGED_ATTACK_THROW_GEAR){
             return this.throwGear(attackInstance);
-        }else if (rangedAttackType == PUSH_AWAY){
-          return this.pushAway(attackInstance);
-        } else{
+        }else{
             return true;
         }
     }
@@ -1402,7 +1334,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             }else if (tick > 1){
                 this.setSpawnGhosts(false);
             }
-            
+
         }else if (stage == 5){
             if (tick == 11) {
                 Vec3 gearPos = this.position().add(0,this.getBbHeight() / 2 + 0.5, 0).add(this.getLookAngle());
@@ -1410,7 +1342,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 Vec3 between = target.position().subtract(gearPos);
                 Vec3 hb = between.multiply(1,0,1);
 
-                Vec3 targetPos = target.position().add(hb.normalize().reverse().scale(0));
+                Vec3 targetPos = target.position().add(hb.normalize().reverse().scale(1));
 
                 Vec3 speed = targetPos.subtract(gearPos).normalize().scale(2.5f);
 
@@ -1464,6 +1396,188 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         between = moveToPos.subtract(thisPos);
 
         this.setDeltaMovement(between.scale(movePercent));
+    }
+
+    //-----------------------------------------ATTACKS END-----------------------------------------
+
+    public Vec3 getBodyPosition(float partialTick){
+        var transform = this.getModelPartTransformation(this, "body", this.level().isClientSide ? getClientModel() : getServerModel(), partialTick);
+        Vector3f pos = transform.transformPosition(new Vector3f(0,1,0));
+        return this.getPosition(partialTick).add(pos.x, pos.y, pos.z);
+    }
+
+    private void spawnChargeUpLegSparks(){
+        var ticker = this.getAnimationSystem().getTicker(MAIN_LAYER);
+
+        if (ticker == null || ticker.getAnimation() != BossAnims.NETZACH_ULTIMATE_CHARGE_UP.get()){
+            this.previousRightLegPosition = null;
+            this.previousLeftLegPosition = null;
+            this.legSparkRemainder = 0;
+            return;
+        }
+        float animTime = BossAnims.NETZACH_ULTIMATE_CHARGE_UP.get().getAnimTime();
+        float time = ticker.getElapsedTime();
+
+        if (time == animTime - 10 || time == animTime - 3){
+            BossClientPackets.clockOBallExplosion(this.getBodyPosition(1), 0);
+        }
+
+        if (time > 10 && time < animTime - 40 || time > animTime - 1){
+            return;
+        }
+
+        var model = getClientModel();
+
+        Matrix4f tr = this.getModelPartTransformation(this, "right_leg_1", model);
+        Matrix4f tl = this.getModelPartTransformation(this, "left_leg_1", model);
+
+
+        Vec3 rightLeg = this.position().add(FDMathUtil.vector3fToVec3(tr.transformPosition(new Vector3f(0,-0.25f,0))));
+        Vec3 leftLeg = this.position().add(FDMathUtil.vector3fToVec3(tl.transformPosition(new Vector3f(0,-0.25f,0))));
+
+        float progress = Mth.clamp(ticker.getElapsedTime() / (animTime - 1), 0f, 1f);
+        this.legSparkRemainder += Mth.lerp(progress, 0.5f, 1f);
+        int count = (int) this.legSparkRemainder;
+        this.legSparkRemainder -= count;
+        if (count > 0){
+            this.spawnLegSparkTrail(this.previousRightLegPosition, rightLeg, count, progress);
+            this.spawnLegSparkTrail(this.previousLeftLegPosition, leftLeg, count, progress);
+        }
+        this.previousRightLegPosition = rightLeg;
+        this.previousLeftLegPosition = leftLeg;
+    }
+
+    private void spawnLegSparkTrail(Vec3 previous, Vec3 current, int count, float progress){
+
+        float legSparkSize = 0.25f;
+        double maxSpeed = Mth.lerp(progress, 0.06f, 0.2f);
+        float friction = Mth.lerp(progress, 0.9f, 0.8f);
+
+        Vec3 trail = previous == null ? Vec3.ZERO : previous.subtract(current);
+        double length = trail.length();
+        Vec3 direction = trail.normalize();
+
+        for (float distance = 0; distance <= length; distance += legSparkSize){
+
+            Vec3 position = current.add(direction.scale(distance));
+
+            for (int j = 0; j < count; j++){
+                double y = this.random.nextDouble() * 2 - 1;
+                double angle = this.random.nextDouble() * 2 * Math.PI;
+                double horizontal = Math.sqrt(1 - y * y);
+                double speed = maxSpeed * (1 + 2 * this.random.nextDouble()) / 3;
+
+                var spark = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                        .size(legSparkSize)
+                        .lifetime(12 + this.random.nextInt(8))
+                        .xyzRotation(this.random.nextFloat() * 360, 0, 0)
+                        .xyzRotationSpeed(20 * BossUtil.randomPlusMinus(), 0, 0)
+                        .friction(friction)
+                        .frictionAffectsRotation()
+                        .alphaDecreasing()
+                        .lightenedUp()
+                        .build();
+
+                this.level().addParticle(spark, true, position.x, position.y, position.z,
+                        speed * horizontal * Math.cos(angle), speed * y, speed * horizontal * Math.sin(angle));
+            }
+        }
+    }
+
+    private void checkChargingUpEffect(){
+        if (this.tickCount % NetzachChargingUpEffectHandler.WATCHDOG_TIMEOUT != 0) return;
+
+        var animation = this.getAnimationSystem().getTicker(MAIN_LAYER);
+        if (animation == null || animation.getAnimation() != BossAnims.NETZACH_ULTIMATE_CHARGE_UP.get()) return;
+        float time = animation.getElapsedTime();
+
+        if (time < 10 || time > 150) return;
+
+        Player player = FDClientHelpers.getClientPlayer();
+
+        if (player == null) return;
+
+        var hit = this.level().clip(new ClipContext(player.getEyePosition(), this.getBodyPosition(0),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        if (hit.getType() == HitResult.Type.MISS){
+            NetzachChargingUpEffectHandler.kickWatchdog(this);
+        }
+
+    }
+
+    private static Vec3[] TIME_STABILIZER_OFFSETS = {
+            new Vec3(ARENA_RADIUS, 0,0),
+            new Vec3(0, 0,ARENA_RADIUS),
+            new Vec3(0, 0,-ARENA_RADIUS),
+            new Vec3(-ARENA_RADIUS, 0,0)
+    };
+
+    private void handleTimeStabilizersRestore(){
+
+        if (this.isDeadOrDying()) return;
+
+        if (tickCount % 20 == 0){
+            for (var offset : TIME_STABILIZER_OFFSETS){
+                Vec3 pos = this.spawnPos.add(offset);
+
+                var stabilizers = level().getEntitiesOfClass(TimeStabilizer.class, new AABB(pos,pos).inflate(5));
+                if (stabilizers.isEmpty()){
+                    TimeStabilizer timeStabilizer = new TimeStabilizer(BossEntities.TIME_STABILIZER.get(), level());
+                    timeStabilizer.setPos(pos);
+                    timeStabilizer.lookAt(EntityAnchorArgument.Anchor.FEET, this.position());
+                    level().addFreshEntity(timeStabilizer);
+                }
+
+            }
+        }
+    }
+
+
+    private void handleVisibility(){
+        if (this.isVisible()){
+            this.visibilityTicks = Mth.clamp(visibilityTicks + 1, 0, VISIBILITY_TIME);
+        }else{
+            this.visibilityTicks = Mth.clamp(visibilityTicks - 1, 0, VISIBILITY_TIME);
+        }
+    }
+
+    public float getVisibilityPercent(float pticks){
+        if (!this.isVisible()){
+            pticks = -pticks;
+        }
+        float p = Mth.clamp(visibilityTicks + pticks,0, VISIBILITY_TIME) / VISIBILITY_TIME;
+
+        if (this.isVisible()) {
+            return FDEasings.easeIn(p);
+        }else{
+            return FDEasings.easeOut(p);
+        }
+    }
+
+    private void handleGhostSpawning(){
+        if (!this.isSpawningGhosts()) return;
+
+        Vec3 oldPos = new Vec3(xo, yo, zo);
+        Vec3 currentPos = this.position();
+        Vec3 b = oldPos.subtract(currentPos);
+        Vec3 nb = b.normalize();
+        float len = (float) b.length();
+        for (float i = 0; i < len; i+=2){
+            Vec3 ppos = currentPos.add(nb.scale(i));
+            level().addParticle(new EntityGhostParticleOptions(this, 3), true, ppos.x, ppos.y, ppos.z,0,0,0);
+        }
+
+    }
+
+    @Override
+    protected void tickDeath() {
+        if (deathTime == 0){
+            var box = this.constructArenaBox().inflate(10);
+            for (var timeStabilizer : level().getEntitiesOfClass(TimeStabilizer.class, box)){
+                timeStabilizer.remove(RemovalReason.DISCARDED);
+            }
+        }
+        super.tickDeath();
     }
 
     @Override
