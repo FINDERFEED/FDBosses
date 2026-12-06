@@ -16,7 +16,7 @@
 							"lerp_mode": "catmullrom"
 						},
 						"0.75": {
-							"post": [0, -57, 0],
+							"post": [0, -62, 0],
 							"lerp_mode": "catmullrom"
 						}
 					}
@@ -67,7 +67,7 @@
 				"pod": {
 					"position": {
 						"0.0": {
-							"post": [0, -57, 0],
+							"post": [0, -61, 0],
 							"lerp_mode": "catmullrom"
 						},
 						"0.3333": {
