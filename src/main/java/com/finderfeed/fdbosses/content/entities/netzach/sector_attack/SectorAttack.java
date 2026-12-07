@@ -9,19 +9,21 @@ import com.finderfeed.fdbosses.init.BossEntities;
 import com.finderfeed.fdlib.nbt.AutoSerializable;
 import com.finderfeed.fdlib.nbt.SerializableField;
 import com.finderfeed.fdlib.systems.shapes.FD2DShape;
-import com.finderfeed.fdlib.util.math.FDMathUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector2f;
+import org.joml.Vector3f;
 import org.joml.Random;
 
 import java.util.ArrayList;
@@ -31,7 +33,7 @@ import java.util.List;
 public class SectorAttack extends OwnableEntity implements AutoSerializable {
 
     public static final int MAX_ATTACK_DELAY_TIME = 5;
-    public static final int ATTACK_TIME = 2;
+    public static final int ATTACK_TIME = 4;
 
     public static final EntityDataAccessor<Boolean> FOLLOWING_OWNER = SynchedEntityData.defineId(SectorAttack.class, EntityDataSerializers.BOOLEAN);
 
@@ -43,8 +45,6 @@ public class SectorAttack extends OwnableEntity implements AutoSerializable {
 
     protected int ticksAfterAttack = 0;
 
-    protected List<FD2DShape> triangulatedForRendering = new ArrayList<>();
-
     protected List<Vector2f> attackVisualOffsets = null;
 
     private Vec3 ownerPos;
@@ -54,7 +54,7 @@ public class SectorAttack extends OwnableEntity implements AutoSerializable {
         SectorAttack sectorAttack = new SectorAttack(BossEntities.SECTOR_ATTACK.get(), target.level());
         sectorAttack.setOwner(target);
         sectorAttack.attackShapeId = shapeId;
-        sectorAttack.setPos(target.position());
+        sectorAttack.setPos(BossUtil.targetGroundPos(target.level(), target.position(), 40));
         sectorAttack.timeUntilAttack = attackTime;
         target.level().addFreshEntity(sectorAttack);
     }
@@ -81,6 +81,11 @@ public class SectorAttack extends OwnableEntity implements AutoSerializable {
             }
 
             timeUntilAttack = Mth.clamp(timeUntilAttack - 1, 0, Integer.MAX_VALUE);
+
+            if (ticksAfterAttack == ATTACK_TIME - 1){
+                this.damageEntities();
+            }
+
         }
 
         if (this.isFollowingOwner()){
@@ -93,6 +98,33 @@ public class SectorAttack extends OwnableEntity implements AutoSerializable {
             ticksAfterAttack++;
         }
 
+    }
+
+    private void damageEntities(){
+        var shape = this.getAttackShape();
+        if (shape == null){
+            return;
+        }
+
+        Vec3 center = this.getOwnerPos();
+        if (center == null){
+            center = this.position();
+        }
+
+        AABB box = new AABB(
+                center.x + shape.getMinBoundX(), this.getY(), center.z + shape.getMinBoundZ(),
+                center.x + shape.getMaxBoundX(), this.getY() + 10, center.z + shape.getMaxBoundZ()
+        );
+
+        for (var entity : this.level().getEntitiesOfClass(LivingEntity.class, box)){
+            Vector2f point = new Vector2f((float) (entity.getX() - center.x), (float) (entity.getZ() - center.z));
+            for (var part : shape.getShapes()){
+                if (BossUtil.isPointIn2dShape(part, point)){
+                    entity.hurt(this.damageSources().magic(), 1);
+                    break;
+                }
+            }
+        }
     }
 
     private void smashParticles(int tick){
@@ -246,19 +278,8 @@ public class SectorAttack extends OwnableEntity implements AutoSerializable {
 
     public void sync(SectorAttackSyncPacket sectorAttackSyncPacket) {
 
-        var shapeId = sectorAttackSyncPacket.shapeId;
-        var sectorShape = ShapesRegistry.SHAPES.get(shapeId);
-        triangulatedForRendering.clear();
-
-        this.attackShapeId = shapeId;
-
-        if (sectorShape == null) return;
-        var shapes = sectorShape.getShapes();
-
-        for (var shape : shapes){
-            var splitShapes = BossUtil.splitShapeToTriangles(shape);
-            this.triangulatedForRendering.addAll(splitShapes);
-        }
+        this.attackShapeId = sectorAttackSyncPacket.shapeId;
+        this.attackVisualOffsets = null;
 
     }
 
@@ -314,32 +335,287 @@ public class SectorAttack extends OwnableEntity implements AutoSerializable {
 
     public static class ShapesRegistry {
 
-        public static final String SIMPLE_CHECKERBOARD_2_ID = "SIMPLE_CHECKERBOARD";
-        public static final String SIMPLE_TWO_SECTORS_ID = "SIMPLE_TWO_SECTORS";
+        public static final String TRIANGLE_CORRIDOR_ID = "triangle_corridor";
+        public static final String HOURGLASS_CORRIDORS_ID = "hourglass_corridors";
+        public static final String RINGS_AND_CROSS_ID = "rings_and_cross";
+        public static final String CROSS_CORRIDORS_ID = "cross_corridors";
+        public static final String DIAGONAL_CORRIDORS_ID = "diagonal_corridors";
+        public static final String DIAGONAL_CROSS_CORRIDORS_ID = "diagonal_cross_corridors";
 
         public static final HashMap<String, SectorAttackShape> SHAPES = new HashMap<>();
 
-        public static final SectorAttackShape SIMPLE_CHECKERBOARD_2 = register(SIMPLE_CHECKERBOARD_2_ID, new SectorAttackShape()
-                .addSimpleSquareCheckerboard(2f,7, 0)
-        );
+        public static String pickRandom(RandomSource random, String previousShapeId){
+            List<String> ids = new ArrayList<>(SHAPES.keySet());
+            ids.remove(previousShapeId);
+            return ids.get(random.nextInt(ids.size()));
+        }
 
-        public static final SectorAttackShape SIMPLE_TWO_SECTORS = register(SIMPLE_TWO_SECTORS_ID, new SectorAttackShape()
-                .addSquare(-20,-20,20,0)
-                .addSquare(20,20,20,0)
-                .addSquare(5,-5,5,0)
-                .addSquare(-5,5,5,0)
-        );
+        public static final SectorAttackShape TRIANGLE_CORRIDOR = register(TRIANGLE_CORRIDOR_ID, new SectorAttackShape()
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-20, 0, 14),
+                        new Vector3f(0, 0, -20),
+                        new Vector3f(-20, 0, -20)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(20, 0, 14),
+                        new Vector3f(20, 0, -20),
+                        new Vector3f(0, 0, -20)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-20, 0, 20),
+                        new Vector3f(20, 0, 20),
+                        new Vector3f(20, 0, 14),
+                        new Vector3f(-20, 0, 14)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-15, 0, 12),
+                        new Vector3f(15, 0, 12),
+                        new Vector3f(0, 0, -15)
+                )))
+        , 45, 135, 225, 315);
 
-        public static final SectorAttackShape TEST = register("test", new SectorAttackShape()
-                .addSector(2,14,FDMathUtil.FPI / 4, 0)
-                .addSector(2,14,FDMathUtil.FPI / 4, FDMathUtil.FPI)
-                .addTriangle(10,0,6,8,FDMathUtil.FPI / 4)
-                .addSquare(15,0,4,-FDMathUtil.FPI / 4)
-        );
+        public static final SectorAttackShape HOURGLASS_CORRIDORS = register(HOURGLASS_CORRIDORS_ID, new SectorAttackShape()
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-5, 0, -7),
+                        new Vector3f(5, 0, -7),
+                        new Vector3f(20, 0, -20),
+                        new Vector3f(-20, 0, -20)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-5, 0, 5),
+                        new Vector3f(5, 0, 5),
+                        new Vector3f(5, 0, -7),
+                        new Vector3f(-5, 0, -7)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-20, 0, 20),
+                        new Vector3f(20, 0, 20),
+                        new Vector3f(5, 0, 5),
+                        new Vector3f(-5, 0, 5)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-20, 0, 15),
+                        new Vector3f(-10, 0, 4),
+                        new Vector3f(-10, 0, -6),
+                        new Vector3f(-20, 0, -15)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(10, 0, -6),
+                        new Vector3f(10, 0, 4),
+                        new Vector3f(20, 0, 15),
+                        new Vector3f(20, 0, -15)
+                )))
+        , 45, 90, 135);
 
-        public static SectorAttackShape register(String name, SectorAttackShape shape){
-            SHAPES.put(name, shape);
-            return shape;
+        public static final SectorAttackShape CROSS_CORRIDORS = register(CROSS_CORRIDORS_ID, new SectorAttackShape()
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-6, 0, 20),
+                        new Vector3f(6, 0, 20),
+                        new Vector3f(6, 0, -20),
+                        new Vector3f(-6, 0, -20)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-20, 0, 6),
+                        new Vector3f(-6, 0, 6),
+                        new Vector3f(-6, 0, -6),
+                        new Vector3f(-20, 0, -6)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(6, 0, 6),
+                        new Vector3f(20, 0, 6),
+                        new Vector3f(20, 0, -6),
+                        new Vector3f(6, 0, -6)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-20, 0, -9),
+                        new Vector3f(-9, 0, -9),
+                        new Vector3f(-9, 0, -20),
+                        new Vector3f(-20, 0, -20)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(9, 0, -9),
+                        new Vector3f(20, 0, -9),
+                        new Vector3f(20, 0, -20),
+                        new Vector3f(9, 0, -20)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-20, 0, 20),
+                        new Vector3f(-9, 0, 20),
+                        new Vector3f(-9, 0, 9),
+                        new Vector3f(-20, 0, 9)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(9, 0, 20),
+                        new Vector3f(20, 0, 20),
+                        new Vector3f(20, 0, 9),
+                        new Vector3f(9, 0, 9)
+                )))
+        , 45);
+
+        public static final SectorAttackShape DIAGONAL_CORRIDORS = register(DIAGONAL_CORRIDORS_ID, new SectorAttackShape()
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-20, 0, 12),
+                        new Vector3f(-12, 0, 20),
+                        new Vector3f(-10, 0, 20),
+                        new Vector3f(20, 0, -10),
+                        new Vector3f(20, 0, -12),
+                        new Vector3f(12, 0, -20),
+                        new Vector3f(10, 0, -20),
+                        new Vector3f(-20, 0, 10)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-20, 0, 4),
+                        new Vector3f(4, 0, -20),
+                        new Vector3f(-20, 0, -20)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(20, 0, -4),
+                        new Vector3f(-4, 0, 20),
+                        new Vector3f(20, 0, 20)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(20, 0, -16),
+                        new Vector3f(20, 0, -20),
+                        new Vector3f(16, 0, -20)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-20, 0, 20),
+                        new Vector3f(-16, 0, 20),
+                        new Vector3f(-20, 0, 16)
+                )))
+        , 45, 90, 135);
+
+        public static final SectorAttackShape DIAGONAL_CROSS_CORRIDORS = register(DIAGONAL_CROSS_CORRIDORS_ID, new SectorAttackShape()
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-20, 0, -12),
+                        new Vector3f(-8, 0, 0),
+                        new Vector3f(-20, 0, 12),
+                        new Vector3f(-20, 0, 20),
+                        new Vector3f(-12, 0, 20),
+                        new Vector3f(0, 0, 8),
+                        new Vector3f(12, 0, 20),
+                        new Vector3f(20, 0, 20),
+                        new Vector3f(20, 0, 12),
+                        new Vector3f(8, 0, 0),
+                        new Vector3f(20, 0, -12),
+                        new Vector3f(20, 0, -20),
+                        new Vector3f(12, 0, -20),
+                        new Vector3f(0, 0, -8),
+                        new Vector3f(-12, 0, -20),
+                        new Vector3f(-20, 0, -20)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(0, 0, -14),
+                        new Vector3f(6, 0, -20),
+                        new Vector3f(-6, 0, -20)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(14, 0, 0),
+                        new Vector3f(20, 0, 6),
+                        new Vector3f(20, 0, -6)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(6, 0, 20),
+                        new Vector3f(0, 0, 14),
+                        new Vector3f(-6, 0, 20)
+                )))
+                .addShape(new FD2DShape(List.of(
+                        new Vector3f(-20, 0, 6),
+                        new Vector3f(-14, 0, 0),
+                        new Vector3f(-20, 0, -6)
+                )))
+        , 45);
+
+        public static final SectorAttackShape RINGS_AND_CROSS = register(RINGS_AND_CROSS_ID, createRingsAndCross(), 45);
+
+        private static SectorAttackShape createRingsAndCross(){
+            SectorAttackShape pattern = new SectorAttackShape()
+                    .addShape(new FD2DShape(List.of(
+                            new Vector3f(-3, 0, -20),
+                            new Vector3f(-3, 0, 20),
+                            new Vector3f(3, 0, 20),
+                            new Vector3f(3, 0, -20)
+                    )))
+                    .addShape(new FD2DShape(List.of(
+                            new Vector3f(-20, 0, -3),
+                            new Vector3f(-20, 0, 3),
+                            new Vector3f(-3, 0, 3),
+                            new Vector3f(-3, 0, -3)
+                    )))
+                    .addShape(new FD2DShape(List.of(
+                            new Vector3f(3, 0, -3),
+                            new Vector3f(3, 0, 3),
+                            new Vector3f(20, 0, 3),
+                            new Vector3f(20, 0, -3)
+                    )));
+
+            int segments = 16;
+            for (int quadrant = 0; quadrant < 4; quadrant++){
+                double rotation = quadrant * Math.PI / 2;
+                float cornerX = (float) (3 * Math.cos(rotation) - 3 * Math.sin(rotation));
+                float cornerZ = (float) (3 * Math.sin(rotation) + 3 * Math.cos(rotation));
+                double diskStartAngle = Math.asin(3.0 / 7);
+                double diskSpan = Math.PI / 2 - 2 * diskStartAngle;
+
+                List<Vector3f> diskPoints = new ArrayList<>();
+                diskPoints.add(new Vector3f(cornerX, 0, cornerZ));
+                for (int i = segments; i >= 0; i--){
+                    double angle = rotation + diskStartAngle + diskSpan * i / segments;
+                    diskPoints.add(new Vector3f((float) (7 * Math.cos(angle)), 0, (float) (7 * Math.sin(angle))));
+                }
+                pattern.addShape(new FD2DShape(diskPoints));
+
+                for (int ring = 0; ring < 2; ring++){
+                    double innerRadius = ring == 0 ? 11 : 18.5;
+                    double outerRadius = ring == 0 ? 15 : 20;
+                    double innerStart = Math.asin(3 / innerRadius);
+                    double outerStart = Math.asin(3 / outerRadius);
+                    double innerSpan = Math.PI / 2 - 2 * innerStart;
+                    double outerSpan = Math.PI / 2 - 2 * outerStart;
+
+                    List<Vector3f> ringPoints = new ArrayList<>();
+                    for (int i = segments; i >= 0; i--){
+                        double angle = rotation + outerStart + outerSpan * i / segments;
+                        ringPoints.add(new Vector3f((float) (outerRadius * Math.cos(angle)), 0, (float) (outerRadius * Math.sin(angle))));
+                    }
+                    for (int i = 0; i <= segments; i++){
+                        double angle = rotation + innerStart + innerSpan * i / segments;
+                        ringPoints.add(new Vector3f((float) (innerRadius * Math.cos(angle)), 0, (float) (innerRadius * Math.sin(angle))));
+                    }
+                    pattern.addShape(new FD2DShape(ringPoints));
+                }
+            }
+            return pattern;
+        }
+
+        public static SectorAttackShape register(String name, SectorAttackShape shape, int... rotations){
+
+            SectorAttackShape scaledShape = new SectorAttackShape();
+            for (var part : shape.getShapes()){
+                List<Vector3f> points = new ArrayList<>();
+                for (var point : part.getPoints()){
+                    points.add(new Vector3f(point.x * 1.5f, point.y, point.z * 1.5f));
+                }
+                scaledShape.addShape(new FD2DShape(points));
+            }
+            SHAPES.put(name, scaledShape);
+
+            for (int rotation : rotations){
+                double angle = Math.toRadians(rotation);
+                float cos = (float) Math.cos(angle);
+                float sin = (float) Math.sin(angle);
+                SectorAttackShape rotatedShape = new SectorAttackShape();
+                for (var part : scaledShape.getShapes()){
+                    List<Vector3f> points = new ArrayList<>();
+                    for (var point : part.getPoints()){
+                        points.add(new Vector3f(point.x * cos - point.z * sin, point.y, point.x * sin + point.z * cos));
+                    }
+                    rotatedShape.addShape(new FD2DShape(points));
+                }
+                SHAPES.put(name + "_" + rotation, rotatedShape);
+            }
+
+            return scaledShape;
         }
 
     }

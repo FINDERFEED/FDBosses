@@ -850,7 +850,7 @@ public class BossClientModEvents {
                                 .build())
                         .shouldRender(((backtrackEntity, frustum, v, v1, v2) -> {
                             var player = FDClientHelpers.getClientPlayer();
-                            return player.distanceTo(backtrackEntity) > 0.3 && backtrackEntity.getOwner() == player || BossUtil.isPlayerInSurvival(player);
+                            return player.distanceTo(backtrackEntity) > 0.3 && backtrackEntity.getOwner() == player;
                         }))
                 .build());
 

@@ -12,6 +12,7 @@ import java.util.List;
 public class SectorAttackShape {
 
     private List<FD2DShape> shapes = new ArrayList<>();
+    private List<FD2DShape> triangulatedShapes = new ArrayList<>();
     private Pair<Vector2f, Vector2f> bounds = new Pair<>(new Vector2f(), new Vector2f());
 
     public SectorAttackShape(){
@@ -71,6 +72,17 @@ public class SectorAttackShape {
         }
     }
 
+    public List<FD2DShape> getTriangulatedShapes() {
+        return triangulatedShapes;
+    }
+
+    public SectorAttackShape addShape(FD2DShape shape){
+        this.shapes.add(shape);
+        this.triangulatedShapes.addAll(BossUtil.splitShapeToTriangles(shape));
+        this.trySetBoundsUsingShape(shape);
+        return this;
+    }
+
     public SectorAttackShape addSquare(float xOffset, float zOffset, float radius, float rotation){
         Vector3f offset = new Vector3f(xOffset,0,zOffset).rotateY(rotation);
         FD2DShape square = new FD2DShape(List.of(
@@ -79,9 +91,7 @@ public class SectorAttackShape {
                 new Vector3f(+ radius,0,+ radius).rotateY(rotation).add(offset),
                 new Vector3f(+ radius,0,- radius).rotateY(rotation).add(offset)
         ));
-        this.shapes.add(square);
-        this.trySetBoundsUsingShape(square);
-        return this;
+        return this.addShape(square);
     }
 
     public SectorAttackShape addTriangle(float xOffset, float zOffset, float width, float height, float rotation){
@@ -91,9 +101,7 @@ public class SectorAttackShape {
                 new Vector3f(-width/2,0,height).rotateY(rotation).add(offset),
                 new Vector3f(offset)
         ));
-        this.shapes.add(triangle);
-        this.trySetBoundsUsingShape(triangle);
-        return this;
+        return this.addShape(triangle);
     }
 
 
@@ -118,9 +126,7 @@ public class SectorAttackShape {
         }
 
         var shape = new FD2DShape(points);
-        this.shapes.add(shape);
-        this.trySetBoundsUsingShape(shape);
-        return this;
+        return this.addShape(shape);
     }
 
     public SectorAttackShape addSimpleSquareCheckerboard(float quadRadius, int quadAmountAround, float rotation){

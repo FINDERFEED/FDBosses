@@ -39,11 +39,14 @@ public class SectorAttackRenderer extends EntityRenderer<SectorAttack> {
 
     @Override
     public void render(SectorAttack entity, float yaw, float pticks, PoseStack matrices, MultiBufferSource src, int p_114490_) {
-        var triangulated = entity.triangulatedForRendering;
+        var shape = entity.getAttackShape();
+        if (shape == null) return;
+
+        var triangulated = shape.getTriangulatedShapes();
         if (triangulated.isEmpty()) return;
         var owner = entity.getOwner();
         var player = FDClientHelpers.getClientPlayer();
-        if (player != owner && BossUtil.isPlayerInSurvival(player) || owner == null) return;
+        if (owner == null || player != owner) return;
 
         var vertex = src.getBuffer(BossRenderTypes.LIGHTNING_NO_CULL_TRIANGLES);
 
@@ -74,8 +77,6 @@ public class SectorAttackRenderer extends EntityRenderer<SectorAttack> {
                 vertex.addVertex(mat, p3.x, p3.y, p3.z).setColor(0.743f, 0.478f, 0.239f, 0.6f);
             }
         }
-
-        var shape = entity.getAttackShape();
 
 //        vertex.addVertex(mat, shape.getMinBoundX(),0.005f, shape.getMinBoundZ()).setColor(1f,1f,1f,0.1f);
 //        vertex.addVertex(mat, shape.getMaxBoundX(),0.005f, shape.getMinBoundZ()).setColor(1f,1f,1f,0.1f);

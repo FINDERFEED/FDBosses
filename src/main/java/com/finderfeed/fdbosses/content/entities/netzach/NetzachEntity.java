@@ -9,6 +9,7 @@ import com.finderfeed.fdbosses.client.particles.square_preparation_particle.Rect
 import com.finderfeed.fdbosses.client.particles.vanilla_like.SpriteParticleOptions;
 import com.finderfeed.fdbosses.content.entities.base.BossSpawnerContextAssignable;
 import com.finderfeed.fdbosses.content.entities.base.BossSpawnerEntity;
+import com.finderfeed.fdbosses.content.entities.netzach.backtrack_entity.BacktrackEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.clock_attack.ClockAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneVisualStrike;
@@ -16,6 +17,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.netzach_clock_pendulum.N
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_gear_crush.NetzachGearCrushAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_ghost_crush.NetzachGhostCrush;
 import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQteAttack;
+import com.finderfeed.fdbosses.content.entities.netzach.sector_attack.SectorAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.time_stabilizer.TimeStabilizer;
 import com.finderfeed.fdbosses.content.util.AttackDecider;
 import com.finderfeed.fdbosses.init.BossAnims;
@@ -103,7 +105,10 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public static final String JUMP_CRUSH = "jump_crush";
     public static final String GEAR_CRUSH = "gear_crush";
     public static final String PENDULUMS_STRIKE = "pendulums_strike";
+    public static final String SIMPLE_PENDULUMS_STRIKE = "simple_pendulums_strike";
+    public static final String HARD_PENDULUMS_STRIKE = "hard_pendulums_strike";
     public static final String CLOCK_ATTACK = "clock_attack";
+    public static final String SECTOR_ATTACK = "sector_attack";
     public static final String NETZACH_ULTIMATE = "netzach_ultimate";
     public static final String STUN_FIREBALLS = "stun_clock_o_ball_attack";
     public static final String DISAPPEAR = "disappear";
@@ -163,7 +168,10 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(JUMP_CRUSH, this::jumpAndCrush)
                 .registerAttack(GEAR_CRUSH, this::gearCrush)
                 .registerAttack(PENDULUMS_STRIKE, this::pendulumsStrike)
+                .registerAttack(SIMPLE_PENDULUMS_STRIKE, this::simplePendulumsStrike)
+                .registerAttack(HARD_PENDULUMS_STRIKE, this::hardPendulumsStrike)
                 .registerAttack(CLOCK_ATTACK, this::clockAttack)
+                .registerAttack(SECTOR_ATTACK, this::sectorAttack)
                 .registerAttack(BAZOOKA_ATTACK, this::bazookaAttack)
                 .registerAttack(REVOLVER_ATTACK, this::revolverAttack)
                 .registerAttack(STUN_FIREBALLS, this::stunClockOBallAttack)
@@ -172,10 +180,9 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(APPEAR, this::appear)
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
-                        .addAttack(ATTACK_SERIES_1)
-//                        .addAttack(aLotOfAttacks)
-//                        .addAttack(DISAPPEAR)
-//                        .addAttack(APPEAR)
+                        .addAttack(APPEAR)
+                        .addAttack(DISAPPEAR)
+                        .addAttack(SECTOR_ATTACK)
                         .build())
 
         ;
@@ -275,7 +282,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             .addAttack(ATTACK_BAZOOKA_ATTACK, 3, 2)
             .addAttack(ATTACK_REVOLVER_ATTACK, 3, 2)
             .addAttack(ATTACK_GEAR_CRUSH, 3, 2)
-            .addAttack(ATTACK_JUMP_CRUSH, 3, 2)
+            .addAttack(ATTACK_JUMP_CRUSH, 6, 2)
             .build();
 
     @SerializableField
@@ -283,7 +290,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
     private void decideNextAttack(){
 
-        if (!wasAttackSeriesRandomed && random.nextFloat() < 0.1f){
+        if (!wasAttackSeriesRandomed && random.nextFloat() < 1f){
             currentRandomAttack = ATTACK_SERIES;
             wasAttackSeriesRandomed = true;
         }else{
@@ -620,6 +627,33 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return false;
     }
 
+    @SerializableField
+    private String sectorPatternId = SectorAttack.ShapesRegistry.TRIANGLE_CORRIDOR_ID;
+
+    private String previousSectorPatternId;
+
+    private boolean sectorAttack(AttackInstance attackInstance){
+        if (attackInstance.stage == 0){
+            this.sectorPatternId = SectorAttack.ShapesRegistry.pickRandom(this.random, this.previousSectorPatternId);
+            this.previousSectorPatternId = this.sectorPatternId;
+            attackInstance.nextStage();
+        }else if (attackInstance.stage == 1){
+            int sectorAttackDuration = 80;
+
+            if (attackInstance.tick == 0){
+
+                int backtrackTime = sectorAttackDuration - 2;
+                for (var player : this.getCombatants(true)){
+                    SectorAttack.summon(player, this.sectorPatternId, backtrackTime);
+                    BacktrackEntity.summon(player, backtrackTime, BossUtil.targetGroundPos(level(), player.position(), 40));
+                    BossUtil.netzachBacktrackEffectFor((ServerPlayer) player, sectorAttackDuration - 2, 40);
+                }
+            }
+            return attackInstance.tick >= sectorAttackDuration + 2 + SectorAttack.MAX_ATTACK_DELAY_TIME;
+        }
+        return false;
+    }
+
     private boolean clockAttack(AttackInstance attackInstance) {
 
         var tick = attackInstance.tick;
@@ -683,6 +717,235 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
 
 
+    // ---------------------------------------- PENDULUMS ----------------------------------------
+
+    private static final int PENDULUM_SPAWN_DELAY = 4;
+    private static final int PENDULUM_CHARGE_TIME = 20;
+    private static final int PENDULUM_ATTACK_DURATION = 40;
+    private static final int PENDULUM_TOTAL_TIME = PENDULUM_CHARGE_TIME + 60 + PENDULUM_ATTACK_DURATION + 10 + 30;
+
+    @SerializableField
+    private int currentSimplePendulumPattern;
+
+    @SerializableField
+    private int currentHardPendulumPattern;
+
+    @SerializableField
+    private int simplePendulumRotation;
+
+    @SerializableField
+    private int hardPendulumRotation;
+
+    private boolean simplePendulumsStrike(AttackInstance attackInstance){
+        boolean ended = switch (this.currentSimplePendulumPattern){
+            case 0 -> this.simpleNPendulumPattern(attackInstance);
+            case 1 -> this.simpleSnakePendulumPattern(attackInstance);
+            case 2 -> this.simpleCrossedPendulumPattern(attackInstance);
+            case 3 -> this.simpleDiamondPendulumPattern(attackInstance);
+            case 4 -> this.simplePincerPendulumPattern(attackInstance);
+            case 5 -> this.simpleDiagonalGridPendulumPattern(attackInstance);
+            default -> {
+                this.currentSimplePendulumPattern = 0;
+                yield this.simpleNPendulumPattern(attackInstance);
+            }
+        };
+
+        if (ended){
+            this.currentSimplePendulumPattern = (this.currentSimplePendulumPattern + 1) % 6;
+            return true;
+        }
+        return false;
+    }
+
+    private boolean hardPendulumsStrike(AttackInstance attackInstance){
+        boolean ended = switch (this.currentHardPendulumPattern){
+            case 0 -> this.hardStarPendulumPattern(attackInstance);
+            case 1 -> this.hardDiagonalPendulumPattern(attackInstance);
+            case 2 -> this.hardLatticePendulumPattern(attackInstance);
+            case 3 -> this.hardParallelPendulumPattern(attackInstance);
+            case 4 -> this.hardGridPendulumPattern(attackInstance);
+            default -> {
+                this.currentHardPendulumPattern = 0;
+                yield this.hardStarPendulumPattern(attackInstance);
+            }
+        };
+
+        if (ended){
+            this.currentHardPendulumPattern = (this.currentHardPendulumPattern + 1) % 5;
+            return true;
+        }
+        return false;
+    }
+
+    private boolean simpleNPendulumPattern(AttackInstance attackInstance){
+        int tick = attackInstance.tick;
+        if (tick == 0){
+            this.simplePendulumRotation = this.random.nextInt(4) * 90;
+        }
+
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -20, -20, 20);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -20, 20, 20);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 20, 20, -20);
+        return tick >= 2 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
+    }
+
+    private boolean simpleSnakePendulumPattern(AttackInstance attackInstance){
+        int tick = attackInstance.tick;
+        if (tick == 0){
+            this.simplePendulumRotation = this.random.nextInt(4) * 90;
+        }
+
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, -20, -20, -20);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -20, -20, 0);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, 0, 20, 0);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 0, 20, 20);
+        this.pendulumStrike(tick, 4 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 20, -20, 20);
+        return tick >= 4 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
+    }
+
+    private boolean simpleCrossedPendulumPattern(AttackInstance attackInstance){
+        int tick = attackInstance.tick;
+        if (tick == 0){
+            this.simplePendulumRotation = this.random.nextInt(4) * 90;
+        }
+
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -20, 0, 20);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 0, -20, -20, 20);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 20, 0, -20);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 0, 20, 20, -20);
+        return tick >= 3 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
+    }
+
+    private boolean simpleDiamondPendulumPattern(AttackInstance attackInstance){
+        int tick = attackInstance.tick;
+        if (tick == 0){
+            this.simplePendulumRotation = this.random.nextInt(4) * 90;
+        }
+
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, 0, 0, -20);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 0, -20, 20, 0);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 0, 0, 20);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 0, 20, -20, 0);
+        return tick >= 3 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
+    }
+
+    private boolean simplePincerPendulumPattern(AttackInstance attackInstance){
+        int tick = attackInstance.tick;
+        if (tick == 0){
+            this.simplePendulumRotation = this.random.nextInt(4) * 90;
+        }
+
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -10, 20, -10);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 10, -20, 10);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -10, 20, -10, -20);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 10, -20, 10, 20);
+        return tick >= 3 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
+    }
+
+    private boolean simpleDiagonalGridPendulumPattern(AttackInstance attackInstance){
+        int tick = attackInstance.tick;
+        if (tick == 0){
+            this.simplePendulumRotation = this.random.nextInt(4) * 90;
+        }
+
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 10, -20, -20, 10);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 10, -10, -20);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -10, 10, 20);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -10, 20, 20, -10);
+        return tick >= 3 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
+    }
+
+    private boolean hardStarPendulumPattern(AttackInstance attackInstance){
+        int tick = attackInstance.tick;
+        if (tick == 0){
+            this.hardPendulumRotation = this.random.nextInt(4) * 90;
+        }
+
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, -20, 20, 20);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 0, -20, 0, 20);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, 0, -20, 0);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, 20, 20, -20);
+        return tick >= 3 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
+    }
+
+    private boolean hardDiagonalPendulumPattern(AttackInstance attackInstance){
+        int tick = attackInstance.tick;
+        if (tick == 0){
+            this.hardPendulumRotation = this.random.nextInt(4) * 90;
+        }
+
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, 5, -5, 20);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 5, 20, -20, -5);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, -20, 20, 20);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, 5, -5, -20);
+        this.pendulumStrike(tick, 4 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 5, -20, 20, -5);
+        return tick >= 4 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
+    }
+
+    private boolean hardLatticePendulumPattern(AttackInstance attackInstance){
+        int tick = attackInstance.tick;
+        if (tick == 0){
+            this.hardPendulumRotation = this.random.nextInt(4) * 90;
+        }
+
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, -20, 20, 20);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 0, -20, -20, 0);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, 0, 0, -20);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, -20, -20, 20);
+        this.pendulumStrike(tick, 4 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, 0, 0, 20);
+        this.pendulumStrike(tick, 5 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 0, 20, 20, 0);
+        return tick >= 5 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
+    }
+
+    private boolean hardParallelPendulumPattern(AttackInstance attackInstance){
+        int tick = attackInstance.tick;
+        if (tick == 0){
+            this.hardPendulumRotation = this.random.nextInt(4) * 90;
+        }
+
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -18, -20, -18, 20);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -12, 20, -12, -20);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -6, -20, -6, 20);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 0, 20, 0, -20);
+        this.pendulumStrike(tick, 4 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 6, -20, 6, 20);
+        this.pendulumStrike(tick, 5 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 12, 20, 12, -20);
+        this.pendulumStrike(tick, 6 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 18, -20, 18, 20);
+        return tick >= 6 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
+    }
+
+    private boolean hardGridPendulumPattern(AttackInstance attackInstance){
+        int tick = attackInstance.tick;
+        if (tick == 0){
+            this.hardPendulumRotation = this.random.nextInt(4) * 90;
+        }
+
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, -8, 20, -8);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -8, -20, -8, 20);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, 8, -20, 8);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 8, -20, 8, 20);
+        return tick >= 3 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
+    }
+
+    private void pendulumStrike(int tick, int tickDelay, int rotation, float startX, float startZ, float endX, float endZ){
+        if (tick != tickDelay && tick != tickDelay + PENDULUM_CHARGE_TIME){
+            return;
+        }
+
+        double angle = Math.toRadians(rotation);
+        float cos = (float) Math.cos(angle);
+        float sin = (float) Math.sin(angle);
+        float rotatedStartX = startX * cos - startZ * sin;
+        float rotatedStartZ = startX * sin + startZ * cos;
+        float rotatedEndX = endX * cos - endZ * sin;
+        float rotatedEndZ = endX * sin + endZ * cos;
+        float directionX = rotatedEndX - rotatedStartX;
+        float directionZ = rotatedEndZ - rotatedStartZ;
+        float length = (float) Math.sqrt(directionX * directionX + directionZ * directionZ);
+
+        this.pendulumStrike(tick, tickDelay, PENDULUM_CHARGE_TIME, PENDULUM_ATTACK_DURATION,
+                rotatedStartX, rotatedStartZ, directionX / length, directionZ / length, length);
+    }
+
     private boolean pendulumsStrike(AttackInstance attackInstance){
 
         int tick = attackInstance.tick;
@@ -733,6 +996,8 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             NetzachClockPendulum.summon(level(), pos, dir, length / 2, width, attackDuration);
         }
     }
+
+    // ---------------------------------------- PENDULUMS END ----------------------------------------
 
     private boolean gearCrush(AttackInstance attackInstance) {
 
@@ -1312,7 +1577,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                         (float) look.x,
                         (float) look.z
                 );
-                var targets = FDTargetFinder.getEntitiesInArc(LivingEntity.class, level(), this.position(), direction, FDMathUtil.FPI / 2, this.getBbHeight(), 1.5f);
+                var targets = FDTargetFinder.getEntitiesInArc(LivingEntity.class, level(), this.position(), direction, FDMathUtil.FPI / 2, this.getBbHeight(), 1.25f);
                 for (var t : targets){
                     t.hurt(level().damageSources().magic(), 2);
                 }
