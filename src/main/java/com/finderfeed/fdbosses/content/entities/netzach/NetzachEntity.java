@@ -24,6 +24,7 @@ import com.finderfeed.fdbosses.init.BossItems;
 import com.finderfeed.fdbosses.init.BossModels;
 import com.finderfeed.fdbosses.init.BossSounds;
 import com.finderfeed.fdbosses.packets.SlamParticlesPacket;
+import com.finderfeed.fdlib.FDHelpers;
 import com.finderfeed.fdlib.FDLibCalls;
 import com.finderfeed.fdlib.FDClientHelpers;
 import com.finderfeed.fdlib.nbt.AutoSerializable;
@@ -65,6 +66,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -170,10 +172,10 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(APPEAR, this::appear)
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
-//                                .addAttack(GEAR_CRUSH)
-                        .addAttack(aLotOfAttacks)
-                        .addAttack(DISAPPEAR)
-                        .addAttack(APPEAR)
+                        .addAttack(ATTACK_SERIES_1)
+//                        .addAttack(aLotOfAttacks)
+//                        .addAttack(DISAPPEAR)
+//                        .addAttack(APPEAR)
                         .build())
 
         ;
@@ -1249,33 +1251,46 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return false;
     }
 
+    @SerializableField
+    private Vec3 dashEndPos;
+
+    @SerializableField
+    private Vec3 dashStartPos;
+
     private boolean attackSeriesOne(AttackInstance attackInstance) {
         var system = this.getAnimationSystem();
 
         LivingEntity target = this.getTarget();
-        if (target == null){
+        if (target == null || target.distanceTo(this) > 70 || target.getY() - this.getY() > 6){
             this.noPhysics = false;
             system.startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_IDLE)
                     .build());
+            dashEndPos = null;
+            dashStartPos = null;
             return true;
         }
 
         int tick = attackInstance.tick;
         int stage = attackInstance.stage;
 
-        this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
 
         if (stage == 0){
+            dashStartPos = null;
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
             this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_ATTACK_SERIES_1)
                             .important()
                     .build());
             attackInstance.nextStage();
         }else if (stage == 1){
+            dashStartPos = null;
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
             this.setSpawnGhosts(true);
-            if (this.dashingStage(target, tick, 10, 2, 0.25f)){
+            if (this.dashingStage(BossUtil.targetGroundPos(level(), target.position(), 40), tick, 10, 2, 0.25f)){
                 attackInstance.nextStage();
             }
         }else if (stage == 2){
+            dashStartPos = null;
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
             if (tick == 5){
                 Vec3 fwd = this.getLookAngle().multiply(1,0,1).normalize();
                 Vec3 slashPos = this.position().add(fwd.scale(-0.4)).add(0,1.25,0);
@@ -1291,12 +1306,37 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
             }else if (tick > 14){
                 attackInstance.nextStage();
+            }else if (tick == 6){
+                Vec3 look = this.getForward();
+                Vec2 direction = new Vec2(
+                        (float) look.x,
+                        (float) look.z
+                );
+                var targets = FDTargetFinder.getEntitiesInArc(LivingEntity.class, level(), this.position(), direction, FDMathUtil.FPI / 2, this.getBbHeight(), 1.5f);
+                for (var t : targets){
+                    t.hurt(level().damageSources().magic(), 2);
+                }
+            }else if (tick == 10) {
+                Vec3 theTarget = BossUtil.targetGroundPos(level(), target.position(), 40);
+                Vec3 b = theTarget.subtract(this.position()).multiply(1,0,1).normalize().scale(6);
+                dashEndPos = BossUtil.targetGroundPos(level(), theTarget.add(b), 40);
             }else if (tick >= 3){
                 this.setSpawnGhosts(false);
             }
         }else if (stage == 3){
+
+            Vec3 pos = dashEndPos;
+            if (pos == null){
+                pos = BossUtil.targetGroundPos(level(), target.position(), 40);
+                dashEndPos = pos;
+            }
+
+            if (dashStartPos == null){
+                dashStartPos = this.position();
+            }
+
             this.setSpawnGhosts(true);
-            if (this.dashingStage(target, tick, 5, 2, 0.5f)){
+            if (this.dashingStage(pos, tick, 5, 2, 0.5f)){
                 Vec3 fwd = this.getLookAngle().multiply(1,0,1).normalize();
                 Vec3 left = fwd.yRot(FDMathUtil.FPI / 2);
                 Vec3 slashPos = this.position().add(fwd.scale(0.5f)).add(0,1.1,0).add(left.scale(-0.25));
@@ -1316,6 +1356,14 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                         .build();
                 ((ServerLevel)level()).sendParticles(options, slashPos.x, slashPos.y, slashPos.z, 1, 0,0,0,0);
                 ((ServerLevel)level()).sendParticles(options3, circlePos1.x, circlePos1.y, circlePos1.z, 1, 0,0,0,0);
+
+                var targets = FDHelpers.traceEntities(level(), dashStartPos.add(0, this.getBbHeight() / 2,0), pos.add(0, this.getBbHeight() / 2,0), 0.2f, (entity) -> {
+                    return entity instanceof LivingEntity;
+                });
+                for (var t : targets){
+                    t.hurt(level().damageSources().magic(), 10);
+                }
+
                 attackInstance.nextStage();
             }
 
@@ -1323,6 +1371,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         }else if (stage == 4){
 
 
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
 
             if (tick > 3){
                 Vec3 between = target.position().subtract(this.position());
@@ -1336,6 +1385,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             }
 
         }else if (stage == 5){
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
             if (tick == 11) {
                 Vec3 gearPos = this.position().add(0,this.getBbHeight() / 2 + 0.5, 0).add(this.getLookAngle());
 
@@ -1352,6 +1402,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 attackInstance.nextStage();
             }
         }else if (stage == 6){
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
             if (!this.onGround()){
                 this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_FALL).build());
             }else{
@@ -1359,6 +1410,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 attackInstance.nextStage();
             }
         }else if (stage == 7){
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
             this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_FALL_END).build());
             if (tick > 10){
                 return true;
@@ -1369,9 +1421,9 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return false;
     }
 
-    private boolean dashingStage(LivingEntity target, int tick, int moveStartTime, int dashTime, float distanceFromTarget){
+    private boolean dashingStage(Vec3 targetPos, int tick, int moveStartTime, int dashTime, float distanceFromTarget){
         if (tick >= moveStartTime && tick <= moveStartTime + dashTime){
-            this.dashToTarget(target,tick,moveStartTime,dashTime, distanceFromTarget);
+            this.dashToTarget(targetPos,tick,moveStartTime,dashTime, distanceFromTarget);
             if (tick == moveStartTime + dashTime){
                 return true;
             }
@@ -1382,8 +1434,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     }
 
 
-    private void dashToTarget(LivingEntity target, int tick, int moveStartTime, int dashTime, float distanceFromTarget){
-        Vec3 targetPos = target.position();
+    private void dashToTarget(Vec3 targetPos, int tick, int moveStartTime, int dashTime, float distanceFromTarget){
         Vec3 thisPos = this.position();
         Vec3 between = targetPos.subtract(thisPos);
         Vec3 hb = between.multiply(-1,0,-1);
