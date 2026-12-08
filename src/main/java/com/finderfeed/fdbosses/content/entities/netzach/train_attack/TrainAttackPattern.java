@@ -16,6 +16,8 @@ public class TrainAttackPattern {
     public static final double TURN_RADIUS = RAIL_SIZE / 2.0;
     public static final double TUNNEL_DEPTH = 2.5;
 
+    private String registryId;
+
     private final List<BlockPos> points;
     private final List<Rail> rails;
     private final List<PathSegment> path;
@@ -99,6 +101,14 @@ public class TrainAttackPattern {
         if (length > 0){
             path.add(new PathSegment(from, to, null, null, length));
         }
+    }
+
+    public String getRegistryId(){
+        return this.registryId;
+    }
+
+    public void setRegistryId(String registryId){
+        this.registryId = registryId;
     }
 
     public double getPathLength(){

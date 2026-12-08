@@ -70,6 +70,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.stun_clock_o_ball.Netzac
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.clock_o_ball.ClockWyvernClockOBall;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_gear_crush.NetzachGearCrushAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneAttack;
+import com.finderfeed.fdbosses.content.entities.netzach.giant_clock_arrow_attack.GiantClockArrowAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneVisualStrike;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_ghost_crush.NetzachGhostCrush;
 import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQteAttack;
@@ -493,6 +494,12 @@ public class BossEntities {
                     .sized(0.35f, 0.35f)
                     .updateInterval(1)
                     .build("netzach_rocket"));
+
+    public static final Supplier<EntityType<GiantClockArrowAttack>> GIANT_CLOCK_ARROW_ATTACK = ENTITIES.register("giant_clock_arrow_attack",
+            () -> EntityType.Builder.of(GiantClockArrowAttack::new, MobCategory.MISC)
+                    .sized(1, 1)
+                    .clientTrackingRange(16)
+                    .build("giant_clock_arrow_attack"));
 
     public static final Supplier<EntityType<NetzachCaneAttack>> NETZACH_CANE_ATTACK = ENTITIES.register("netzach_cane_attack",()->EntityType.Builder.of(
                     NetzachCaneAttack::new, MobCategory.MISC

@@ -17,6 +17,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class TrainAttack extends OwnableEntity implements AutoSerializable {
@@ -72,12 +74,38 @@ public class TrainAttack extends OwnableEntity implements AutoSerializable {
         return turnRailModel;
     }
 
-    public static TrainAttack summon(Level level, Vec3 position, String patternId, float trainSpeed, int railsAppearTime){
-        return summon(level, position, patternId, trainSpeed, railsAppearTime, DEFAULT_READY_TIME);
+
+
+    public static List<TrainAttack> summonNormalPattern(Level level, Vec3 position, float trainSpeed, int railsAppearTime, int readyTime, int wagonCount){
+        List<List<TrainAttackPattern>> patterns = new ArrayList<>(FullTrainAttackPatterns.NORMAL_PATTERNS.values());
+        List<TrainAttackPattern> pattern = patterns.get(level.random.nextInt(patterns.size()));
+        List<TrainAttack> attacks = new ArrayList<>();
+        for (TrainAttackPattern trainPattern : pattern){
+            attacks.add(summon(level, position, trainPattern.getRegistryId(), trainSpeed, railsAppearTime, readyTime, wagonCount));
+        }
+        return attacks;
     }
 
-    public static TrainAttack summon(Level level, Vec3 position, String patternId, float trainSpeed, int railsAppearTime, int readyTime){
-        return summon(level, position, patternId, trainSpeed, railsAppearTime, readyTime, DEFAULT_WAGON_COUNT);
+    public static List<TrainAttack> summonAuxiliaryPattern(Level level, Vec3 position, float trainSpeed, int railsAppearTime, int readyTime, int wagonCount){
+        List<List<TrainAttackPattern>> patterns = new ArrayList<>(FullTrainAttackPatterns.AUXILIARY_PATTERNS.values());
+        List<TrainAttackPattern> pattern = patterns.get(level.random.nextInt(patterns.size()));
+        List<TrainAttack> attacks = new ArrayList<>();
+        for (TrainAttackPattern trainPattern : pattern){
+            attacks.add(summon(level, position, trainPattern.getRegistryId(), trainSpeed, railsAppearTime, readyTime, wagonCount));
+        }
+        return attacks;
+    }
+
+    public static List<TrainAttack> summonFullPattern(Level level, Vec3 position, String patternId, float trainSpeed, int railsAppearTime, int readyTime, int wagonCount){
+        List<TrainAttackPattern> patterns = FullTrainAttackPatterns.NORMAL_PATTERNS.get(patternId);
+        if (patterns == null){
+            patterns = FullTrainAttackPatterns.AUXILIARY_PATTERNS.get(patternId);
+        }
+        List<TrainAttack> attacks = new ArrayList<>();
+        for (TrainAttackPattern pattern : patterns){
+            attacks.add(summon(level, position, pattern.getRegistryId(), trainSpeed, railsAppearTime, readyTime, wagonCount));
+        }
+        return attacks;
     }
 
     public static TrainAttack summon(Level level, Vec3 position, String patternId, float trainSpeed, int railsAppearTime, int readyTime, int wagonCount){

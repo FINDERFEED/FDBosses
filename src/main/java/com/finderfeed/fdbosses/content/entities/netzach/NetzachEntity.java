@@ -19,6 +19,8 @@ import com.finderfeed.fdbosses.content.entities.netzach.netzach_ghost_crush.Netz
 import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQteAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.sector_attack.SectorAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.time_stabilizer.TimeStabilizer;
+import com.finderfeed.fdbosses.content.entities.netzach.train_attack.TrainAttack;
+import com.finderfeed.fdbosses.content.entities.netzach.train_attack.FullTrainAttackPatterns;
 import com.finderfeed.fdbosses.content.util.AttackDecider;
 import com.finderfeed.fdbosses.init.BossAnims;
 import com.finderfeed.fdbosses.init.BossEntities;
@@ -109,6 +111,14 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public static final String HARD_PENDULUMS_STRIKE = "hard_pendulums_strike";
     public static final String CLOCK_ATTACK = "clock_attack";
     public static final String SECTOR_ATTACK = "sector_attack";
+    public static final String TRAIN_DIRECT_ROWS_A = "train_direct_rows_a";
+    public static final String TRAIN_DIRECT_ROWS_B = "train_direct_rows_b";
+    public static final String TRAIN_TRACK_MANIA_1 = "train_track_mania_1";
+    public static final String TRAIN_TRACK_MANIA_2 = "train_track_mania_2";
+    public static final String TRAIN_TRACK_MANIA_3 = "train_track_mania_3";
+    public static final String TRAIN_TRACK_MANIA_1_ROTATED_90 = "train_track_mania_1_rotated_90";
+    public static final String TRAIN_TRACK_MANIA_2_ROTATED_90 = "train_track_mania_2_rotated_90";
+    public static final String TRAIN_TRACK_MANIA_3_ROTATED_90 = "train_track_mania_3_rotated_90";
     public static final String NETZACH_ULTIMATE = "netzach_ultimate";
     public static final String STUN_FIREBALLS = "stun_clock_o_ball_attack";
     public static final String DISAPPEAR = "disappear";
@@ -158,6 +168,17 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .addAttack(STUN_FIREBALLS)
                 .build();
 
+        AttackOptions<?> randomTrainAndPendulums = AttackOptions.builder()
+                .addAttack(TRAIN_DIRECT_ROWS_A)
+                .addAttack(TRAIN_DIRECT_ROWS_B)
+                .addAttack(TRAIN_TRACK_MANIA_1)
+                .addAttack(TRAIN_TRACK_MANIA_2)
+                .addAttack(TRAIN_TRACK_MANIA_3)
+                .addAttack(TRAIN_TRACK_MANIA_1_ROTATED_90)
+                .addAttack(TRAIN_TRACK_MANIA_2_ROTATED_90)
+                .addAttack(TRAIN_TRACK_MANIA_3_ROTATED_90)
+                .build();
+
         attackChain = new AttackChain(level.random)
                 .registerAttack(RANDOM_BASIC_ATTACK, this::randomBasicAttack)
                 .registerAttack(ATTACK_SERIES_1, this::attackSeriesOne)
@@ -172,6 +193,14 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(HARD_PENDULUMS_STRIKE, this::hardPendulumsStrike)
                 .registerAttack(CLOCK_ATTACK, this::clockAttack)
                 .registerAttack(SECTOR_ATTACK, this::sectorAttack)
+                .registerAttack(TRAIN_DIRECT_ROWS_A, this::trainDirectRowsA)
+                .registerAttack(TRAIN_DIRECT_ROWS_B, this::trainDirectRowsB)
+                .registerAttack(TRAIN_TRACK_MANIA_1, this::trainTrackMania1)
+                .registerAttack(TRAIN_TRACK_MANIA_2, this::trainTrackMania2)
+                .registerAttack(TRAIN_TRACK_MANIA_3, this::trainTrackMania3)
+                .registerAttack(TRAIN_TRACK_MANIA_1_ROTATED_90, this::trainTrackMania1Rotated90)
+                .registerAttack(TRAIN_TRACK_MANIA_2_ROTATED_90, this::trainTrackMania2Rotated90)
+                .registerAttack(TRAIN_TRACK_MANIA_3_ROTATED_90, this::trainTrackMania3Rotated90)
                 .registerAttack(BAZOOKA_ATTACK, this::bazookaAttack)
                 .registerAttack(REVOLVER_ATTACK, this::revolverAttack)
                 .registerAttack(STUN_FIREBALLS, this::stunClockOBallAttack)
@@ -182,7 +211,6 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
                         .addAttack(APPEAR)
                         .addAttack(DISAPPEAR)
-                        .addAttack(SECTOR_ATTACK)
                         .build())
 
         ;
@@ -654,6 +682,150 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return false;
     }
 
+    // ---------------------------------------- TRAIN ATTACKS ----------------------------------------
+
+    @SerializableField
+    private boolean alternateTrainPendulums;
+
+    private boolean trainDirectRowsA(AttackInstance attackInstance){
+        if (attackInstance.stage == 0){
+            if (this.alternateTrainPendulums){
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -20, -14.5f, 20, -14.5f, 2.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -20, 0, 20, 0, 3.25f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -20, 14.5f, 20, 14.5f, 2.75f);
+            }else{
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -20, -7.5f, 20, -7.5f, 2.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -20, 7.5f, 20, 7.5f, 2.75f);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.DIRECT_ROWS_A);
+    }
+
+    private boolean trainDirectRowsB(AttackInstance attackInstance){
+        if (attackInstance.stage == 0){
+            if (this.alternateTrainPendulums){
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -20, -14.5f, 20, -14.5f, 2.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -20, 0, 20, 0, 3.25f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -20, 14.5f, 20, 14.5f, 2.75f);
+            }else{
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -20, -7.5f, 20, -7.5f, 2.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -20, 7.5f, 20, 7.5f, 2.75f);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.DIRECT_ROWS_B);
+    }
+
+    private boolean trainTrackMania1(AttackInstance attackInstance){
+        if (attackInstance.stage == 0){
+            if (this.alternateTrainPendulums){
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -6, -10.5f, -6, 9.5f, 5.25f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, 1.5f, -1, 20, -1, 5.25f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -3.5f, -16, 17.5f, -16, 4);
+            }else{
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -20, 15.5f, 4.5f, 15.5f, 4.5f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -3.5f, -16, 17.5f, -16, 4);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -16, -20, -16, 4.5f, 4);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_1);
+    }
+
+    private boolean trainTrackMania2(AttackInstance attackInstance){
+        if (attackInstance.stage == 0){
+            if (this.alternateTrainPendulums){
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -16.5f, -4.5f, 7.5f, -4.5f, 3.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -20, -13.5f, 1.5f, -13.5f, 3.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, 13, 7.5f, 13, -20, 3.25f);
+            }else{
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -16.5f, 4.5f, 15.5f, 4.5f, 3.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, 13, 7.5f, 13, -20, 3.25f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, 0.5f, 1.5f, 0.5f, 16.5f, 3.75f);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_2);
+    }
+
+    private boolean trainTrackMania3(AttackInstance attackInstance){
+        if (attackInstance.stage == 0){
+            if (this.alternateTrainPendulums){
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -20, -15, 4.5f, -15, 3.25f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -4.5f, 12.5f, 20, 12.5f, 4.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -10.5f, -4.5f, -10.5f, 20, 3.75f);
+            }else{
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -10.5f, -4.5f, -10.5f, 20, 3.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, 3, -17.5f, 3, 5.5f, 2.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -4.5f, 12.5f, 20, 12.5f, 4.75f);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_3);
+    }
+
+    private boolean trainTrackMania1Rotated90(AttackInstance attackInstance){
+        if (attackInstance.stage == 0){
+            if (this.alternateTrainPendulums){
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -6, -10.5f, -6, 9.5f, 4.25f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, 1.5f, -1, 20, -1, 4.25f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -3.5f, -16, 17.5f, -16, 4);
+            }else{
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -20, 15.5f, 4.5f, 15.5f, 4.5f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -3.5f, -16, 17.5f, -16, 4);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -16, -20, -16, 4.5f, 4);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_1_ROTATED_90);
+    }
+
+    private boolean trainTrackMania2Rotated90(AttackInstance attackInstance){
+        if (attackInstance.stage == 0){
+            if (this.alternateTrainPendulums){
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -16.5f, -4.5f, 7.5f, -4.5f, 3.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -20, -13.5f, 1.5f, -13.5f, 3.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, 13, 7.5f, 13, -20, 3.25f);
+            }else{
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -16.5f, 4.5f, 15.5f, 4.5f, 3.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, 13, 7.5f, 13, -20, 3.25f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, 0.5f, 1.5f, 0.5f, 16.5f, 3.75f);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_2_ROTATED_90);
+    }
+
+    private boolean trainTrackMania3Rotated90(AttackInstance attackInstance){
+        if (attackInstance.stage == 0){
+            if (this.alternateTrainPendulums){
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -20, -15, 4.5f, -15, 3.25f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -4.5f, 12.5f, 20, 12.5f, 4.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -10.5f, -4.5f, -10.5f, 20, 3.75f);
+            }else{
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -10.5f, -4.5f, -10.5f, 20, 3.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, 3, -17.5f, 3, 5.5f, 2.75f);
+                this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -4.5f, 12.5f, 20, 12.5f, 4.75f);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_3_ROTATED_90);
+    }
+
+    private boolean fullTrainAttack(AttackInstance attackInstance, String patternId){
+        if (attackInstance.stage == 0){
+            if (attackInstance.tick == 0){
+                TrainAttack.summonFullPattern(this.level(), this.spawnPos, patternId, 1f, 20, 20, 3);
+            }
+            if (attackInstance.tick >= PENDULUM_CHARGE_TIME){
+                attackInstance.nextStage();
+            }
+        }else if (attackInstance.stage == 1){
+            AABB arenaBox = new AABB(-ARENA_RADIUS, -10, -ARENA_RADIUS,
+                    ARENA_RADIUS, ARENA_HEIGHT, ARENA_RADIUS).move(this.spawnPos);
+            if (this.level().getEntitiesOfClass(TrainAttack.class, arenaBox).isEmpty()){
+                this.alternateTrainPendulums = random.nextBoolean();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ---------------------------------------- TRAIN ATTACKS END ----------------------------------------
+
     private boolean clockAttack(AttackInstance attackInstance) {
 
         var tick = attackInstance.tick;
@@ -758,6 +930,10 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     }
 
     private boolean hardPendulumsStrike(AttackInstance attackInstance){
+        if (attackInstance.tick == 0){
+            ClockAttack.summon(this.level(), this.spawnPos, 20, 100, this.getTarget());
+        }
+
         boolean ended = switch (this.currentHardPendulumPattern){
             case 0 -> this.hardStarPendulumPattern(attackInstance);
             case 1 -> this.hardDiagonalPendulumPattern(attackInstance);
@@ -783,9 +959,9 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.simplePendulumRotation = this.random.nextInt(4) * 90;
         }
 
-        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -20, -20, 20);
-        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -20, 20, 20);
-        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 20, 20, -20);
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -20, -20, 20, 2.5f);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -20, 20, 20, 2.5f);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 20, 20, -20, 2.5f);
         return tick >= 2 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
     }
 
@@ -795,11 +971,11 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.simplePendulumRotation = this.random.nextInt(4) * 90;
         }
 
-        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, -20, -20, -20);
-        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -20, -20, 0);
-        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, 0, 20, 0);
-        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 0, 20, 20);
-        this.pendulumStrike(tick, 4 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 20, -20, 20);
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, -20, -20, -20, 2.5f);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -20, -20, 0, 2.5f);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, 0, 20, 0, 2.5f);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 0, 20, 20, 2.5f);
+        this.pendulumStrike(tick, 4 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 20, -20, 20, 2.5f);
         return tick >= 4 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
     }
 
@@ -809,10 +985,10 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.simplePendulumRotation = this.random.nextInt(4) * 90;
         }
 
-        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -20, 0, 20);
-        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 0, -20, -20, 20);
-        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 20, 0, -20);
-        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 0, 20, 20, -20);
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -20, 0, 20, 2.5f);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 0, -20, -20, 20, 2.5f);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 20, 0, -20, 2.5f);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 0, 20, 20, -20, 2.5f);
         return tick >= 3 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
     }
 
@@ -822,10 +998,10 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.simplePendulumRotation = this.random.nextInt(4) * 90;
         }
 
-        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, 0, 0, -20);
-        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 0, -20, 20, 0);
-        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 0, 0, 20);
-        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 0, 20, -20, 0);
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, 0, 0, -20, 2.5f);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 0, -20, 20, 0, 2.5f);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 0, 0, 20, 2.5f);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 0, 20, -20, 0, 2.5f);
         return tick >= 3 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
     }
 
@@ -835,10 +1011,10 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.simplePendulumRotation = this.random.nextInt(4) * 90;
         }
 
-        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -10, 20, -10);
-        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 10, -20, 10);
-        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -10, 20, -10, -20);
-        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 10, -20, 10, 20);
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -10, 20, -10, 2.5f);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 10, -20, 10, 2.5f);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -10, 20, -10, -20, 2.5f);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 10, -20, 10, 20, 2.5f);
         return tick >= 3 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
     }
 
@@ -848,10 +1024,10 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.simplePendulumRotation = this.random.nextInt(4) * 90;
         }
 
-        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 10, -20, -20, 10);
-        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 10, -10, -20);
-        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -10, 10, 20);
-        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -10, 20, 20, -10);
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 10, -20, -20, 10, 2.5f);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, 20, 10, -10, -20, 2.5f);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -20, -10, 10, 20, 2.5f);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.simplePendulumRotation, -10, 20, 20, -10, 2.5f);
         return tick >= 3 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
     }
 
@@ -861,10 +1037,10 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.hardPendulumRotation = this.random.nextInt(4) * 90;
         }
 
-        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, -20, 20, 20);
-        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 0, -20, 0, 20);
-        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, 0, -20, 0);
-        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, 20, 20, -20);
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, -20, 20, 20, 2.5f);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 0, -20, 0, 20, 2.5f);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, 0, -20, 0, 2.5f);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, 20, 20, -20, 2.5f);
         return tick >= 3 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
     }
 
@@ -874,11 +1050,11 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.hardPendulumRotation = this.random.nextInt(4) * 90;
         }
 
-        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, 5, -5, 20);
-        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 5, 20, -20, -5);
-        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, -20, 20, 20);
-        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, 5, -5, -20);
-        this.pendulumStrike(tick, 4 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 5, -20, 20, -5);
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, 5, -5, 20, 2.5f);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 5, 20, -20, -5, 2.5f);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, -20, 20, 20, 2.5f);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, 5, -5, -20, 2.5f);
+        this.pendulumStrike(tick, 4 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 5, -20, 20, -5, 2.5f);
         return tick >= 4 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
     }
 
@@ -888,12 +1064,12 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.hardPendulumRotation = this.random.nextInt(4) * 90;
         }
 
-        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, -20, 20, 20);
-        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 0, -20, -20, 0);
-        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, 0, 0, -20);
-        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, -20, -20, 20);
-        this.pendulumStrike(tick, 4 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, 0, 0, 20);
-        this.pendulumStrike(tick, 5 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 0, 20, 20, 0);
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, -20, 20, 20, 2.5f);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 0, -20, -20, 0, 2.5f);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, 0, 0, -20, 2.5f);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, -20, -20, 20, 2.5f);
+        this.pendulumStrike(tick, 4 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, 0, 0, 20, 2.5f);
+        this.pendulumStrike(tick, 5 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 0, 20, 20, 0, 2.5f);
         return tick >= 5 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
     }
 
@@ -903,13 +1079,13 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.hardPendulumRotation = this.random.nextInt(4) * 90;
         }
 
-        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -18, -20, -18, 20);
-        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -12, 20, -12, -20);
-        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -6, -20, -6, 20);
-        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 0, 20, 0, -20);
-        this.pendulumStrike(tick, 4 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 6, -20, 6, 20);
-        this.pendulumStrike(tick, 5 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 12, 20, 12, -20);
-        this.pendulumStrike(tick, 6 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 18, -20, 18, 20);
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -18, -20, -18, 20, 2.5f);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -12, 20, -12, -20, 2.5f);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -6, -20, -6, 20, 2.5f);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 0, 20, 0, -20, 2.5f);
+        this.pendulumStrike(tick, 4 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 6, -20, 6, 20, 2.5f);
+        this.pendulumStrike(tick, 5 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 12, 20, 12, -20, 2.5f);
+        this.pendulumStrike(tick, 6 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 18, -20, 18, 20, 2.5f);
         return tick >= 6 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
     }
 
@@ -919,14 +1095,18 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.hardPendulumRotation = this.random.nextInt(4) * 90;
         }
 
-        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, -8, 20, -8);
-        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -8, -20, -8, 20);
-        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, 8, -20, 8);
-        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 8, -20, 8, 20);
+        this.pendulumStrike(tick, 0 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -20, -8, 20, -8, 2.5f);
+        this.pendulumStrike(tick, 1 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, -8, -20, -8, 20, 2.5f);
+        this.pendulumStrike(tick, 2 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 20, 8, -20, 8, 2.5f);
+        this.pendulumStrike(tick, 3 * PENDULUM_SPAWN_DELAY, this.hardPendulumRotation, 8, -20, 8, 20, 2.5f);
         return tick >= 3 * PENDULUM_SPAWN_DELAY + PENDULUM_TOTAL_TIME;
     }
 
-    private void pendulumStrike(int tick, int tickDelay, int rotation, float startX, float startZ, float endX, float endZ){
+    private void pendulumStrike(int tick, int tickDelay, int rotation, float startX, float startZ, float endX, float endZ, float width){
+        this.pendulumStrike(this.position(), tick, tickDelay, rotation, startX, startZ, endX, endZ, width);
+    }
+
+    private void pendulumStrike(Vec3 origin, int tick, int tickDelay, int rotation, float startX, float startZ, float endX, float endZ, float width){
         if (tick != tickDelay && tick != tickDelay + PENDULUM_CHARGE_TIME){
             return;
         }
@@ -942,8 +1122,8 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         float directionZ = rotatedEndZ - rotatedStartZ;
         float length = (float) Math.sqrt(directionX * directionX + directionZ * directionZ);
 
-        this.pendulumStrike(tick, tickDelay, PENDULUM_CHARGE_TIME, PENDULUM_ATTACK_DURATION,
-                rotatedStartX, rotatedStartZ, directionX / length, directionZ / length, length);
+        this.pendulumStrike(origin, tick, tickDelay, PENDULUM_CHARGE_TIME, PENDULUM_ATTACK_DURATION,
+                rotatedStartX, rotatedStartZ, directionX / length, directionZ / length, length, width);
     }
 
     private boolean pendulumsStrike(AttackInstance attackInstance){
@@ -956,7 +1136,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             int t = 1;
             int delay = 0;
             for (int i = -20; i <= 20; i+= 5) {
-                this.pendulumStrike(tick, delay, 20, 40, i, -20 * t, 0, t, 40);
+                this.pendulumStrike(tick, delay, 20, 40, i, -20 * t, 0, t, 40, 2.5f);
                 t = -t;
                 delay += 4;
             }
@@ -967,7 +1147,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             int t = 1;
             int delay = 0;
             for (int i = -20; i <= 20; i+= 5) {
-                this.pendulumStrike(tick, delay, 20, 40, -20 * t, i, t, 0, 40);
+                this.pendulumStrike(tick, delay, 20, 40, -20 * t, i, t, 0, 40, 2.5f);
                 t = -t;
                 delay += 4;
             }
@@ -983,17 +1163,20 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return false;
     }
 
-    private void pendulumStrike(int tick, int tickDelay, int chargeTime, int attackDuration, float xOffset, float zOffset, float xDirection, float zDirection, float length){
+    private void pendulumStrike(int tick, int tickDelay, int chargeTime, int attackDuration, float xOffset, float zOffset, float xDirection, float zDirection, float length, float width){
+        this.pendulumStrike(this.position(), tick, tickDelay, chargeTime, attackDuration, xOffset, zOffset, xDirection, zDirection, length, width);
+    }
+
+    private void pendulumStrike(Vec3 origin, int tick, int tickDelay, int chargeTime, int attackDuration, float xOffset, float zOffset, float xDirection, float zDirection, float length, float width){
         tick -= tickDelay;
-        float width = 2.5f;
         if (tick == 0){
             RectanglePreparationParticleOptions options = new RectanglePreparationParticleOptions(new Vec3(xDirection,0,zDirection), length, width * 0.9f, chargeTime * 2, chargeTime, chargeTime, 1f, 0.5f, 0.2f, 0.25f);
-            FDLibCalls.sendParticles((ServerLevel) level(), options, this.position().add(xOffset, 0.01f, zOffset), 120);
+            FDLibCalls.sendParticles((ServerLevel) this.level(), options, origin.add(xOffset, 0.01f, zOffset), 120);
         }else if (tick == chargeTime){
             Vec3 dir = new Vec3(xDirection, 0, zDirection);
-            Vec3 pos = this.position().add(xOffset, 0, zOffset)
+            Vec3 pos = origin.add(xOffset, 0, zOffset)
                     .add(dir.normalize().scale(length / 2));
-            NetzachClockPendulum.summon(level(), pos, dir, length / 2, width, attackDuration);
+            NetzachClockPendulum.summon(this.level(), pos, dir, length / 2, width, attackDuration);
         }
     }
 

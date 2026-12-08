@@ -1,12 +1,14 @@
 package com.finderfeed.fdbosses.debug;
 
-import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPod;
+import com.finderfeed.fdbosses.content.entities.netzach.giant_clock_arrow_attack.GiantClockArrowAttack;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class DebugStick extends Item {
 
@@ -18,8 +20,9 @@ public class DebugStick extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 
         if (!level.isClientSide){
-            for (var pod : level.getEntitiesOfClass(NetzachEternitySpiritPod.class, player.getBoundingBox().inflate(32))){
-                pod.open();
+            var hit = player.pick(200, 1, false);
+            if (hit.getType() == HitResult.Type.BLOCK){
+                GiantClockArrowAttack.summon(level, hit.getLocation(), new Vec3(-0.4, 1, 0.2), 6, 40, 10);
             }
         }
 

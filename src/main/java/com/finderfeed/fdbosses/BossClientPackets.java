@@ -483,6 +483,9 @@ public class BossClientPackets {
             case BossUtil.CLOCK_O_BALL_EXPLOSION -> {
                 clockOBallExplosion(pos, data);
             }
+            case BossUtil.GIANT_CLOCK_ARROW_IMPACT -> {
+                giantClockArrowImpact(pos, Float.intBitsToFloat(data));
+            }
         }
     }
 
@@ -586,11 +589,70 @@ public class BossClientPackets {
         }
     }
 
+    private static void giantClockArrowImpact(Vec3 pos, float radius){
+        var level = Minecraft.getInstance().level;
+        var random = level.random;
+
+        var flash = BallParticleOptions.builder()
+                .color(1f, 0.8f, 0.12f).scalingOptions(1, 0, 3).brightness(3).size(radius * 2).build();
+
+        level.addParticle(flash, true, pos.x, pos.y + 0.1, pos.z, 0, 0, 0);
+
+        List<BlockState> sampledBlocks = new ArrayList<>();
+        BlockPos center = FDMathUtil.vec3ToBlockPos(pos.add(0, -0.05, 0));
+        for (int x = -1; x <= 1; x++){
+            for (int z = -1; z <= 1; z++){
+                BlockState state = level.getBlockState(center.offset(x, 0, z));
+                if (!state.isAir()){
+                    sampledBlocks.add(state);
+                }
+            }
+        }
+        if (sampledBlocks.isEmpty()) return;
+
+        for (Vec3 direction : new HorizontalCircleRandomDirections(random, 48, 1f)){
+            Vec3 sample = pos.add(direction);
+
+            float horizontal = 0.1f + random.nextFloat() * 0.3f;
+            float vertical = 0.5f + random.nextFloat() * 0.5f;
+
+            Vec3 velocity = direction.scale(horizontal).add(0, vertical, 0);
+
+            var options = FDBlockParticleOptions.builder()
+                    .state(sampledBlocks.get(random.nextInt(sampledBlocks.size())))
+                    .lifetime(60).quadSizeMultiplier(2).build();
+
+            Vec3 particlePos = sample.add(0, 0.05f, 0);
+
+            level.addParticle(options, true, particlePos.x, particlePos.y, particlePos.z, velocity.x, velocity.y, velocity.z);
+        }
+
+        for (int i = 2; i < radius; i++){
+            float p = i / (radius - 1);
+            float md = p * p;
+            int count = 2 * (int) Math.ceil(md * FDMathUtil.lerp(radius, radius * 3, 1 - md));
+
+            for (var direction : new HorizontalCircleRandomDirections(random, count, 1f)){
+                Vec3 scaledDir = direction.scale(i + random.nextFloat() * 0.25f);
+                Vec3 sample = pos.add(scaledDir);
+
+                float horizontal = 0.1f + random.nextFloat() * FDMathUtil.lerp(0.1f, 0.75f, 1 - md);
+                float vertical = 0.05f + random.nextFloat() * FDMathUtil.lerp(0.05f, 1.25f, 1 - md);
+                Vec3 velocity = direction.scale(horizontal).add(0, vertical, 0);
+                var options = FDBlockParticleOptions.builder()
+                        .state(sampledBlocks.get(random.nextInt(sampledBlocks.size())))
+                        .lifetime(60).quadSizeMultiplier(2).build();
+                Vec3 particlePos = sample.add(0, 0.05f, 0);
+                level.addParticle(options, true, particlePos.x, particlePos.y, particlePos.z, velocity.x, velocity.y, velocity.z);
+            }
+        }
+    }
+
     private static ParticleOptions caneStrikeParticleOptions(RandomSource random){
         if (random.nextFloat() < 0.65){
             return SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
                     .size(0.5f)
-                    .lifetime(60 + random.nextInt(0,20))
+                    .lifetime(40 + random.nextInt(0,10))
                     .friction(0.8f + random.nextFloat() * 0.1f)
                     .frictionAffectsRotation()
                     .xyzRotation(90 * random.nextFloat(),0,0)

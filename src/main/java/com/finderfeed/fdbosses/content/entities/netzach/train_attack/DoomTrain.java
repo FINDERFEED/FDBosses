@@ -115,10 +115,10 @@ public class DoomTrain extends FDEntity implements AutoSerializable, IEntityWith
         }
 
         if (!this.level().isClientSide){
-            if (!oneShotSync){
+//            if (!oneShotSync){
                 this.entityData.set(PATH_DISTANCE, (float)this.traveledDistance);
-                oneShotSync = true;
-            }
+//                oneShotSync = true;
+//            }
             if (this.traveledDistance >= this.getPattern().getPathLength()){
                 this.discard();
             }
@@ -170,7 +170,7 @@ public class DoomTrain extends FDEntity implements AutoSerializable, IEntityWith
             Vec3 movement = to.subtract(from);
             double length = Math.sqrt(movement.x * movement.x + movement.z * movement.z);
             if (length > 0){
-                float width = this.getBbWidth();
+                float width = this.getBbWidth() + 0.5f;
                 Vec3 start = from.subtract(movement.scale(width / (2 * length)));
                 targets.addAll(FDTargetFinder.getEntitiesInHorizontalBox(LivingEntity.class, this.level(), start,
                         new Vec2((float)movement.x, (float)movement.z), (float)length + width, width, this.getBbHeight(), LivingEntity::isAlive));

@@ -1,0 +1,147 @@
+package com.finderfeed.fdbosses.content.entities.netzach.giant_clock_arrow_attack;
+
+import com.finderfeed.fdbosses.BossUtil;
+import com.finderfeed.fdbosses.client.particles.arc_preparation_particle.ArcAttackPreparationParticleOptions;
+import com.finderfeed.fdbosses.content.util.HorizontalCircleRandomDirections;
+import com.finderfeed.fdbosses.init.BossEntities;
+import com.finderfeed.fdbosses.init.BossModels;
+import com.finderfeed.fdlib.systems.bedrock.models.FDModel;
+import com.finderfeed.fdlib.systems.shake.FDShakeData;
+import com.finderfeed.fdlib.systems.shake.PositionedScreenShakePacket;
+import com.finderfeed.fdlib.util.FDTargetFinder;
+import com.finderfeed.fdlib.util.math.FDMathUtil;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+public class GiantClockArrowAttack extends Entity {
+
+    private static final EntityDataAccessor<Float> RADIUS = SynchedEntityData.defineId(GiantClockArrowAttack.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> PREPARATION_TICKS = SynchedEntityData.defineId(GiantClockArrowAttack.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Vector3f> DIRECTION = SynchedEntityData.defineId(GiantClockArrowAttack.class, EntityDataSerializers.VECTOR3);
+
+    public static final int FALL_TICKS = 4;
+    public static final int STAY_TICKS = 20;
+    public static final int FADE_OUT_TICKS = 10;
+
+    private static FDModel arrowModel;
+
+    private float damage = 10;
+    private final float roll;
+
+    public GiantClockArrowAttack(EntityType<?> type, Level level){
+        super(type, level);
+        this.noCulling = true;
+        this.roll = level.isClientSide ? this.random.nextFloat() * 360 : 0;
+    }
+
+    public static FDModel getArrowModel(){
+        if (arrowModel == null){
+            arrowModel = new FDModel(BossModels.CLOCK_ATTACK_ARROW.get());
+        }
+        return arrowModel;
+    }
+
+    public static GiantClockArrowAttack summon(Level level, Vec3 position, Vec3 direction, float radius, int preparationTicks, float damage){
+        var attack = new GiantClockArrowAttack(BossEntities.GIANT_CLOCK_ARROW_ATTACK.get(), level);
+        attack.setPos(position);
+        attack.entityData.set(RADIUS, radius);
+        attack.entityData.set(PREPARATION_TICKS, preparationTicks);
+        attack.entityData.set(DIRECTION, direction.normalize().toVector3f());
+        attack.damage = damage;
+        level.addFreshEntity(attack);
+        return attack;
+    }
+
+    @Override
+    public void tick(){
+        super.tick();
+        if (this.level().isClientSide){
+            if (this.tickCount == 1 && this.getPreparationTicks() > 0){
+                this.showPreparation();
+            }
+        }else{
+            if (this.tickCount == this.getImpactTick()){
+                this.impact();
+            }else if (this.tickCount >= this.getImpactTick() + STAY_TICKS + FADE_OUT_TICKS){
+                this.discard();
+            }
+        }
+    }
+
+    private void showPreparation(){
+        int ticks = this.getPreparationTicks();
+        Vec3 pos = this.position().add(0, 0.05, 0);
+        for (var direction : new HorizontalCircleRandomDirections(this.random, 4, 0)){
+            var options = new ArcAttackPreparationParticleOptions(direction, this.getRadius(), FDMathUtil.FPI / 4,
+                    ticks, Math.round(ticks * 0.25f), 10, 1f, 0.8f, 0.2f, 0.2f);
+            this.level().addParticle(options, true, pos.x, pos.y, pos.z, 0, 0, 0);
+        }
+    }
+
+    private void impact(){
+        this.dealDamage();
+        BossUtil.giantClockArrowImpact(this.level(), this.position(), this.getRadius());
+        PositionedScreenShakePacket.send((ServerLevel) this.level(), FDShakeData.builder()
+                .frequency(5f)
+                .amplitude(5)
+                .inTime(0)
+                .stayTime(0)
+                .outTime(7).build(), this.position(),
+                60);
+    }
+
+    private void dealDamage(){
+        for (var target : FDTargetFinder.getEntitiesInCylinder(LivingEntity.class, this.level(), this.position(), 5, this.getRadius())){
+            target.hurt(this.damageSources().magic(), this.damage);
+        }
+    }
+
+    public float getRadius(){
+        return this.entityData.get(RADIUS);
+    }
+
+    public int getPreparationTicks(){
+        return this.entityData.get(PREPARATION_TICKS);
+    }
+
+    public int getImpactTick(){
+        return this.getPreparationTicks() + FALL_TICKS;
+    }
+
+    public Vec3 getAttackDirection(){
+        return FDMathUtil.vector3fToVec3(this.entityData.get(DIRECTION));
+    }
+
+    public float getRoll(){
+        return this.roll;
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance){
+        return distance < 256 * 256;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder){
+        builder.define(RADIUS, 6f);
+        builder.define(PREPARATION_TICKS, 40);
+        builder.define(DIRECTION, new Vector3f(0, 1, 0));
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag){
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag tag){
+    }
+}

@@ -232,6 +232,7 @@ public class TrainAttackPatterns {
 
     public static TrainAttackPattern register(String id, TrainAttackPattern pattern){
         if (PATTERNS.putIfAbsent(id, pattern) != null) throw new IllegalArgumentException("Duplicate train pattern: " + id);
+        pattern.setRegistryId(id);
         return pattern;
     }
 }
