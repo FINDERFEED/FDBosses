@@ -7,6 +7,7 @@ import com.finderfeed.fdbosses.client.particles.smoke_particle.BigSmokeParticleO
 import com.finderfeed.fdbosses.client.particles.vanilla_like.SpriteParticleOptions;
 import com.finderfeed.fdbosses.content.entities.netzach.backtrack_entity.BacktrackEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.clock_o_ball.ClockWyvernClockOBall;
+import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.navigation.ClockWyvernNavigation;
 import com.finderfeed.fdbosses.content.util.HorizontalCircleRandomDirections;
 import com.finderfeed.fdbosses.init.BossAnims;
 import com.finderfeed.fdbosses.init.BossEntities;
@@ -144,6 +145,9 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
             serverAnimatedModel = new FDModel(BossModels.CLOCK_WYVERN.get());
             model = new FDModel(BossModels.CLOCK_WYVERN.get());
         }
+
+        this.navigation = new ClockWyvernNavigation(this, level);
+
         attackChain = new AttackChain(level.random);
         attackChain.registerAttack(DO_NOTHING, (e) -> this.doNothing(e, 60));
         attackChain.registerAttack(FLY_UP_AND_SLAM, (inst) -> this.flyUpAndSlamAttack(inst, null));
@@ -224,17 +228,21 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
 
             Vec3 between = target.position().subtract(this.position()).multiply(1,0,1);
             double distance = between.length();
-            float yaw = FDMathUtil.yRotFromVector(between);
-            this.setYRot(yaw);
-            this.yBodyRot = yaw;
-            this.yHeadRot = yaw;
-//            this.getLookControl().setLookAt(target);
+            this.getLookControl().setLookAt(target);
 
-            if (distance > 3.3){
-                this.getAnimationSystem().startAnimation(MAIN, AnimationTicker.builder(BossAnims.CLOCK_WYVERN_WALK.get())
-                        .setLoopMode(Animation.LoopMode.LOOP)
-                        .setSpeed(4f)
-                        .build());
+            if (distance > 3.3 || Math.abs(target.getY() - this.getY()) > 2){
+
+                if (this.getDeltaMovement().length() > 0.2f){
+                    this.getAnimationSystem().startAnimation(MAIN, AnimationTicker.builder(BossAnims.CLOCK_WYVERN_WALK.get())
+                            .setLoopMode(Animation.LoopMode.LOOP)
+                            .setSpeed(6f)
+                            .build());
+                }else{
+                    this.getAnimationSystem().startAnimation(MAIN, AnimationTicker.builder(BossAnims.CLOCK_WYVERN_IDLE.get())
+                            .build());
+                }
+
+
                 this.getNavigation().moveTo(this.getTarget(), 0.7f);
             }else{
                 this.getNavigation().stop();
@@ -242,8 +250,6 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
                 this.smackEarthLeft = !this.smackEarthLeft;
                 this.getAnimationSystem().startAnimation(MAIN, AnimationTicker.builder(this.smackEarthLeft ? BossAnims.CLOCK_WYVERN_SMACK_EARTH_LEFT.get() : BossAnims.CLOCK_WYVERN_SMACK_EARTH_RIGHT.get())
                         .important()
-                        .nextAnimation(AnimationTicker.builder(BossAnims.CLOCK_WYVERN_IDLE.get())
-                                .build())
                         .build());
                 inst.nextStage();
             }
@@ -277,9 +283,20 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
                     }
                 }
                 BossUtil.clockWyvernSmack(this.level(), impactPos, radius);
+                PositionedScreenShakePacket.send((ServerLevel) this.level(), FDShakeData.builder()
+                                .frequency(5f)
+                                .amplitude(5)
+                                .inTime(0)
+                                .stayTime(0)
+                                .outTime(7).build(), impactPos,
+                        60);
                 this.level().playSound(null, impactPos.x, impactPos.y, impactPos.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.HOSTILE, 3f, 1f);
             }
-            return tick >= 47;
+            if (tick >= 35){
+                this.getAnimationSystem().startAnimation(MAIN, AnimationTicker.builder(BossAnims.CLOCK_WYVERN_IDLE.get())
+                        .build());
+                return true;
+            }
         }
         return false;
     }
