@@ -481,6 +481,9 @@ public class BossClientPackets {
             case BossUtil.CLOCK_WYVERN_SLAM -> {
                 clockWyvernSlam(pos, data);
             }
+            case BossUtil.CLOCK_WYVERN_SMACK -> {
+                clockWyvernSmack(pos, Float.intBitsToFloat(data));
+            }
             case BossUtil.CLOCK_O_BALL_EXPLOSION -> {
                 clockOBallExplosion(pos, data);
             }
@@ -733,6 +736,41 @@ public class BossClientPackets {
                     velocity.y,
                     velocity.z
             );
+        }
+    }
+
+    private static void clockWyvernSmack(Vec3 pos, float radius){
+        Level level = FDClientHelpers.getClientLevel();
+        List<BlockState> blockStates = new ArrayList<>();
+        BlockPos center = FDMathUtil.vec3ToBlockPos(pos.add(0,-0.5,0));
+        for (int x = -2; x <= 2; x++){
+            for (int y = -1; y <= 1; y++){
+                for (int z = -2; z <= 2; z++){
+                    if (x * x + y * y + z * z > 4) continue;
+                    BlockPos blockPos = center.offset(x,y,z);
+                    BlockState state = level.getBlockState(blockPos);
+                    if (!state.isAir() && !state.getCollisionShape(level, blockPos).isEmpty()){
+                        blockStates.add(state);
+                    }
+                }
+            }
+        }
+        if (blockStates.isEmpty()) return;
+
+        var random = level.random;
+        for (int i = 0; i < 100; i++){
+            double angle = random.nextDouble() * Math.PI * 2;
+            double offset = Math.sqrt(random.nextDouble()) * radius;
+            Vec3 particlePos = pos.add(Math.cos(angle) * offset, 0, Math.sin(angle) * offset);
+
+            Vec3 velocity = particlePos.subtract(pos).normalize().scale(0.05 + random.nextDouble() * 0.55).add(0,0.45 + random.nextDouble() * 0.1,0);
+
+            FDBlockParticleOptions options = FDBlockParticleOptions.builder()
+                    .state(blockStates.get(random.nextInt(blockStates.size())))
+                    .quadSizeMultiplier(0.6f + random.nextFloat() * 0.6f)
+                    .lifetime(25 + random.nextInt(15))
+                    .build();
+            level.addParticle(options, true, particlePos.x, particlePos.y, particlePos.z, velocity.x, velocity.y, velocity.z);
         }
     }
 

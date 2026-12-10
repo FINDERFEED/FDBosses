@@ -442,6 +442,12 @@ public class BossAnims {
         return new Animation(ResourceLocation.tryBuild(FDBosses.MOD_ID,"clock_wyvern"));
     });
 
+    public static final DeferredHolder<Animation,Animation> CLOCK_WYVERN_SMACK_EARTH_LEFT = ANIMATIONS.register("clock_wyvern_smack_earth_left",
+            ()->new Animation(FDBosses.location("clock_wyvern")));
+
+    public static final DeferredHolder<Animation,Animation> CLOCK_WYVERN_SMACK_EARTH_RIGHT = ANIMATIONS.register("clock_wyvern_smack_earth_right",
+            ()->new Animation(FDBosses.location("clock_wyvern")));
+
     public static DeferredHolder<Animation,Animation> CLOCK_WYVERN_FLY_AND_SLAM = ANIMATIONS.register("clock_wyvern_fly_and_slam", ()->{
         return new Animation(ResourceLocation.tryBuild(FDBosses.MOD_ID,"clock_wyvern"));
     });
