@@ -2,13 +2,16 @@ package com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon;
 
 import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.client.BossParticles;
+import com.finderfeed.fdbosses.client.particles.arc_preparation_particle.ArcAttackPreparationParticleOptions;
 import com.finderfeed.fdbosses.client.particles.smoke_particle.BigSmokeParticleOptions;
 import com.finderfeed.fdbosses.client.particles.vanilla_like.SpriteParticleOptions;
 import com.finderfeed.fdbosses.content.entities.netzach.backtrack_entity.BacktrackEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.clock_o_ball.ClockWyvernClockOBall;
 import com.finderfeed.fdbosses.content.util.HorizontalCircleRandomDirections;
 import com.finderfeed.fdbosses.init.BossAnims;
+import com.finderfeed.fdbosses.init.BossEntities;
 import com.finderfeed.fdbosses.init.BossModels;
+import com.finderfeed.fdlib.FDLibCalls;
 import com.finderfeed.fdlib.init.FDEDataSerializers;
 import com.finderfeed.fdlib.nbt.AutoSerializable;
 import com.finderfeed.fdlib.nbt.SerializableField;
@@ -22,6 +25,7 @@ import com.finderfeed.fdlib.systems.entity.action_chain.AttackOptions;
 import com.finderfeed.fdlib.systems.shake.FDShakeData;
 import com.finderfeed.fdlib.systems.shake.PositionedScreenShakePacket;
 import com.finderfeed.fdlib.util.FDColor;
+import com.finderfeed.fdlib.util.FDTargetFinder;
 import com.finderfeed.fdlib.util.ProjectileMovementPath;
 import com.finderfeed.fdlib.util.client.particles.FDBlockParticleOptions;
 import com.finderfeed.fdlib.util.client.particles.ball_particle.BallParticleOptions;
@@ -39,6 +43,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -58,8 +63,11 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
     public static final String MAIN = "main";
     public static final String TURNING = "turning";
 
+    public static final float SLAM_RADIUS = 10f;
+
     public static final String DO_NOTHING = "do_nothing";
     public static final String FLY_UP_AND_SLAM = "fly_up_and_slam";
+    public static final String FLY_UP_AND_SLAM_SPAWN = "fly_up_and_slam_spawn";
     public static final String TIMED_RAY_ATTACK = "delayed_ray_attack";
     public static final String CLOCK_O_BALLS_0 = "clock_o_balls_0";
     public static final String CLOCK_O_BALLS_1 = "clock_o_balls_1";
@@ -101,6 +109,29 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
     @SerializableField
     private int stunnedTime = 0;
 
+    @SerializableField
+    private Vec3 spawnPos;
+
+    @SerializableField
+    private int spawningTicker = 40;
+
+    public static ClockWyvern summon(Level level, Vec3 spawnPos){
+        ClockWyvern wyvern = new ClockWyvern(BossEntities.CLOCK_WYVERN.get(), level);
+        wyvern.spawnPos = spawnPos;
+        double radius = 20;
+        double angle = level.random.nextDouble() * Math.PI * 2;
+        Vec3 initialPos = spawnPos.add(Math.cos(angle) * radius, 20, Math.sin(angle) * radius);
+        wyvern.setPos(initialPos);
+        float yaw = FDMathUtil.yRotFromVector(spawnPos.subtract(initialPos));
+        wyvern.setYRot(yaw);
+        wyvern.yBodyRot = yaw;
+        wyvern.yHeadRot = yaw;
+        wyvern.setNoGravity(true);
+        wyvern.noPhysics = true;
+        level.addFreshEntity(wyvern);
+        return wyvern;
+    }
+
     public ClockWyvern(EntityType<? extends FDMob> type, Level level) {
         super(type, level);
         if (animatedModel == null){
@@ -110,7 +141,8 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
         }
         attackChain = new AttackChain(level.random);
         attackChain.registerAttack(DO_NOTHING, (e) -> this.doNothing(e, 60));
-        attackChain.registerAttack(FLY_UP_AND_SLAM, this::flyUpAndSlamAttack);
+        attackChain.registerAttack(FLY_UP_AND_SLAM, (inst) -> this.flyUpAndSlamAttack(inst, null));
+        attackChain.registerAttack(FLY_UP_AND_SLAM_SPAWN, (inst) -> this.flyUpAndSlamAttack(inst, spawnPos));
         attackChain.registerAttack(TIMED_RAY_ATTACK, this::timedRayAttack);
         attackChain.registerAttack(CLOCK_O_BALLS_0, (inst) -> clockOBalls(inst, 0));
         attackChain.registerAttack(CLOCK_O_BALLS_1, (inst) -> clockOBalls(inst, 1));
@@ -119,7 +151,6 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
         attackChain.registerAttack(CLOCK_O_BALLS_4, (inst) -> clockOBalls(inst, 4));
         attackChain.registerAttack(CLOCK_O_BALLS_5, (inst) -> clockOBalls(inst, 5));
 
-        attackChain.addAttack(0, DO_NOTHING);
         attackChain.addAttack(2, FLY_UP_AND_SLAM);
         attackChain.addAttack(3, AttackOptions.chainOptionsBuilder()
                         .addAttack(CLOCK_O_BALLS_0)
@@ -129,7 +160,8 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
                         .addAttack(CLOCK_O_BALLS_4)
                         .addAttack(CLOCK_O_BALLS_5)
                 .build());
-        attackChain.addAttack(4, TIMED_RAY_ATTACK);
+        attackChain.addAttack(4, FLY_UP_AND_SLAM);
+        attackChain.addAttack(5, TIMED_RAY_ATTACK);
 
         this.getAnimationSystem().setAnimationsApplyListener(this::onAnimationsApply);
         this.lookControl = new ClockWyvernLookControl(this);
@@ -144,8 +176,11 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
                     .setTransitionTime(5)
                     .build());
             this.setTarget(this.level().getNearestPlayer(this.getX(), this.getY(), this.getZ(), 100, false));
-            if (stunnedTime == 0){
-                attackChain.tick();
+            if (this.spawningTicker > 0){
+                this.wyvernFlyIn();
+                this.spawningTicker--;
+            }else if (stunnedTime == 0){
+                this.attackChain.tick();
             }else{
                 stunnedTime = Mth.clamp(stunnedTime - 1, 0, Integer.MAX_VALUE);
                 if (stunnedTime == 0){
@@ -539,7 +574,7 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
     @SerializableField
     private ProjectileMovementPath flyUpAndSlamPath;
 
-    private boolean flyUpAndSlamAttack(AttackInstance attackInstance){
+    private boolean flyUpAndSlamAttack(AttackInstance attackInstance, Vec3 targetPosOverride){
         if (this.getTarget() == null){
             this.getAnimationSystem().startAnimation(MAIN, AnimationTicker.builder(BossAnims.CLOCK_WYVERN_IDLE.get())
                     .setTransitionTime(5)
@@ -555,10 +590,10 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
 
         if (stage == 0){
             this.getAnimationSystem().startAnimation(MAIN, AnimationTicker.builder(BossAnims.CLOCK_WYVERN_FLY_AND_SLAM.get())
+                    .setTransitionTime(5)
+                    .nextAnimation(AnimationTicker.builder(BossAnims.CLOCK_WYVERN_IDLE.get())
                             .setTransitionTime(5)
-                            .nextAnimation(AnimationTicker.builder(BossAnims.CLOCK_WYVERN_IDLE.get())
-                                    .setTransitionTime(5)
-                                    .build())
+                            .build())
                     .build());
             this.getLookControl().setLookAt(this.getTarget());
             if (tick > 13){
@@ -586,12 +621,25 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
             var target = this.getTarget();
             if (this.distanceTo(target) < 100){
                 Vec3 groundPos = BossUtil.targetGroundPos(level(), target.position(), 40);
+
                 ClipContext clipContext = new ClipContext(this.position(), groundPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty());
                 BlockHitResult result = level().clip(clipContext);
+
                 Vec3 location = result.getLocation();
+                if (targetPosOverride != null){
+                    location = targetPosOverride;
+                }
+
                 flyUpAndSlamPath = new ProjectileMovementPath(8, false)
                         .addPos(this.position())
                         .addPos(location);
+                int preparationTime = this.flyUpAndSlamPath.getTime() + 3;
+                for (var direction : new HorizontalCircleRandomDirections(this.random, 4, 0)){
+                    ArcAttackPreparationParticleOptions options = new ArcAttackPreparationParticleOptions(
+                            direction, SLAM_RADIUS, FDMathUtil.FPI / 4, preparationTime, Math.round(preparationTime * 0.25f), 10,
+                            1f, 0.8f, 0.2f, 0.2f);
+                    FDLibCalls.sendParticles((ServerLevel) this.level(), options, location.add(0,0.05,0), 120);
+                }
                 attackInstance.nextStage();
             }else{
                 this.noPhysics = false;
@@ -615,9 +663,75 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
                 return true;
             }else if (tick == 1){
                 this.slam();
+                this.pushAwayAndDamage(true);
             }
         }
         return false;
+    }
+
+    private void wyvernFlyIn(){
+        int tick = 40 - this.spawningTicker;
+        if (this.spawnPos == null){
+            this.spawnPos = this.position();
+        }
+        this.getAnimationSystem().startAnimation(MAIN, AnimationTicker.builder(BossAnims.CLOCK_WYVERN_FLY_AND_SLAM.get())
+                .startTime(34 + tick)
+                .nextAnimation(AnimationTicker.builder(BossAnims.CLOCK_WYVERN_IDLE.get())
+                        .setTransitionTime(5)
+                        .build())
+                .build());
+
+        if (tick <= 21){
+            this.getLookControl().setLookAt(this.spawnPos);
+        }
+        if (tick <= 12){
+            this.noPhysics = true;
+            this.setNoGravity(true);
+            this.setDeltaMovement(Vec3.ZERO);
+            if (tick == 12){
+                this.flyUpAndSlamPath = new ProjectileMovementPath(8, false)
+                        .addPos(this.position())
+                        .addPos(this.spawnPos);
+            }
+        }else if (tick < 19){
+            this.noPhysics = true;
+            this.setNoGravity(true);
+            if (this.flyUpAndSlamPath == null){
+                this.flyUpAndSlamPath = new ProjectileMovementPath(21 - tick, false)
+                        .addPos(this.position())
+                        .addPos(this.spawnPos);
+            }
+            this.flyUpAndSlamPath.tick(this);
+        }else{
+            this.noPhysics = false;
+            this.setNoGravity(false);
+            if (tick == 19){
+                this.setDeltaMovement(Vec3.ZERO);
+                this.teleportTo(this.spawnPos.x, this.spawnPos.y, this.spawnPos.z);
+            }else if (tick == 20){
+                this.slam();
+                this.pushAwayAndDamage(false);
+            }
+        }
+    }
+
+    private void pushAwayAndDamage(boolean doDamage){
+        float damage = BossUtil.transformDamage(this.level(), 10f);
+
+        for (var target : FDTargetFinder.getEntitiesInSphere(LivingEntity.class, this.level(), this.position(), SLAM_RADIUS, entity -> entity != this)){
+            if (doDamage){
+                target.hurt(this.damageSources().mobAttack(this), damage);
+            }
+            Vec3 between = target.position().subtract(this.position());
+            double strength = 1.4 + (1 - between.length() / SLAM_RADIUS) * 2.6;
+            Vec3 speed = between.add(0.01,0,0).multiply(1,0,1).normalize().scale(strength).add(0,0.5,0);
+            target.hasImpulse = true;
+            if (target instanceof ServerPlayer serverPlayer){
+                FDLibCalls.setServerPlayerSpeed(serverPlayer, speed);
+            }else{
+                target.setDeltaMovement(speed);
+            }
+        }
     }
 
     private void rotationAnimations(){
@@ -637,6 +751,10 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
                         .build());
             }
         }
+    }
+
+    public float getSpawnAlpha(float partialTick){
+        return Mth.clamp((this.tickCount + partialTick) / 10f, 0, 1);
     }
 
     private void onAnimationsApply(FDModel fdModel, Float pticks) {
@@ -725,6 +843,10 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.autoLoad(tag);
+        this.spawningTicker = Mth.clamp(this.spawningTicker, 0, 40);
+        if (this.spawnPos == null){
+            this.spawnPos = this.position();
+        }
         this.setWyvernRayTarget(new Vec3(
                 tag.getDouble("ray_target_x"),
                 tag.getDouble("ray_target_y"),

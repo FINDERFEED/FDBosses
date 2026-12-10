@@ -106,11 +106,11 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public static final String PUSH_AWAY_ATTACK = "push_away_attack";
     public static final String JUMP_CRUSH = "jump_crush";
     public static final String GEAR_CRUSH = "gear_crush";
-    public static final String PENDULUMS_STRIKE = "pendulums_strike";
     public static final String SIMPLE_PENDULUMS_STRIKE = "simple_pendulums_strike";
     public static final String HARD_PENDULUMS_STRIKE = "hard_pendulums_strike";
     public static final String CLOCK_ATTACK = "clock_attack";
     public static final String SECTOR_ATTACK = "sector_attack";
+
     public static final String TRAIN_DIRECT_ROWS_A = "train_direct_rows_a";
     public static final String TRAIN_DIRECT_ROWS_B = "train_direct_rows_b";
     public static final String TRAIN_TRACK_MANIA_1 = "train_track_mania_1";
@@ -119,6 +119,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public static final String TRAIN_TRACK_MANIA_1_ROTATED_90 = "train_track_mania_1_rotated_90";
     public static final String TRAIN_TRACK_MANIA_2_ROTATED_90 = "train_track_mania_2_rotated_90";
     public static final String TRAIN_TRACK_MANIA_3_ROTATED_90 = "train_track_mania_3_rotated_90";
+
     public static final String NETZACH_ULTIMATE = "netzach_ultimate";
     public static final String STUN_FIREBALLS = "stun_clock_o_ball_attack";
     public static final String DISAPPEAR = "disappear";
@@ -188,7 +189,6 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(PUSH_AWAY_ATTACK, this::pushAway)
                 .registerAttack(JUMP_CRUSH, this::jumpAndCrush)
                 .registerAttack(GEAR_CRUSH, this::gearCrush)
-                .registerAttack(PENDULUMS_STRIKE, this::pendulumsStrike)
                 .registerAttack(SIMPLE_PENDULUMS_STRIKE, this::simplePendulumsStrike)
                 .registerAttack(HARD_PENDULUMS_STRIKE, this::hardPendulumsStrike)
                 .registerAttack(CLOCK_ATTACK, this::clockAttack)
@@ -1124,47 +1124,6 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
         this.pendulumStrike(origin, tick, tickDelay, PENDULUM_CHARGE_TIME, PENDULUM_ATTACK_DURATION,
                 rotatedStartX, rotatedStartZ, directionX / length, directionZ / length, length, width);
-    }
-
-    private boolean pendulumsStrike(AttackInstance attackInstance){
-
-        int tick = attackInstance.tick;
-        int stage = attackInstance.stage;
-
-
-        if (stage == 0){
-            int t = 1;
-            int delay = 0;
-            for (int i = -20; i <= 20; i+= 5) {
-                this.pendulumStrike(tick, delay, 20, 40, i, -20 * t, 0, t, 40, 2.5f);
-                t = -t;
-                delay += 4;
-            }
-            if (tick >= 100){
-                attackInstance.nextStage();
-            }
-        }else if (stage == 1){
-            int t = 1;
-            int delay = 0;
-            for (int i = -20; i <= 20; i+= 5) {
-                this.pendulumStrike(tick, delay, 20, 40, -20 * t, i, t, 0, 40, 2.5f);
-                t = -t;
-                delay += 4;
-            }
-            if (tick >= 100){
-                attackInstance.nextStage();
-            }
-        }else if (stage == 2){
-            if (tick >= 60){
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private void pendulumStrike(int tick, int tickDelay, int chargeTime, int attackDuration, float xOffset, float zOffset, float xDirection, float zDirection, float length, float width){
-        this.pendulumStrike(this.position(), tick, tickDelay, chargeTime, attackDuration, xOffset, zOffset, xDirection, zDirection, length, width);
     }
 
     private void pendulumStrike(Vec3 origin, int tick, int tickDelay, int chargeTime, int attackDuration, float xOffset, float zOffset, float xDirection, float zDirection, float length, float width){

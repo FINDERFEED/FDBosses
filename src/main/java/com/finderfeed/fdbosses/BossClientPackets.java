@@ -34,6 +34,7 @@ import com.finderfeed.fdbosses.content.entities.malkuth_boss.MalkuthWeaknessHand
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.distorted_slam.DistortedSlamEffect;
 import com.finderfeed.fdbosses.content.entities.netzach.distorted_slam.DistortedSlamEffectHandler;
+import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyvern;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_minigame.TimeStabilizerScreen;
 import com.finderfeed.fdbosses.content.items.chesed.PhaseSphereHandler;
 import com.finderfeed.fdbosses.content.util.HorizontalCircleRandomDirections;
@@ -740,7 +741,7 @@ public class BossClientPackets {
                 pos, 20, 18, (float) pos.y
         ));
 
-        float radius = 6.0f;
+        float radius = ClockWyvern.SLAM_RADIUS;
         int minParticles = 0;
         int maxParticles = 10;
 
