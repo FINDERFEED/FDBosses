@@ -11,6 +11,7 @@ import com.finderfeed.fdbosses.content.entities.base.BossSpawnerContextAssignabl
 import com.finderfeed.fdbosses.content.entities.base.BossSpawnerEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.backtrack_entity.BacktrackEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.clock_attack.ClockAttack;
+import com.finderfeed.fdbosses.content.entities.netzach.giant_clock_arrow_attack.GiantClockArrowAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneVisualStrike;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_clock_pendulum.NetzachClockPendulum;
@@ -109,6 +110,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public static final String SIMPLE_PENDULUMS_STRIKE = "simple_pendulums_strike";
     public static final String HARD_PENDULUMS_STRIKE = "hard_pendulums_strike";
     public static final String CLOCK_ATTACK = "clock_attack";
+    public static final String CLOCK_ARROW_ATTACKS = "clock_arrow_attacks";
     public static final String SECTOR_ATTACK = "sector_attack";
 
     public static final String TRAIN_DIRECT_ROWS_A = "train_direct_rows_a";
@@ -192,6 +194,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(SIMPLE_PENDULUMS_STRIKE, this::simplePendulumsStrike)
                 .registerAttack(HARD_PENDULUMS_STRIKE, this::hardPendulumsStrike)
                 .registerAttack(CLOCK_ATTACK, this::clockAttack)
+                .registerAttack(CLOCK_ARROW_ATTACKS, this::netzachClockArrowAttacks)
                 .registerAttack(SECTOR_ATTACK, this::sectorAttack)
                 .registerAttack(TRAIN_DIRECT_ROWS_A, this::trainDirectRowsA)
                 .registerAttack(TRAIN_DIRECT_ROWS_B, this::trainDirectRowsB)
@@ -210,6 +213,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
                         .addAttack(APPEAR)
+                        .addAttack(CLOCK_ARROW_ATTACKS)
                         .addAttack(DISAPPEAR)
                         .build())
 
@@ -472,6 +476,53 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         Vec3 ground = BossUtil.targetGroundPos(this.level(), position, ARENA_HEIGHT);
         double angle = this.random.nextDouble() * 2 * Math.PI;
         NetzachGhostCrush.summon(this.level(), ground, new Vec3(Math.cos(angle), 0, Math.sin(angle)), duration, 4, 10);
+    }
+
+    private static final int CLOCK_ARROW_RINGS = 1;
+    private static final float CLOCK_ARROW_SPACING = (float) ARENA_RADIUS / (CLOCK_ARROW_RINGS + 1);
+
+    private static final List<Vec3> clockAttackArrowPositionsOffsets;
+    static {
+        List<Vec3> offsets = new ArrayList<>();
+        for (int x = -CLOCK_ARROW_RINGS; x <= CLOCK_ARROW_RINGS; x++){
+            for (int z = -CLOCK_ARROW_RINGS; z <= CLOCK_ARROW_RINGS; z++){
+                offsets.add(new Vec3(x * CLOCK_ARROW_SPACING, 0, z * CLOCK_ARROW_SPACING));
+            }
+        }
+        clockAttackArrowPositionsOffsets = List.copyOf(offsets);
+    }
+
+    private final List<Vec3> clockAttackArrowPositionsOffsetsTemp = new ArrayList<>();
+
+    private boolean netzachClockArrowAttacks(AttackInstance instance){
+        if (instance.stage == 0){
+            this.clockAttackArrowPositionsOffsetsTemp.clear();
+            this.clockAttackArrowPositionsOffsetsTemp.addAll(clockAttackArrowPositionsOffsets);
+            for (var player : this.getCombatants(true)){
+                this.summonClockArrow(player.position(), 5);
+            }
+            instance.nextStage();
+            return false;
+        }else if (instance.stage == 1){
+            if (instance.tick % 2 == 0 && !this.clockAttackArrowPositionsOffsetsTemp.isEmpty()){
+                int index = this.random.nextInt(this.clockAttackArrowPositionsOffsetsTemp.size());
+                Vec3 offset = this.clockAttackArrowPositionsOffsetsTemp.remove(index);
+                double x = (this.random.nextDouble() - 0.5) * CLOCK_ARROW_SPACING / 2;
+                double z = (this.random.nextDouble() - 0.5) * CLOCK_ARROW_SPACING / 2;
+                this.summonClockArrow(this.spawnPos.add(offset).add(x, 1, z), Mth.lerp(this.random.nextFloat(), CLOCK_ARROW_SPACING / 4, CLOCK_ARROW_SPACING / 2));
+            }
+            return this.clockAttackArrowPositionsOffsetsTemp.isEmpty();
+        }
+        return false;
+    }
+
+    private void summonClockArrow(Vec3 position, float radius){
+        Vec3 ground = BossUtil.targetGroundPos(this.level(), position, ARENA_HEIGHT);
+        double azimuth = this.random.nextDouble() * 2 * Math.PI;
+        double tilt = Math.toRadians(5 + this.random.nextDouble() * 7.5);
+        double horizontal = Math.sin(tilt);
+        Vec3 direction = new Vec3(horizontal * Math.cos(azimuth), Math.cos(tilt), horizontal * Math.sin(azimuth));
+        GiantClockArrowAttack.summon(this.level(), ground, direction, radius, 40, 10);
     }
 
     @SerializableField

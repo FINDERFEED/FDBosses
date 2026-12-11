@@ -88,6 +88,11 @@ public class ClockWyvernNavigation extends GroundPathNavigation {
         }
     }
 
+    protected double getGroundY(Vec3 p_186132_) {
+        BlockPos blockpos = BlockPos.containing(p_186132_);
+        return this.level.getBlockState(blockpos.below()).getCollisionShape(level, blockpos).isEmpty() ? p_186132_.y : WalkNodeEvaluator.getFloorLevel(this.level, blockpos);
+    }
+
     public static class ClockWyvernWalkNodeEvaluator extends WalkNodeEvaluator {
 
         @Override

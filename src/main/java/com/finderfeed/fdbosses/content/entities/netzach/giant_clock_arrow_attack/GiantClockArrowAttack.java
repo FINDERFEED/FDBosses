@@ -1,6 +1,8 @@
 package com.finderfeed.fdbosses.content.entities.netzach.giant_clock_arrow_attack;
 
 import com.finderfeed.fdbosses.BossUtil;
+import com.finderfeed.fdbosses.client.BossParticles;
+import com.finderfeed.fdbosses.client.particles.vanilla_like.SpriteParticleOptions;
 import com.finderfeed.fdbosses.client.particles.arc_preparation_particle.ArcAttackPreparationParticleOptions;
 import com.finderfeed.fdbosses.content.util.HorizontalCircleRandomDirections;
 import com.finderfeed.fdbosses.init.BossEntities;
@@ -15,6 +17,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,9 +32,11 @@ public class GiantClockArrowAttack extends Entity {
     private static final EntityDataAccessor<Integer> PREPARATION_TICKS = SynchedEntityData.defineId(GiantClockArrowAttack.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Vector3f> DIRECTION = SynchedEntityData.defineId(GiantClockArrowAttack.class, EntityDataSerializers.VECTOR3);
 
-    public static final int FALL_TICKS = 4;
+    public static final int FALL_TICKS = 5;
     public static final int STAY_TICKS = 20;
     public static final int FADE_OUT_TICKS = 10;
+    public static final int LAUNCH_EFFECT_LEAD_TICKS = 5;
+    private static final float MODEL_LENGTH = 360 / 16f;
 
     private static FDModel arrowModel;
 
@@ -67,6 +73,8 @@ public class GiantClockArrowAttack extends Entity {
         if (this.level().isClientSide){
             if (this.tickCount == 1 && this.getPreparationTicks() > 0){
                 this.showPreparation();
+            }else if (this.tickCount == this.getPreparationTicks() - LAUNCH_EFFECT_LEAD_TICKS){
+                this.showLaunchEffect();
             }
         }else{
             if (this.tickCount == this.getImpactTick()){
@@ -87,16 +95,31 @@ public class GiantClockArrowAttack extends Entity {
         }
     }
 
+    private void showLaunchEffect(){
+        Vec3 pos = this.position().add(this.getAttackDirection().scale(this.getLaunchDistance()));
+        var options = SpriteParticleOptions.builder(BossParticles.ELECTRIC_STRIKE)
+                .lifetime(8)
+                .size(16)
+                .lightenedUp()
+                .build();
+        this.level().addParticle(options, true, pos.x, pos.y, pos.z, 0, 0, 0);
+    }
+
+    public float getLaunchDistance(){
+        return MODEL_LENGTH * (this.getRadius() / 3f);
+    }
+
     private void impact(){
         this.dealDamage();
         BossUtil.giantClockArrowImpact(this.level(), this.position(), this.getRadius());
         PositionedScreenShakePacket.send((ServerLevel) this.level(), FDShakeData.builder()
                 .frequency(5f)
-                .amplitude(5)
+                .amplitude(2)
                 .inTime(0)
                 .stayTime(0)
                 .outTime(7).build(), this.position(),
                 60);
+        level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.HOSTILE, 4f, random.nextFloat() * 0.2f + 0.8f);
     }
 
     private void dealDamage(){

@@ -519,6 +519,7 @@ public class BossClientModEvents {
         event.registerSpriteSet(BossParticles.NETZACH_REVOLVER_BULLET_TRAIL.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.YELLOW_SPARK.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.CANE_STRIKE.get(), AnimatedSpriteParticle.Factory::new);
+        event.registerSpriteSet(BossParticles.ELECTRIC_STRIKE.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.NETZACH_CRUSH.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.NETZACH_POKE_CIRCLE.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.NETZACH_POKE.get(), AnimatedSpriteParticle.Factory::new);

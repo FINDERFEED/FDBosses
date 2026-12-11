@@ -47,6 +47,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -146,7 +147,9 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
             model = new FDModel(BossModels.CLOCK_WYVERN.get());
         }
 
+        this.moveControl = new ClockWyvernMoveControl(this);
         this.navigation = new ClockWyvernNavigation(this, level);
+        this.navigation.setCanFloat(true);
 
         attackChain = new AttackChain(level.random);
         attackChain.registerAttack(DO_NOTHING, (e) -> this.doNothing(e, 60));
@@ -176,6 +179,12 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
 
         this.getAnimationSystem().setAnimationsApplyListener(this::onAnimationsApply);
         this.lookControl = new ClockWyvernLookControl(this);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        this.goalSelector.addGoal(0, new FloatGoal(this));
     }
 
     @Override
