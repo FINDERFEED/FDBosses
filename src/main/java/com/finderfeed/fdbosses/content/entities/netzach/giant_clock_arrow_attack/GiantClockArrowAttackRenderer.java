@@ -34,7 +34,7 @@ public class GiantClockArrowAttackRenderer extends EntityRenderer<GiantClockArro
     @Override
     public void render(GiantClockArrowAttack entity, float yaw, float partialTick, PoseStack matrices, MultiBufferSource buffers, int light){
         float attackAge = entity.tickCount + partialTick - entity.getPreparationTicks();
-        float modelScale = entity.getRadius() / 3f;
+        float modelScale = entity.getRadius() / 3.5f;
         float launchDistance = entity.getLaunchDistance();
         float ticksSinceMidnight = attackAge + GiantClockArrowAttack.LAUNCH_EFFECT_LEAD_TICKS;
 

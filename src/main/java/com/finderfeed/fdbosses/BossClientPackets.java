@@ -598,7 +598,10 @@ public class BossClientPackets {
         var random = level.random;
 
         var flash = BallParticleOptions.builder()
-                .color(1f, 0.8f, 0.12f).scalingOptions(1, 0, 3).brightness(3).size(radius * 2).build();
+                .color(1f, 0.75f, 0.3f)
+                .scalingOptions(1, 0, 2)
+                .brightness(3)
+                .size(radius * 2).build();
 
         level.addParticle(flash, true, pos.x, pos.y + 0.1, pos.z, 0, 0, 0);
 

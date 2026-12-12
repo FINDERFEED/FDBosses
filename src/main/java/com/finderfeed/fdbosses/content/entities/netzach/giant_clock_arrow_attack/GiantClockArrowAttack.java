@@ -75,6 +75,15 @@ public class GiantClockArrowAttack extends Entity {
                 this.showPreparation();
             }else if (this.tickCount == this.getPreparationTicks() - LAUNCH_EFFECT_LEAD_TICKS){
                 this.showLaunchEffect();
+            }else if (this.tickCount == this.getImpactTick() - 1){
+                var crack = SpriteParticleOptions.builder(BossParticles.RADIAL_EARTH_CRACK_POINTED)
+                        .particleLookDirection(0, 1, 0)
+                        .size(this.getRadius() * 3)
+                        .xyzRotation(0, random.nextFloat() * 360, 0)
+                        .alphaDecreasing()
+                        .lifetime(STAY_TICKS + FADE_OUT_TICKS)
+                        .build();
+                this.level().addParticle(crack, true, this.getX(), this.getY() + 0.01, this.getZ(), 0, 0, 0);
             }
         }else{
             if (this.tickCount == this.getImpactTick()){
@@ -106,7 +115,7 @@ public class GiantClockArrowAttack extends Entity {
     }
 
     public float getLaunchDistance(){
-        return MODEL_LENGTH * (this.getRadius() / 3f);
+        return MODEL_LENGTH * (this.getRadius() / 3.5f);
     }
 
     private void impact(){

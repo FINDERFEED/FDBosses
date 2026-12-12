@@ -212,9 +212,9 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(APPEAR, this::appear)
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
-                        .addAttack(APPEAR)
-                        .addAttack(CLOCK_ARROW_ATTACKS)
                         .addAttack(DISAPPEAR)
+                        .addAttack(CLOCK_ARROW_ATTACKS)
+                        .addAttack(APPEAR)
                         .build())
 
         ;
@@ -504,7 +504,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             instance.nextStage();
             return false;
         }else if (instance.stage == 1){
-            if (instance.tick % 2 == 0 && !this.clockAttackArrowPositionsOffsetsTemp.isEmpty()){
+            if (instance.tick % 3 == 0 && !this.clockAttackArrowPositionsOffsetsTemp.isEmpty()){
                 int index = this.random.nextInt(this.clockAttackArrowPositionsOffsetsTemp.size());
                 Vec3 offset = this.clockAttackArrowPositionsOffsetsTemp.remove(index);
                 double x = (this.random.nextDouble() - 0.5) * CLOCK_ARROW_SPACING / 2;
@@ -522,7 +522,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         double tilt = Math.toRadians(5 + this.random.nextDouble() * 7.5);
         double horizontal = Math.sin(tilt);
         Vec3 direction = new Vec3(horizontal * Math.cos(azimuth), Math.cos(tilt), horizontal * Math.sin(azimuth));
-        GiantClockArrowAttack.summon(this.level(), ground, direction, radius, 40, 10);
+        GiantClockArrowAttack.summon(this.level(), ground, direction, radius, 30, 10);
     }
 
     @SerializableField
