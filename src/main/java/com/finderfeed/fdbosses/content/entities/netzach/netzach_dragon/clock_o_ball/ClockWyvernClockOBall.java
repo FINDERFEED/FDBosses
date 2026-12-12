@@ -67,4 +67,9 @@ public class ClockWyvernClockOBall extends BossSimpleProjectile {
         }
     }
 
+    @Override
+    protected float targetBoxInflate() {
+        return 0.5f;
+    }
+
 }

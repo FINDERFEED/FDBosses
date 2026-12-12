@@ -216,6 +216,7 @@ public class BossParticles {
     public static final Supplier<ASParticleType> EARTH_CRACK = PARTICLES.register("earth_crack", ()-> new ASParticleType(true));
     public static final Supplier<ASParticleType> RADIAL_EARTH_CRACK_POINTED = PARTICLES.register("radial_earth_crack_pointed", ()-> new ASParticleType(true));
     public static final Supplier<ASParticleType> BIG_GEAR = PARTICLES.register("big_gear", ()-> new ASParticleType(true));
+    public static final Supplier<ASParticleType> CLOCK_WYVERN_BREATH = PARTICLES.register("clock_wyvern_breath", ()-> new ASParticleType(true));
     public static final Supplier<ASParticleType> EARTH_SPIKE = PARTICLES.register("earth_spike", ()-> new ASParticleType(true));
 
 }

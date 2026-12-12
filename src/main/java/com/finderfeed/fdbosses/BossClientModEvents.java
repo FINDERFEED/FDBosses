@@ -526,6 +526,7 @@ public class BossClientModEvents {
         event.registerSpriteSet(BossParticles.EARTH_CRACK.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.RADIAL_EARTH_CRACK_POINTED.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.BIG_GEAR.get(), AnimatedSpriteParticle.Factory::new);
+        event.registerSpriteSet(BossParticles.CLOCK_WYVERN_BREATH.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.EARTH_SPIKE.get(), AnimatedSpriteParticle.Factory::new);
     }
 

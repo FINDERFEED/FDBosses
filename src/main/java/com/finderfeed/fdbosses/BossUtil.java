@@ -180,8 +180,8 @@ public class BossUtil {
         PacketDistributor.sendToPlayer(player, new CancelBacktrackEffectPacket());
     }
 
-    public static void clockWyvernSlam(Level serverLevel, Vec3 pos){
-        posEvent((ServerLevel) serverLevel, pos, CLOCK_WYVERN_SLAM, 0, 60);
+    public static void clockWyvernSlam(Level serverLevel, Vec3 pos, float radius){
+        posEvent((ServerLevel) serverLevel, pos, CLOCK_WYVERN_SLAM, Float.floatToIntBits(radius), 60);
     }
 
     public static void netzachDisappearEffect(Level serverLevel, Vec3 pos){

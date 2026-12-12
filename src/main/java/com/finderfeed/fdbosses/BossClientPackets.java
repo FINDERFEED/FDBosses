@@ -34,7 +34,6 @@ import com.finderfeed.fdbosses.content.entities.malkuth_boss.MalkuthWeaknessHand
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.distorted_slam.DistortedSlamEffect;
 import com.finderfeed.fdbosses.content.entities.netzach.distorted_slam.DistortedSlamEffectHandler;
-import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyvern;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_minigame.TimeStabilizerScreen;
 import com.finderfeed.fdbosses.content.items.chesed.PhaseSphereHandler;
 import com.finderfeed.fdbosses.content.util.HorizontalCircleRandomDirections;
@@ -479,7 +478,7 @@ public class BossClientPackets {
                 netzachDisappear(pos, data);
             }
             case BossUtil.CLOCK_WYVERN_SLAM -> {
-                clockWyvernSlam(pos, data);
+                clockWyvernSlam(pos, Float.intBitsToFloat(data));
             }
             case BossUtil.CLOCK_WYVERN_SMACK -> {
                 clockWyvernSmack(pos, Float.intBitsToFloat(data));
@@ -742,8 +741,29 @@ public class BossClientPackets {
         }
     }
 
+    private static void clockWyvernEarthCrack(Level level, Vec3 pos, float radius){
+        var crack = SpriteParticleOptions.builder(BossParticles.RADIAL_EARTH_CRACK_POINTED)
+                .particleLookDirection(0, 1, 0)
+                .size(radius * 2)
+                .xyzRotation(0, level.random.nextFloat() * 360, 0)
+                .alphaDecreasing()
+                .lifetime(30)
+                .build();
+        level.addParticle(crack, true, pos.x, pos.y + 0.01, pos.z, 0, 0, 0);
+    }
+
     private static void clockWyvernSmack(Vec3 pos, float radius){
         Level level = FDClientHelpers.getClientLevel();
+
+        BallParticleOptions flash = BallParticleOptions.builder()
+                .color(1f,0.8f,0.4f)
+                .scalingOptions(1,0,2)
+                .brightness(2)
+                .size(3.5f)
+                .build();
+        level.addParticle(flash,true,pos.x,pos.y,pos.z,0,0,0);
+
+        clockWyvernEarthCrack(level, pos.add(0,-0.14,0), radius);
         List<BlockState> blockStates = new ArrayList<>();
         BlockPos center = FDMathUtil.vec3ToBlockPos(pos.add(0,-0.5,0));
         for (int x = -2; x <= 2; x++){
@@ -766,7 +786,10 @@ public class BossClientPackets {
             double offset = Math.sqrt(random.nextDouble()) * radius;
             Vec3 particlePos = pos.add(Math.cos(angle) * offset, 0, Math.sin(angle) * offset);
 
-            Vec3 velocity = particlePos.subtract(pos).normalize().scale(0.05 + random.nextDouble() * 0.55).add(0,0.45 + random.nextDouble() * 0.1,0);
+            Vec3 velocity = particlePos.subtract(pos).normalize().scale(0.05 + random.nextDouble() * 0.55).add(
+                    random.nextFloat() * 0.2 - 0.1,
+                    0.15 + random.nextDouble() * 0.2,
+                    random.nextFloat() * 0.2 - 0.1);
 
             FDBlockParticleOptions options = FDBlockParticleOptions.builder()
                     .state(blockStates.get(random.nextInt(blockStates.size())))
@@ -777,12 +800,11 @@ public class BossClientPackets {
         }
     }
 
-    public static void clockWyvernSlam(Vec3 pos, int data) {
+    public static void clockWyvernSlam(Vec3 pos, float radius) {
         DistortedSlamEffectHandler.setDistortionSlamEffect(new DistortedSlamEffect(
-                pos, 20, 18, (float) pos.y
+                pos, 20, radius * 2, (float) pos.y
         ));
 
-        float radius = ClockWyvern.SLAM_RADIUS;
         int minParticles = 0;
         int maxParticles = 10;
 
@@ -795,6 +817,7 @@ public class BossClientPackets {
         Level level = Minecraft.getInstance().level;
         if (level == null) return;
 
+        clockWyvernEarthCrack(level, pos, radius);
         List<BlockPos> validPositions = new ArrayList<>();
 
         int blockRadius = Mth.ceil(radius);
