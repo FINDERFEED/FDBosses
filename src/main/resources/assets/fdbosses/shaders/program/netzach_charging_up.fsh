@@ -221,7 +221,7 @@ void main(){
     float pixelizer = 7 / projectionScale;
     vec2 pixeledUV = floor(uv * pixelizer) / pixelizer * (0.05 / projectionScale);
 
-    float radialNoise = 1 - abs((perlinNoise3d(pixeledUV.x, pixeledUV.y, length(pixeledUV) + time * 0.25, 8)));
+    float radialNoise = (perlinNoise3d(pixeledUV.x, pixeledUV.y, length(pixeledUV) + time * 0.25, 8) + 1) * 0.5;
     radialNoise = smoothstep(0, 1, radialNoise);
     radialNoise *= radMod;
 

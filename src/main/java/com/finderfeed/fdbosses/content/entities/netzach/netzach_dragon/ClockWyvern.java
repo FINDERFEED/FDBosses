@@ -22,6 +22,7 @@ import com.finderfeed.fdlib.systems.bedrock.animations.animation_system.entity.F
 import com.finderfeed.fdlib.systems.bedrock.models.FDModel;
 import com.finderfeed.fdlib.systems.entity.action_chain.AttackChain;
 import com.finderfeed.fdlib.systems.entity.action_chain.AttackInstance;
+import com.finderfeed.fdlib.systems.entity.action_chain.AttackOptions;
 import com.finderfeed.fdlib.systems.shake.FDShakeData;
 import com.finderfeed.fdlib.systems.shake.PositionedScreenShakePacket;
 import com.finderfeed.fdlib.util.FDColor;
@@ -36,13 +37,13 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -64,14 +65,12 @@ import java.util.UUID;
 public class ClockWyvern extends FDMob implements AutoSerializable {
 
     public static final EntityDataAccessor<Vec3> WYVERN_RAY_TARGET = SynchedEntityData.defineId(ClockWyvern.class, FDEDataSerializers.VEC3.get());
-    private static final EntityDataAccessor<Boolean> DISAPPEARING = SynchedEntityData.defineId(ClockWyvern.class, EntityDataSerializers.BOOLEAN);
 
     public static final String MAIN = "main";
     public static final String TURNING = "turning";
 
     public static final float SLAM_RADIUS = 7.5f;
     public static final float SMACK_ATTACK_RADIUS = 3f;
-    private static final int DISAPPEAR_TICKS = 10;
 
     public static final String DO_NOTHING = "do_nothing";
     public static final String FLY_UP_AND_SLAM = "fly_up_and_slam";
@@ -112,11 +111,6 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
 
     @SerializableField
     private int stunnedTime = -1;
-
-    @SerializableField
-    private int stunCount = 0;
-
-    private int disappearTicker = -1;
 
     @SerializableField
     private Vec3 spawnPos;
@@ -163,7 +157,7 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
         attackChain.registerAttack(TIMED_RAY_ATTACK, this::timedRayAttack);
         attackChain.registerAttack(SMACK_EARTH, this::smackEarthAttack);
         attackChain.registerAttack(CLOCK_O_BALLS, this::clockOBalls);
-
+        
         attackChain
                 .addAttack(1, SMACK_EARTH)
                 .addAttack(2, FLY_UP_AND_SLAM)
@@ -172,7 +166,10 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
                 .addAttack(5, TIMED_RAY_ATTACK)
 
                 .addAttack(6, FLY_UP_AND_SLAM)
-                .addAttack(7, CLOCK_O_BALLS)
+                .addAttack(7, AttackOptions.builder()
+                        .addAttack(CLOCK_O_BALLS)
+                        .addAttack(SMACK_EARTH)
+                        .build())
                 .addAttack(8, FLY_UP_AND_SLAM_SPAWN)
                 .addAttack(9, TIMED_RAY_ATTACK);
 
@@ -189,7 +186,9 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide){
+        if (this.isDeadOrDying()) return;
+
+        if (!this.level().isClientSide){
 
             this.getAnimationSystem().startAnimation("GEARS", AnimationTicker.builder(BossAnims.CLOCK_WYVERN_SPINNING_GEARS.get())
                     .setTransitionTime(5)
@@ -208,47 +207,61 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
             }
             this.setYRot(this.yBodyRot);
         }else{
-            this.tickDisappear();
             this.rotationAnimations();
             this.chargeTimedRayAttackBallParticles();
         }
 
     }
 
-    private void tickStunned(){
+    @Override
+    public boolean hurt(DamageSource source, float damage){
+        if (!level().isClientSide){
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.HOSTILE, 2f ,0.8f);
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.MACE_SMASH_AIR, SoundSource.HOSTILE, 2f ,0.8f);
+        }
+
+        damage = this.stunnedTime == -1 ? damage * 0.1f : damage;
+        return super.hurt(source, damage);
+    }
+
+    private void playStunAnimation(int startTime){
         var stun = BossAnims.CLOCK_WYVERN_STUNNED.get();
 
         if (this.getAnimationSystem().getTickerAnimation(MAIN) != stun){
             this.getAnimationSystem().startAnimation(MAIN, AnimationTicker.builder(stun)
                     .setInFadeTime(5)
-                    .startTime(this.stunnedTime)
+                    .startTime(startTime)
                     .build());
-        }
-
-        if (this.stunCount < 2){
-            this.stunnedTime++;
-            if (this.stunnedTime >= 300){
-                this.stunnedTime = -1;
-                this.getAnimationSystem().startAnimation(MAIN, AnimationTicker.builder(BossAnims.CLOCK_WYVERN_IDLE)
-                        .setTransitionTime(5)
-                        .build());
-            }
-        }else{
-            this.entityData.set(DISAPPEARING, true);
-            if (this.stunnedTime >= stun.getAnimTime() + DISAPPEAR_TICKS){
-                BossUtil.clockWyvernDisappear(this.level(), this.position(), this.getId());
-                this.setRemoved(RemovalReason.DISCARDED);
-            }else{
-                this.stunnedTime++;
-            }
         }
     }
 
-    private void tickDisappear(){
-        if (!this.entityData.get(DISAPPEARING)) return;
-        var ticker = this.getAnimationSystem().getTicker(MAIN);
-        if (ticker != null && ticker.getAnimation() == BossAnims.CLOCK_WYVERN_STUNNED.get() && ticker.timeEnded()){
-            this.disappearTicker++;
+    private void tickStunned(){
+        this.playStunAnimation(this.stunnedTime);
+        this.stunnedTime++;
+        if (this.stunnedTime >= 300){
+            this.stunnedTime = -1;
+            this.getAnimationSystem().startAnimation(MAIN, AnimationTicker.builder(BossAnims.CLOCK_WYVERN_IDLE)
+                    .setTransitionTime(5)
+                    .build());
+        }
+    }
+
+    @Override
+    protected void tickDeath(){
+        this.deathTime++;
+        if (!this.level().isClientSide){
+            if (this.deathTime == 1){
+                this.stunExplosion();
+                if (this.isChargingSpotAlive()){
+                    this.destroyChargingSpot();
+                    this.cancelBacktrack();
+                }
+            }
+            this.playStunAnimation(this.deathTime - 1);
+            if (this.deathTime >= BossAnims.CLOCK_WYVERN_STUNNED.get().getAnimTime()){
+                BossUtil.clockWyvernDisappear(this.level(), this.position(), this.getId());
+                this.remove(RemovalReason.KILLED);
+            }
         }
     }
 
@@ -493,6 +506,29 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
                 .forEach(Entity::discard);
     }
 
+    private void stunExplosion(){
+        ServerLevel level = (ServerLevel) this.level();
+        Vec3 center = this.getBoundingBox().getCenter();
+        BossUtil.gearDebrisBurst(level, center, 30);
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 1, 0, 0, 0, 0);
+        PositionedScreenShakePacket.send(level, FDShakeData.builder()
+                .frequency(10)
+                .amplitude(4f)
+                .inTime(0)
+                .stayTime(0)
+                .outTime(10)
+                .build(), center, 40);
+        level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 2f, 0.75f);
+        level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.HOSTILE, 2f, 0.75f);
+    }
+
+    private void cancelBacktrack(){
+        if (this.getTarget() instanceof ServerPlayer serverPlayer){
+            BossUtil.cancelNetzachBacktrackEffectFor(serverPlayer);
+        }
+        this.removeBacktrackEntitiesForTarget();
+    }
+
     private boolean timedRayAttack(AttackInstance inst){
         int stage = inst.stage;
         int tick = inst.tick;
@@ -505,27 +541,9 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
         }
 
         if (chargingSpotAlive == null && stage == 1){
-            ServerLevel level = (ServerLevel) this.level();
-            Vec3 center = this.getBoundingBox().getCenter();
-            BossUtil.gearDebrisBurst(level, center, 30);
-            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 1, 0, 0, 0, 0);
-            PositionedScreenShakePacket.send(level, FDShakeData.builder()
-                    .frequency(10)
-                    .amplitude(4f)
-                    .inTime(0)
-                    .stayTime(0)
-                    .outTime(10)
-                    .build(), center, 40);
-            this.stunCount++;
+            this.stunExplosion();
             this.stunnedTime = 0;
-
-            if (this.getTarget() instanceof ServerPlayer serverPlayer){
-                BossUtil.cancelNetzachBacktrackEffectFor(serverPlayer);
-            }
-            this.removeBacktrackEntitiesForTarget();
-            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 2f, 0.75f);
-            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.HOSTILE, 2f, 0.75f);
-
+            this.cancelBacktrack();
             return true;
         }
 
@@ -993,8 +1011,10 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
 
     public float getAlpha(float partialTick){
         float spawnAlpha = Mth.clamp((this.tickCount + partialTick) / 10f, 0, 1);
-        float disappearProgress = Mth.clamp((this.disappearTicker + partialTick) / DISAPPEAR_TICKS, 0, 1);
-        return Math.min(spawnAlpha, Mth.lerp(disappearProgress, 1f, 0.5f));
+        if (this.deathTime == 0) return spawnAlpha;
+
+        float progress = Mth.clamp((this.deathTime + partialTick) / BossAnims.CLOCK_WYVERN_STUNNED.get().getAnimTime(), 0, 1);
+        return Math.min(spawnAlpha, Mth.lerp(progress, 1f, 0.4f));
     }
 
     private void onAnimationsApply(FDModel fdModel, Float pticks) {
@@ -1058,11 +1078,14 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
         return chargingSpotAlive != null;
     }
 
+    public boolean isStunned(){
+        return stunnedTime >= 0;
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(WYVERN_RAY_TARGET, Vec3.ZERO);
-        builder.define(DISAPPEARING, false);
     }
 
     @Override

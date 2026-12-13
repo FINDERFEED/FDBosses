@@ -53,6 +53,7 @@ import com.finderfeed.fdlib.util.ProjectileMovementPath;
 import com.finderfeed.fdlib.util.math.FDMathUtil;
 import com.finderfeed.fdlib.util.rendering.FDEasings;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -74,6 +75,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
@@ -81,6 +83,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -308,10 +311,6 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public void tick() {
         super.tick();
 
-        if (tickCount < 100){
-            return;
-        }
-
         if (!level().isClientSide){
 
             if (spawnPos == null){
@@ -433,18 +432,21 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
     private boolean callClockWyvern(AttackInstance attack){
         if (attack.stage == 0){
+            this.stunDefenceTicks = 0;
             this.clockWyvernId = ClockWyvern.summon(this.level(), this.spawnPos).getUUID();
             attack.nextStage();
         }else if (attack.stage == 1){
-            if ((attack.tick + 1) % 10 == 0){
-                var wyvern = ((ServerLevel) this.level()).getEntity(this.clockWyvernId);
-                if (wyvern == null || !wyvern.isAlive() || wyvern.distanceToSqr(this.spawnPos) > 80 * 80){
-                    this.clockWyvernId = null;
-                    attack.nextStage();
-                }
+            var entity = ((ServerLevel) this.level()).getEntity(this.clockWyvernId);
+            if (!(entity instanceof ClockWyvern wyvern) || !wyvern.isAlive() || wyvern.distanceToSqr(this.spawnPos) > 80 * 80){
+                this.clockWyvernId = null;
+                attack.nextStage();
+            }else if (wyvern.isStunned()){
+                this.stunnedTimeDefence();
+            }else{
+                this.stunDefenceTicks = 0;
             }
         }else{
-            return attack.tick + 1 >= 40;
+            return attack.tick >= 40;
         }
         return false;
     }
@@ -640,6 +642,9 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     @SerializableField
     private int stunTicks;
 
+    private int stunDefenceTicks;
+    private int nextStunDefenceAttack;
+
     private boolean stunClockOBallAttack(AttackInstance attack){
         int tick = attack.tick;
         int stage = attack.stage;
@@ -684,23 +689,23 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             }
         }else if (stage == 2){
             int waitTicks = 100;
-            if (tick >= waitTicks || this.noClockOBallsAround()){
+            if (this.stunTicks > 0){
+                this.stunDefenceTicks = 0;
+                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_STUN_TRANSITION)
+                        .nextAnimation(AnimationTicker.builder(BossAnims.NETZACH_STUNNED)
+                                .setTransitionTime(5).build())
+                        .build());
+                attack.nextStage();
+            }else if (tick >= waitTicks || this.noClockOBallsAround()){
                 return true;
-            }else{
-                if (this.stunTicks > 0){
-                    this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_STUN_TRANSITION)
-                                    .nextAnimation(AnimationTicker.builder(BossAnims.NETZACH_STUNNED)
-                                            .setTransitionTime(5).build())
-                            .build());
-                    attack.nextStage();
-                }
             }
         }else{
+            this.stunnedTimeDefence();
             stunTicks = Mth.clamp(stunTicks - 1, 0, Integer.MAX_VALUE);
             if (stunTicks > 10){
                 if (this.getAnimationSystem().getTickerAnimation(MAIN_LAYER) != BossAnims.NETZACH_STUN_TRANSITION.get()){
                     this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_STUNNED)
-                            .setTransitionTime(5).build());
+                            .setTransitionTime(3).build());
                 }
                 return false;
             }else if (stunTicks == 0){
@@ -722,6 +727,47 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
     public void netzachReflectedClockOBall(){
         this.stunTicks += 120;
+    }
+
+    private void stunnedTimeDefence(){
+        if (this.stunDefenceTicks++ % 100 != 0) return;
+
+        int attack = this.nextStunDefenceAttack;
+        this.nextStunDefenceAttack = (attack + 1) % 3;
+
+        if (attack == 0) {
+            for (var stabilizer : this.getArenaStabilizers()){
+                Vec3 forward = stabilizer.getLookAngle().multiply(1, 0, 1).normalize();
+                float angle = this.random.nextBoolean() ? FDMathUtil.FPI / 3 : -FDMathUtil.FPI / 3;
+                Vec3 pos = stabilizer.position().add(forward.yRot(angle).scale(5));
+                this.summonClockArrow(pos, 4f + this.random.nextFloat() * 2f);
+            }
+
+        }else if (attack == 1){
+            float halfWidth = 2f;
+
+            for (var stabilizer : this.getArenaStabilizers()){
+                Vec3 offset = stabilizer.position().subtract(this.spawnPos);
+                if (Math.abs(offset.x) > Math.abs(offset.z)){
+                    double x = offset.x + (offset.x > 0 ? -halfWidth : halfWidth);
+                    this.immediateClockPendulum(this.spawnPos.add(x, 0, 0), new Vec3(0, 0, 1), halfWidth);
+                }else{
+                    double z = offset.z + (offset.z > 0 ? -halfWidth : halfWidth);
+                    this.immediateClockPendulum(this.spawnPos.add(0, 0, z), new Vec3(1, 0, 0), halfWidth);
+                }
+            }
+        }else{
+            TrainAttack.summonFullPattern(this.level(), this.spawnPos, FullTrainAttackPatterns.STABILIZER_BLOCKING_TRAINS, 1f, 20, 10, 3);
+        }
+
+    }
+
+    private void immediateClockPendulum(Vec3 center, Vec3 direction, float halfWidth){
+        NetzachClockPendulum.summon(this.level(), center, direction, ARENA_RADIUS, halfWidth, 30);
+        Vec3 start = center.subtract(direction.scale(ARENA_RADIUS)).add(0, 0.01, 0);
+        var options = new RectanglePreparationParticleOptions(direction, ARENA_RADIUS * 2, halfWidth,
+                NetzachClockPendulum.APPEAR_TICKS, PENDULUM_CHARGE_TIME, PENDULUM_CHARGE_TIME, 1f, 0.5f, 0.2f, 0.25f);
+        FDLibCalls.sendParticles((ServerLevel) this.level(), options, start, 120);
     }
 
     private boolean revolverAttack(AttackInstance attack){
@@ -1804,9 +1850,9 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         } else if (stage == 1){
             if (tick == 14){
 
-                float radius = 10;
+                float radius = 9;
 
-                BossUtil.netzachPushAway((ServerLevel) level(), this.position(), 60, (int) radius);
+                BossUtil.netzachPushAway((ServerLevel) level(), this.position(), 60, (int) radius * 2);
 
                 var targets = FDTargetFinder.getEntitiesInSphere(LivingEntity.class, level(), this.position(), radius, entity -> {
                     return entity != this;
@@ -2413,7 +2459,25 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
         if (this.isDeadOrDying()) return;
 
-        if (tickCount % 20 == 0){
+        if (this.tickCount == 10){
+
+            var origin = BlockPos.containing(this.spawnPos);
+            var planks = Blocks.DARK_OAK_PLANKS.defaultBlockState();
+
+            int radius = ARENA_RADIUS + 2;
+
+            for (int y = 0; y < ARENA_HEIGHT; y++){
+                for (int i = -radius; i < radius; i++){
+                    this.level().setBlockAndUpdate(origin.offset(i, y, -radius), planks);
+                    this.level().setBlockAndUpdate(origin.offset(radius, y, i), planks);
+                    this.level().setBlockAndUpdate(origin.offset(-i, y, radius), planks);
+                    this.level().setBlockAndUpdate(origin.offset(-radius, y, -i), planks);
+                }
+            }
+
+        }
+
+        if (this.tickCount >= 100 && this.tickCount % 20 == 0){
             for (var offset : TIME_STABILIZER_OFFSETS){
                 Vec3 pos = this.spawnPos.add(offset);
 

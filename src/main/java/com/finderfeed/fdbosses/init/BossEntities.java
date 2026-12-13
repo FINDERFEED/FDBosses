@@ -626,7 +626,12 @@ public class BossEntities {
     public static void registerAttributes(EntityAttributeCreationEvent event){
 
         event.put(NETZACH.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH,20).build());
-        event.put(CLOCK_WYVERN.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH,20).build());
+        event.put(CLOCK_WYVERN.get(), Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 100)
+                .add(Attributes.ARMOR, 10)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1)
+                .build());
 
         event.put(GEBURAH_BELL.get(), LivingEntity.createLivingAttributes()
                         .add(Attributes.MAX_HEALTH, 2)

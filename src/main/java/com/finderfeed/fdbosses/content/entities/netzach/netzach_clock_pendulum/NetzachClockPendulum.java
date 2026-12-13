@@ -36,14 +36,15 @@ import net.minecraft.world.phys.Vec3;
 
 public class NetzachClockPendulum extends FDEntity implements AutoSerializable {
 
+    public static final EntityDataAccessor<Float> PENDULUM_ATTACK_LENGTH = SynchedEntityData.defineId(NetzachClockPendulum.class, EntityDataSerializers.FLOAT);
+    public static final EntityDataAccessor<AttackTimings> PENDULUM_ATTACK_TIMINGS = SynchedEntityData.defineId(NetzachClockPendulum.class, BossEntityDataSerializers.ATTACK_TIMINGS.get());
+
+    public static final int APPEAR_TICKS = 60;
     public static final int PENDULUM_APPEAR = 0;
     public static final int PENDULUM_WAIT_1 = 1;
     public static final int PENDULUM_ATTACK = 2;
     public static final int PENDULUM_WAIT_2 = 3;
     public static final int PENDULUM_DISAPPEAR = 4;
-
-    public static final EntityDataAccessor<Float> PENDULUM_ATTACK_LENGTH = SynchedEntityData.defineId(NetzachClockPendulum.class, EntityDataSerializers.FLOAT);
-    public static final EntityDataAccessor<AttackTimings> PENDULUM_ATTACK_TIMINGS = SynchedEntityData.defineId(NetzachClockPendulum.class, BossEntityDataSerializers.ATTACK_TIMINGS.get());
 
     @SerializableField
     private float attackWidth;
@@ -56,7 +57,7 @@ public class NetzachClockPendulum extends FDEntity implements AutoSerializable {
 
         pendulum.attackWidth = attackWidth;
 
-        AttackTimings attackTimings = new AttackTimings(60)
+        AttackTimings attackTimings = new AttackTimings(APPEAR_TICKS)
                 .addAttackTiming(0)
                 .addAttackTiming(attackDuration)
                 .addAttackTiming(10)
