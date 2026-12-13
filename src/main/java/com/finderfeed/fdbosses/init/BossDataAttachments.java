@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
@@ -18,6 +19,11 @@ import java.util.function.Supplier;
 public class BossDataAttachments {
 
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, FDBosses.MOD_ID);
+
+    public static final Supplier<AttachmentType<Integer>> PLAYER_UNSTABLE_TIME = ATTACHMENTS.register("player_unstable_time", ()-> AttachmentType.builder(()->0)
+            .serialize(Codec.INT)
+            .sync((holder, player)->holder == player, ByteBufCodecs.VAR_INT)
+            .build());
 
     public static final Supplier<AttachmentType<Integer>> MALKUTH_WEAKNESS = ATTACHMENTS.register("malkuth_weakness",()-> AttachmentType.builder(()->0)
             .serialize(new IAttachmentSerializer<CompoundTag, Integer>() {

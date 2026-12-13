@@ -262,6 +262,7 @@
   "entity.fdbosses.geburah": "Geburah",
   "entity.fdbosses.judgement_bird": "Judgement Bird",
   "effect.fdbosses.sinner": "Sinner",
+  "effect.fdbosses.unstable_time": "Unstable Time",
   "effect_description.fdbosses.sinner": "Capable of commiting sins. Commiting too much sins results in immediate death.",
   "fdbosses.skills.geburah.justice_hammer": "Hammer of Justice",
   "fdbosses.skills.geburah.justice_hammer_stats": "Justice Hammer: \n{{(fdlib:image)path=fdbosses:boss_damage}}: {{(fdbosses:config_float) config=geburahConfig, value=justiceHammerDamage}}",

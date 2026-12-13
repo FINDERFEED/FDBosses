@@ -29,7 +29,7 @@ public class TimeStabilizer extends FDEntity implements AutoSerializable {
 
     public static final EntityDataAccessor<Boolean> DESTABILIZED = SynchedEntityData.defineId(TimeStabilizer.class, EntityDataSerializers.BOOLEAN);
 
-    public static final int MAX_RECHARGE_TIME = 200;
+    public static final int MAX_RECHARGE_TIME = 1200;
 
     public static final int TERMINAL_DISTANCE = 5;
 
@@ -37,6 +37,9 @@ public class TimeStabilizer extends FDEntity implements AutoSerializable {
 
     @SerializableField
     private int rechargeTime = MAX_RECHARGE_TIME;
+
+    @SerializableField
+    private boolean paused = false;
 
     @SerializableField
     private float currentDisplacement = 0;
@@ -50,11 +53,14 @@ public class TimeStabilizer extends FDEntity implements AutoSerializable {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (!level().isClientSide){
-            if (this.isDestabilized() && hand == InteractionHand.MAIN_HAND){
-                if (interactingPlayer == null) {
-                    PacketDistributor.sendToPlayer((ServerPlayer) player, new OpenTimeStabilizerScreenPacket(this, currentDisplacement, targetDisplacement));
-                    interactingPlayer = player;
+        if (!this.level().isClientSide){
+            if (hand == InteractionHand.MAIN_HAND){
+                if (this.interactingPlayer == null) {
+                    if (!this.isDestabilized()){
+                        this.setTargetDisplacement();
+                    }
+                    PacketDistributor.sendToPlayer((ServerPlayer) player, new OpenTimeStabilizerScreenPacket(this, this.currentDisplacement, this.targetDisplacement));
+                    this.interactingPlayer = player;
                     return InteractionResult.CONSUME;
                 }else{
                     player.sendSystemMessage(Component.translatable("fdbosses.word.already_being_interacted_with"));
@@ -67,19 +73,15 @@ public class TimeStabilizer extends FDEntity implements AutoSerializable {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide()){
-
-
-            if (interactingPlayer != null){
-                if (interactingPlayer.isRemoved() || interactingPlayer.isDeadOrDying() || !this.isDestabilized() || interactingPlayer.distanceTo(this) > TERMINAL_DISTANCE){
-                    interactingPlayer = null;
+        if (!this.level().isClientSide()){
+            if (this.interactingPlayer != null){
+                if (this.interactingPlayer.isRemoved() || this.interactingPlayer.isDeadOrDying() || this.interactingPlayer.distanceTo(this) > TERMINAL_DISTANCE){
+                    this.interactingPlayer = null;
                 }
             }
 
-            this.getEntityData().set(DESTABILIZED, this.isDestabilized());
-            rechargeTime = Mth.clamp(rechargeTime - 1, 0, Integer.MAX_VALUE);
-            if (rechargeTime == 1){
-                this.targetDisplacement = this.currentDisplacement + BossUtil.randomPlusMinus() * 2160 + BossUtil.randomPlusMinus() * random.nextFloat() * 1080f;
+            if (!this.paused && this.rechargeTime > 0){
+                this.setRechargeTime(this.rechargeTime - 1);
             }
 
         }else{
@@ -184,20 +186,31 @@ public class TimeStabilizer extends FDEntity implements AutoSerializable {
         }
     }
 
+    public void setPaused(boolean paused){
+        this.paused = paused;
+    }
+
+    public boolean isPaused() {
+        return paused;
+    }
+
     public void setRechargeTime(int rechargeTime) {
+        boolean wasCharged = this.rechargeTime > 0;
         this.rechargeTime = Mth.clamp(rechargeTime, 0, Integer.MAX_VALUE);
-        if (this.isDestabilized()){
+        if (wasCharged && this.rechargeTime == 0 && this.interactingPlayer == null){
             this.setTargetDisplacement();
         }
         this.getEntityData().set(DESTABILIZED, this.isDestabilized());
     }
 
     private void setTargetDisplacement(){
-        this.targetDisplacement = this.currentDisplacement + BossUtil.randomPlusMinus() * 1080 + BossUtil.randomPlusMinus() * random.nextFloat() * 1080f;
+        float strength = 1f - (float) this.rechargeTime / MAX_RECHARGE_TIME;
+        float displacement = BossUtil.randomPlusMinus() * 1080 + BossUtil.randomPlusMinus() * this.random.nextFloat() * 1080f;
+        this.targetDisplacement = this.currentDisplacement + displacement * strength;
     }
 
     public boolean isDestabilized(){
-        if (level().isClientSide){
+        if (this.level().isClientSide){
             return this.getEntityData().get(DESTABILIZED);
         }
         return rechargeTime == 0;
@@ -221,6 +234,7 @@ public class TimeStabilizer extends FDEntity implements AutoSerializable {
     protected void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.autoLoad("addData", tag);
+        this.getEntityData().set(DESTABILIZED, this.isDestabilized());
     }
 
     @Override

@@ -54,7 +54,6 @@ public class TimeStabilizerScreen extends SimpleFDScreen {
 
     private int autoCloseTick = -1;
 
-    private int tickerForStuff = 0;
     private int randomnessTicker = 0;
     private Random random = new Random();
     private RandomSource randomSource = new XoroshiroRandomSource(252345435L);
@@ -287,8 +286,6 @@ public class TimeStabilizerScreen extends SimpleFDScreen {
 
         this.screenParticleEngine.tick();
 
-        tickerForStuff++;
-
         gameEndingTick = Mth.clamp(gameEndingTick - 1,0,Integer.MAX_VALUE);
 
         this.tickRotation();
@@ -332,7 +329,7 @@ public class TimeStabilizerScreen extends SimpleFDScreen {
         float rotationStr = (float) rotationStrength / maxRotationStrengthTick;
 
         oldRotation = currentRotation;
-        float rotationSpeed = 40;
+        float rotationSpeed = 60;
         float nextRotation = currentRotation + rotationSpeed * rotationStr;
 
         float nrmrTarget = this.normalizeRotation(targetRotation);

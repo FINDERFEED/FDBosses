@@ -82,6 +82,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.NetzachRocket;
 import com.finderfeed.fdbosses.content.entities.netzach.revolver_bullet.NetzachRevolverBullet;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachAerialGearAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEffectOverlay;
+import com.finderfeed.fdbosses.content.entities.netzach.UnstableTimeOverlay;
 import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQTEOverlay;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachRollingGearAttack;
@@ -492,6 +493,7 @@ public class BossClientModEvents {
         event.registerBelow(VanillaGuiLayers.HOTBAR,FDBosses.location("netzach_overlay"),new NetzachEffectOverlay());
         event.registerBelow(VanillaGuiLayers.HOTBAR, FDBosses.location("netzach_qte_warning"), new NetzachQTEOverlay());
         event.registerAbove(FDLib.location("boss_bars"),FDBosses.location("boss_note"),new BossNoteOverlay());
+        event.registerBelow(FDLib.location("screen_effect"), FDBosses.location("unstable_time"), new UnstableTimeOverlay());
     }
 
 

@@ -258,5 +258,6 @@
   "fdbosses.boss_drop.fdbosses.geburah.fdbosses.geburah_trophy.info": "Трофей Гебуры",
   "fdbosses.word.cant_find_arena": "Не удалось найти структуру в этом измерении",
   "fdbosses.skills.geburah.sin_stay_still_sin": "Грех неподвижности",
-  "fdbosses.skills.geburah.sin_stay_still_sin_description": "Когда этот грех активен, людям запрещено стоять на месте."
+  "fdbosses.skills.geburah.sin_stay_still_sin_description": "Когда этот грех активен, людям запрещено стоять на месте.",
+  "effect.fdbosses.unstable_time": "Нестабильное время"
 }

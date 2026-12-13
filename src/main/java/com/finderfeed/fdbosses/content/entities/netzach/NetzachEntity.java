@@ -2,6 +2,7 @@ package com.finderfeed.fdbosses.content.entities.netzach;
 
 import com.finderfeed.fdbosses.BossClientPackets;
 import com.finderfeed.fdbosses.BossUtil;
+import com.finderfeed.fdbosses.FDBosses;
 import com.finderfeed.fdbosses.client.BossParticles;
 import com.finderfeed.fdbosses.client.netzach_charging_up.NetzachChargingUpEffectHandler;
 import com.finderfeed.fdbosses.client.particles.entity_ghost.EntityGhostParticleOptions;
@@ -25,6 +26,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.train_attack.TrainAttack
 import com.finderfeed.fdbosses.content.entities.netzach.train_attack.FullTrainAttackPatterns;
 import com.finderfeed.fdbosses.content.util.AttackDecider;
 import com.finderfeed.fdbosses.init.BossAnims;
+import com.finderfeed.fdbosses.init.BossEffects;
 import com.finderfeed.fdbosses.init.BossEntities;
 import com.finderfeed.fdbosses.init.BossItems;
 import com.finderfeed.fdbosses.init.BossModels;
@@ -65,6 +67,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.revolver_bullet.NetzachR
 import com.finderfeed.fdbosses.content.entities.netzach.stun_clock_o_ball.NetzachStunClockOBall;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -76,11 +79,16 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.UUID;
 import java.util.List;
 
@@ -312,7 +320,9 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
             this.handleTimeStabilizersRestore();
 
-            this.setTarget(this.level().getNearestPlayer(this.getX(),this.getY(),this.getZ(), 120, null));
+            var combatants = this.getCombatants(true);
+            this.tickTargeting(combatants);
+            this.applyUnstableTime(combatants);
 
             this.attackChain.tick();
             
@@ -711,7 +721,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     }
 
     public void netzachReflectedClockOBall(){
-        this.stunTicks += 50;
+        this.stunTicks += 120;
     }
 
     private boolean revolverAttack(AttackInstance attack){
@@ -1545,9 +1555,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
             if (tick == 6){
 
-                var entities = new ArrayList<>(level().getEntitiesOfClass(LivingEntity.class, this.constructArenaBox(), (entity) -> {
-                    return entity instanceof Player player && BossUtil.isPlayerInSurvival(player);
-                }));
+                var entities = this.getCombatants(true);
 
                 for (var entity : entities){
                     NetzachGearCrushAttack.summon(this, entity, entity.getForward()
@@ -1572,7 +1580,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 ARENA_RADIUS,
                 ARENA_HEIGHT,
                 ARENA_RADIUS
-        ).move(this.position());
+        ).move(this.spawnPos);
     }
 
     @SerializableField
@@ -1796,13 +1804,18 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         } else if (stage == 1){
             if (tick == 14){
 
-                BossUtil.netzachPushAway((ServerLevel) level(), this.position(), 60, 16);
+                float radius = 10;
 
-                var targets = FDTargetFinder.getEntitiesInSphere(LivingEntity.class, level(), this.position(), 8, entity -> {
+                BossUtil.netzachPushAway((ServerLevel) level(), this.position(), 60, (int) radius);
+
+                var targets = FDTargetFinder.getEntitiesInSphere(LivingEntity.class, level(), this.position(), radius, entity -> {
                     return entity != this;
                 });
 
                 for (var target : targets){
+
+                    target.hurt(level().damageSources().magic(), 1);
+
                     Vec3 pos = this.position();
                     Vec3 tpos = target.position();
                     Vec3 b = tpos.subtract(pos);
@@ -2353,6 +2366,49 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             new Vec3(-ARENA_RADIUS, 0,0)
     };
 
+    private int ticksWithoutTarget;
+
+    private List<TimeStabilizer> getArenaStabilizers(){
+        var center = this.spawnPos != null ? this.spawnPos : this.position();
+        var box = new AABB(-ARENA_RADIUS, -1, -ARENA_RADIUS, ARENA_RADIUS, ARENA_HEIGHT, ARENA_RADIUS).move(center);
+        return this.level().getEntitiesOfClass(TimeStabilizer.class, box);
+    }
+
+    private void tickTargeting(List<Player> combatants){
+        if (this.getTarget() != null && !combatants.contains(this.getTarget())){
+            this.setTarget(null);
+        }
+
+        if (this.getTarget() == null && !combatants.isEmpty()){
+            this.setTarget(combatants.get(random.nextInt(combatants.size())));
+        }
+
+        this.ticksWithoutTarget = this.getTarget() == null ? this.ticksWithoutTarget + 1 : 0;
+        if (this.tickCount % 10 == 0){
+            for (var stabilizer : this.getArenaStabilizers()){
+                stabilizer.setPaused(this.ticksWithoutTarget > 10);
+            }
+        }
+    }
+
+    public void forceStabilize(){
+        if (!this.getCombatants(true).isEmpty()) return;
+
+        for (var stabilizer : this.getArenaStabilizers()){
+            stabilizer.setRechargeTime(TimeStabilizer.MAX_RECHARGE_TIME);
+        }
+    }
+
+    private void applyUnstableTime(List<Player> combatants){
+        if (this.isDeadOrDying()) return;
+
+        for (var player : combatants){
+            if (!player.hasEffect(BossEffects.UNSTABLE_TIME)){
+                player.addEffect(new MobEffectInstance(BossEffects.UNSTABLE_TIME, -1, 0, true, false));
+            }
+        }
+    }
+
     private void handleTimeStabilizersRestore(){
 
         if (this.isDeadOrDying()) return;
@@ -2413,6 +2469,11 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     @Override
     protected void tickDeath() {
         if (deathTime == 0){
+            if (!this.level().isClientSide){
+                for (var player : this.getCombatants(true)){
+                    player.removeEffect(BossEffects.UNSTABLE_TIME);
+                }
+            }
             var box = this.constructArenaBox().inflate(10);
             for (var timeStabilizer : level().getEntitiesOfClass(TimeStabilizer.class, box)){
                 timeStabilizer.remove(RemovalReason.DISCARDED);
@@ -2458,10 +2519,9 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
     public List<Player> getCombatants(boolean includeCreativeAndSpectator,float additionalRadius){
         float radius = ARENA_RADIUS + additionalRadius;
-        List<Player> combatants = level().getEntitiesOfClass(Player.class,new AABB(-radius,-1,-radius,radius,ARENA_HEIGHT,radius).move(this.position()),(player)->{
-            return includeCreativeAndSpectator || !(player.isCreative() || player.isSpectator()) && player.isAlive();
+        return this.level().getEntitiesOfClass(Player.class,new AABB(-radius,-1,-radius,radius,ARENA_HEIGHT,radius).move(this.spawnPos != null ? this.spawnPos : this.position()),(player)->{
+            return player.isAlive() && (includeCreativeAndSpectator || !(player.isCreative() || player.isSpectator()));
         });
-        return combatants;
     }
 
     @Override
@@ -2506,5 +2566,41 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         var t = new CompoundTag();
         this.attackChain.save(t);
         tag.put("attackChain", t);
+    }
+
+    @EventBusSubscriber(modid = FDBosses.MOD_ID)
+    public static class Events {
+
+        @SubscribeEvent
+        public static void onPlayerDeath(LivingDeathEvent event){
+            if (!(event.getEntity() instanceof Player player)) return;
+
+            var level = player.level();
+            if (!level.isClientSide){
+                var pos = player.position();
+                var box = new AABB(pos, pos).inflate(ARENA_RADIUS * 4, ARENA_HEIGHT / 2.0, ARENA_RADIUS * 4);
+                for (var netzach : level.getEntitiesOfClass(NetzachEntity.class, box)){
+                    netzach.forceStabilize();
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void onPlayerTick(PlayerTickEvent.Post event){
+            var player = event.getEntity();
+            var level = player.level();
+            if (!level.isClientSide){
+                if (player.isAlive() && player.hasEffect(BossEffects.UNSTABLE_TIME)){
+                    var pos = player.position();
+                    var box = new AABB(pos, pos).inflate(ARENA_RADIUS * 2, ARENA_HEIGHT / 2.0, ARENA_RADIUS * 2);
+                    int stable = level.getEntitiesOfClass(TimeStabilizer.class, box, stabilizer -> !stabilizer.isDestabilized()).size();
+                    int reduction = stable >= 4 ? 6 : stable;
+                    int time = PlayerUnstableTime.add(player, 4 - reduction);
+                    if (time == PlayerUnstableTime.MAX_UNSTABLE_TIME){
+                        player.hurt(player.damageSources().fellOutOfWorld(), BossUtil.JUST_ENOUGH_DAMAGE);
+                    }
+                }
+            }
+        }
     }
 }
