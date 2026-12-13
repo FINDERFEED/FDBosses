@@ -15,6 +15,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.giant_clock_arrow_attack
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneVisualStrike;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_clock_pendulum.NetzachClockPendulum;
+import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyvern;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_gear_crush.NetzachGearCrushAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_ghost_crush.NetzachGhostCrush;
 import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQteAttack;
@@ -51,6 +52,7 @@ import com.finderfeed.fdlib.util.math.FDMathUtil;
 import com.finderfeed.fdlib.util.rendering.FDEasings;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -111,6 +113,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public static final String HARD_PENDULUMS_STRIKE = "hard_pendulums_strike";
     public static final String CLOCK_ATTACK = "clock_attack";
     public static final String CLOCK_ARROW_ATTACKS = "clock_arrow_attacks";
+    public static final String CALL_CLOCK_WYVERN = "call_clock_wyvern";
     public static final String SECTOR_ATTACK = "sector_attack";
 
     public static final String TRAIN_DIRECT_ROWS_A = "train_direct_rows_a";
@@ -121,6 +124,15 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public static final String TRAIN_TRACK_MANIA_1_ROTATED_90 = "train_track_mania_1_rotated_90";
     public static final String TRAIN_TRACK_MANIA_2_ROTATED_90 = "train_track_mania_2_rotated_90";
     public static final String TRAIN_TRACK_MANIA_3_ROTATED_90 = "train_track_mania_3_rotated_90";
+
+    public static final String TRAIN_DIRECT_ROWS_A_CLOCK_ARROW = "train_direct_rows_a_clock_arrow";
+    public static final String TRAIN_DIRECT_ROWS_B_CLOCK_ARROW = "train_direct_rows_b_clock_arrow";
+    public static final String TRAIN_TRACK_MANIA_1_CLOCK_ARROW = "train_track_mania_1_clock_arrow";
+    public static final String TRAIN_TRACK_MANIA_2_CLOCK_ARROW = "train_track_mania_2_clock_arrow";
+    public static final String TRAIN_TRACK_MANIA_3_CLOCK_ARROW = "train_track_mania_3_clock_arrow";
+    public static final String TRAIN_TRACK_MANIA_1_ROTATED_90_CLOCK_ARROW = "train_track_mania_1_rotated_90_clock_arrow";
+    public static final String TRAIN_TRACK_MANIA_2_ROTATED_90_CLOCK_ARROW = "train_track_mania_2_rotated_90_clock_arrow";
+    public static final String TRAIN_TRACK_MANIA_3_ROTATED_90_CLOCK_ARROW = "train_track_mania_3_rotated_90_clock_arrow";
 
     public static final String NETZACH_ULTIMATE = "netzach_ultimate";
     public static final String STUN_FIREBALLS = "stun_clock_o_ball_attack";
@@ -182,6 +194,30 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .addAttack(TRAIN_TRACK_MANIA_3_ROTATED_90)
                 .build();
 
+        AttackOptions<?> firstRandom = AttackOptions.builder()
+                .addAttack(randomTrainAndPendulums)
+                .addAttack(SECTOR_ATTACK)
+                .addAttack(HARD_PENDULUMS_STRIKE)
+                .build();
+
+        AttackOptions<?> randomTrainAndClockArrows = AttackOptions.builder()
+                .addAttack(TRAIN_DIRECT_ROWS_A_CLOCK_ARROW)
+                .addAttack(TRAIN_DIRECT_ROWS_B_CLOCK_ARROW)
+                .addAttack(TRAIN_TRACK_MANIA_1_CLOCK_ARROW)
+                .addAttack(TRAIN_TRACK_MANIA_2_CLOCK_ARROW)
+                .addAttack(TRAIN_TRACK_MANIA_3_CLOCK_ARROW)
+                .addAttack(TRAIN_TRACK_MANIA_1_ROTATED_90_CLOCK_ARROW)
+                .addAttack(TRAIN_TRACK_MANIA_2_ROTATED_90_CLOCK_ARROW)
+                .addAttack(TRAIN_TRACK_MANIA_3_ROTATED_90_CLOCK_ARROW)
+                .build();
+
+        AttackOptions<?> secondRandom = AttackOptions.builder()
+                .addAttack(randomTrainAndClockArrows)
+                .addAttack(SECTOR_ATTACK)
+                .addAttack(HARD_PENDULUMS_STRIKE)
+                .addAttack(CLOCK_ARROW_ATTACKS)
+                .build();
+
         attackChain = new AttackChain(level.random)
                 .registerAttack(RANDOM_BASIC_ATTACK, this::randomBasicAttack)
                 .registerAttack(ATTACK_SERIES_1, this::attackSeriesOne)
@@ -193,17 +229,29 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(GEAR_CRUSH, this::gearCrush)
                 .registerAttack(SIMPLE_PENDULUMS_STRIKE, this::simplePendulumsStrike)
                 .registerAttack(HARD_PENDULUMS_STRIKE, this::hardPendulumsStrike)
+
                 .registerAttack(CLOCK_ATTACK, this::clockAttack)
                 .registerAttack(CLOCK_ARROW_ATTACKS, this::netzachClockArrowAttacks)
+                .registerAttack(CALL_CLOCK_WYVERN, this::callClockWyvern)
                 .registerAttack(SECTOR_ATTACK, this::sectorAttack)
-                .registerAttack(TRAIN_DIRECT_ROWS_A, this::trainDirectRowsA)
-                .registerAttack(TRAIN_DIRECT_ROWS_B, this::trainDirectRowsB)
-                .registerAttack(TRAIN_TRACK_MANIA_1, this::trainTrackMania1)
-                .registerAttack(TRAIN_TRACK_MANIA_2, this::trainTrackMania2)
-                .registerAttack(TRAIN_TRACK_MANIA_3, this::trainTrackMania3)
-                .registerAttack(TRAIN_TRACK_MANIA_1_ROTATED_90, this::trainTrackMania1Rotated90)
-                .registerAttack(TRAIN_TRACK_MANIA_2_ROTATED_90, this::trainTrackMania2Rotated90)
-                .registerAttack(TRAIN_TRACK_MANIA_3_ROTATED_90, this::trainTrackMania3Rotated90)
+                .registerAttack(TRAIN_DIRECT_ROWS_A, this::trainDirectRowsAPendulum)
+                .registerAttack(TRAIN_DIRECT_ROWS_B, this::trainDirectRowsBPendulum)
+                .registerAttack(TRAIN_TRACK_MANIA_1, this::trainTrackMania1Pendulum)
+                .registerAttack(TRAIN_TRACK_MANIA_2, this::trainTrackMania2Pendulum)
+                .registerAttack(TRAIN_TRACK_MANIA_3, this::trainTrackMania3Pendulum)
+                .registerAttack(TRAIN_TRACK_MANIA_1_ROTATED_90, this::trainTrackMania1Rotated90Pendulum)
+                .registerAttack(TRAIN_TRACK_MANIA_2_ROTATED_90, this::trainTrackMania2Rotated90Pendulum)
+                .registerAttack(TRAIN_TRACK_MANIA_3_ROTATED_90, this::trainTrackMania3Rotated90Pendulum)
+
+                .registerAttack(TRAIN_DIRECT_ROWS_A_CLOCK_ARROW, this::trainDirectRowsAClockArrow)
+                .registerAttack(TRAIN_DIRECT_ROWS_B_CLOCK_ARROW, this::trainDirectRowsBClockArrow)
+                .registerAttack(TRAIN_TRACK_MANIA_1_CLOCK_ARROW, this::trainTrackMania1ClockArrow)
+                .registerAttack(TRAIN_TRACK_MANIA_2_CLOCK_ARROW, this::trainTrackMania2ClockArrow)
+                .registerAttack(TRAIN_TRACK_MANIA_3_CLOCK_ARROW, this::trainTrackMania3ClockArrow)
+                .registerAttack(TRAIN_TRACK_MANIA_1_ROTATED_90_CLOCK_ARROW, this::trainTrackMania1Rotated90ClockArrow)
+                .registerAttack(TRAIN_TRACK_MANIA_2_ROTATED_90_CLOCK_ARROW, this::trainTrackMania2Rotated90ClockArrow)
+                .registerAttack(TRAIN_TRACK_MANIA_3_ROTATED_90_CLOCK_ARROW, this::trainTrackMania3Rotated90ClockArrow)
+
                 .registerAttack(BAZOOKA_ATTACK, this::bazookaAttack)
                 .registerAttack(REVOLVER_ATTACK, this::revolverAttack)
                 .registerAttack(STUN_FIREBALLS, this::stunClockOBallAttack)
@@ -212,9 +260,34 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(APPEAR, this::appear)
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
+
+
+                        .addAttack(aLotOfAttacks)
                         .addAttack(DISAPPEAR)
-                        .addAttack(CLOCK_ARROW_ATTACKS)
+                        .addAttack(firstRandom)
+                        .addAttack(firstRandom)
+                        .addAttack(firstRandom)
                         .addAttack(APPEAR)
+
+                        .addAttack(aLotOfAttacks)
+
+                        .addAttack(DISAPPEAR)
+                        .addAttack(secondRandom)
+                        .addAttack(secondRandom)
+                        .addAttack(secondRandom)
+                        .addAttack(APPEAR)
+
+                        .addAttack(aLotOfAttacks)
+
+                        .addAttack(DISAPPEAR)
+                        .addAttack(CALL_CLOCK_WYVERN)
+                        .addAttack(APPEAR)
+
+                        .addAttack(aLotOfAttacks)
+                        .addAttack(DISAPPEAR)
+                        .addAttack(APPEAR)
+                        .addAttack(NETZACH_ULTIMATE)
+
                         .build())
 
         ;
@@ -322,7 +395,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
     private void decideNextAttack(){
 
-        if (!wasAttackSeriesRandomed && random.nextFloat() < 1f){
+        if (!wasAttackSeriesRandomed && random.nextFloat() < 0.25f){
             currentRandomAttack = ATTACK_SERIES;
             wasAttackSeriesRandomed = true;
         }else{
@@ -343,6 +416,27 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         }
 
         return AttackAction.PROCEED;
+    }
+
+    @SerializableField
+    private UUID clockWyvernId;
+
+    private boolean callClockWyvern(AttackInstance attack){
+        if (attack.stage == 0){
+            this.clockWyvernId = ClockWyvern.summon(this.level(), this.spawnPos).getUUID();
+            attack.nextStage();
+        }else if (attack.stage == 1){
+            if ((attack.tick + 1) % 10 == 0){
+                var wyvern = ((ServerLevel) this.level()).getEntity(this.clockWyvernId);
+                if (wyvern == null || !wyvern.isAlive() || wyvern.distanceToSqr(this.spawnPos) > 80 * 80){
+                    this.clockWyvernId = null;
+                    attack.nextStage();
+                }
+            }
+        }else{
+            return attack.tick + 1 >= 40;
+        }
+        return false;
     }
 
     @SerializableField
@@ -511,18 +605,26 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 double z = (this.random.nextDouble() - 0.5) * CLOCK_ARROW_SPACING / 2;
                 this.summonClockArrow(this.spawnPos.add(offset).add(x, 1, z), Mth.lerp(this.random.nextFloat(), CLOCK_ARROW_SPACING / 4, CLOCK_ARROW_SPACING / 2));
             }
-            return this.clockAttackArrowPositionsOffsetsTemp.isEmpty();
+            if (this.clockAttackArrowPositionsOffsetsTemp.isEmpty()){
+                instance.nextStage();
+            }
+        }else if (instance.stage == 2){
+            return instance.tick > 40;
         }
         return false;
     }
 
     private void summonClockArrow(Vec3 position, float radius){
+        this.summonClockArrow(position, radius, 30);
+    }
+
+    private void summonClockArrow(Vec3 position, float radius, int preparationTicks){
         Vec3 ground = BossUtil.targetGroundPos(this.level(), position, ARENA_HEIGHT);
         double azimuth = this.random.nextDouble() * 2 * Math.PI;
         double tilt = Math.toRadians(5 + this.random.nextDouble() * 7.5);
         double horizontal = Math.sin(tilt);
         Vec3 direction = new Vec3(horizontal * Math.cos(azimuth), Math.cos(tilt), horizontal * Math.sin(azimuth));
-        GiantClockArrowAttack.summon(this.level(), ground, direction, radius, 30, 10);
+        GiantClockArrowAttack.summon(this.level(), ground, direction, radius, preparationTicks, 10);
     }
 
     @SerializableField
@@ -733,12 +835,12 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return false;
     }
 
-    // ---------------------------------------- TRAIN ATTACKS ----------------------------------------
+    // ---------------------------------------- TRAIN PENDULUM ATTACKS ----------------------------------------
 
     @SerializableField
     private boolean alternateTrainPendulums;
 
-    private boolean trainDirectRowsA(AttackInstance attackInstance){
+    private boolean trainDirectRowsAPendulum(AttackInstance attackInstance){
         if (attackInstance.stage == 0){
             if (this.alternateTrainPendulums){
                 this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -20, -14.5f, 20, -14.5f, 2.75f);
@@ -752,7 +854,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.DIRECT_ROWS_A);
     }
 
-    private boolean trainDirectRowsB(AttackInstance attackInstance){
+    private boolean trainDirectRowsBPendulum(AttackInstance attackInstance){
         if (attackInstance.stage == 0){
             if (this.alternateTrainPendulums){
                 this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -20, -14.5f, 20, -14.5f, 2.75f);
@@ -766,7 +868,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.DIRECT_ROWS_B);
     }
 
-    private boolean trainTrackMania1(AttackInstance attackInstance){
+    private boolean trainTrackMania1Pendulum(AttackInstance attackInstance){
         if (attackInstance.stage == 0){
             if (this.alternateTrainPendulums){
                 this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -6, -10.5f, -6, 9.5f, 5.25f);
@@ -781,7 +883,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_1);
     }
 
-    private boolean trainTrackMania2(AttackInstance attackInstance){
+    private boolean trainTrackMania2Pendulum(AttackInstance attackInstance){
         if (attackInstance.stage == 0){
             if (this.alternateTrainPendulums){
                 this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -16.5f, -4.5f, 7.5f, -4.5f, 3.75f);
@@ -796,7 +898,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_2);
     }
 
-    private boolean trainTrackMania3(AttackInstance attackInstance){
+    private boolean trainTrackMania3Pendulum(AttackInstance attackInstance){
         if (attackInstance.stage == 0){
             if (this.alternateTrainPendulums){
                 this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 0, -20, -15, 4.5f, -15, 3.25f);
@@ -811,7 +913,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_3);
     }
 
-    private boolean trainTrackMania1Rotated90(AttackInstance attackInstance){
+    private boolean trainTrackMania1Rotated90Pendulum(AttackInstance attackInstance){
         if (attackInstance.stage == 0){
             if (this.alternateTrainPendulums){
                 this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -6, -10.5f, -6, 9.5f, 4.25f);
@@ -826,7 +928,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_1_ROTATED_90);
     }
 
-    private boolean trainTrackMania2Rotated90(AttackInstance attackInstance){
+    private boolean trainTrackMania2Rotated90Pendulum(AttackInstance attackInstance){
         if (attackInstance.stage == 0){
             if (this.alternateTrainPendulums){
                 this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -16.5f, -4.5f, 7.5f, -4.5f, 3.75f);
@@ -841,7 +943,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_2_ROTATED_90);
     }
 
-    private boolean trainTrackMania3Rotated90(AttackInstance attackInstance){
+    private boolean trainTrackMania3Rotated90Pendulum(AttackInstance attackInstance){
         if (attackInstance.stage == 0){
             if (this.alternateTrainPendulums){
                 this.pendulumStrike(this.spawnPos, attackInstance.tick, 0, 90, -20, -15, 4.5f, -15, 3.25f);
@@ -856,10 +958,234 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_3_ROTATED_90);
     }
 
+    // ---------------------------------------- TRAIN PENDULUM ATTACKS END ----------------------------------------
+
+    // ---------------------------------------- TRAIN CLOCK ARROW ATTACKS ----------------------------------------
+
+    private boolean trainDirectRowsAClockArrow(AttackInstance attackInstance){
+        if (attackInstance.stage == 0 && attackInstance.tick == 20){
+            this.summonTrainArrowsAtCombatants();
+            if (this.random.nextBoolean()){
+                this.trainClockArrow(-16f, -14.5f, 2.875f, 30);
+                this.trainClockArrow(-4f, -7.5f, 2.875f, 33);
+                this.trainClockArrow(14f, -14.5f, 2.875f, 36);
+                this.trainClockArrow(11f, 0f, 3.375f, 39);
+                this.trainClockArrow(16f, 14.5f, 2.875f, 41);
+                this.trainClockArrow(4f, 7.5f, 2.875f, 44);
+                this.trainClockArrow(-14f, 14.5f, 2.875f, 47);
+                this.trainClockArrow(-11f, 0f, 3.375f, 50);
+            }else{
+                this.trainClockArrow(14f, 14.5f, 2.875f, 30);
+                this.trainClockArrow(9f, 7.5f, 2.875f, 33);
+                this.trainClockArrow(-16f, 14.5f, 2.875f, 36);
+                this.trainClockArrow(-5f, 7.5f, 2.875f, 39);
+                this.trainClockArrow(-14f, -14.5f, 2.875f, 41);
+                this.trainClockArrow(-9f, -7.5f, 2.875f, 44);
+                this.trainClockArrow(16f, -14.5f, 2.875f, 47);
+                this.trainClockArrow(5f, -7.5f, 2.875f, 50);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.DIRECT_ROWS_A);
+    }
+
+    private boolean trainDirectRowsBClockArrow(AttackInstance attackInstance){
+        if (attackInstance.stage == 0 && attackInstance.tick == 20){
+            this.summonTrainArrowsAtCombatants();
+            if (this.random.nextBoolean()){
+                this.trainClockArrow(14.5f, -16f, 2.875f, 30);
+                this.trainClockArrow(7.5f, -4f, 2.875f, 33);
+                this.trainClockArrow(14.5f, 14f, 2.875f, 36);
+                this.trainClockArrow(0f, 11f, 3.375f, 39);
+                this.trainClockArrow(-14.5f, 16f, 2.875f, 41);
+                this.trainClockArrow(-7.5f, 4f, 2.875f, 44);
+                this.trainClockArrow(-14.5f, -14f, 2.875f, 47);
+                this.trainClockArrow(0f, -11f, 3.375f, 50);
+            }else{
+                this.trainClockArrow(-14.5f, 14f, 2.875f, 30);
+                this.trainClockArrow(-7.5f, 9f, 2.875f, 33);
+                this.trainClockArrow(-14.5f, -16f, 2.875f, 36);
+                this.trainClockArrow(-7.5f, -5f, 2.875f, 39);
+                this.trainClockArrow(14.5f, -14f, 2.875f, 41);
+                this.trainClockArrow(7.5f, -9f, 2.875f, 44);
+                this.trainClockArrow(14.5f, 16f, 2.875f, 47);
+                this.trainClockArrow(7.5f, 5f, 2.875f, 50);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.DIRECT_ROWS_B);
+    }
+
+    private boolean trainTrackMania1ClockArrow(AttackInstance attackInstance){
+        if (attackInstance.stage == 0 && attackInstance.tick == 20){
+            this.summonTrainArrowsAtCombatants();
+            if (this.random.nextBoolean()){
+                this.trainClockArrow(-16f, -15f, 3.375f, 30);
+                this.trainClockArrow(-6f, -6f, 5.375f, 33);
+                this.trainClockArrow(15f, -16f, 3.375f, 36);
+                this.trainClockArrow(12f, -1f, 5.375f, 39);
+                this.trainClockArrow(13f, 12f, 5.875f, 41);
+                this.trainClockArrow(3f, 10f, 2.375f, 44);
+                this.trainClockArrow(-16f, 15.5f, 3.875f, 47);
+                this.trainClockArrow(-6f, 6f, 4.375f, 50);
+            }else{
+                this.trainClockArrow(15f, 13f, 5.875f, 30);
+                this.trainClockArrow(2.5f, 11f, 1.875f, 33);
+                this.trainClockArrow(-13f, 15.5f, 3.875f, 36);
+                this.trainClockArrow(10f, -1f, 5.375f, 39);
+                this.trainClockArrow(-16f, -12f, 3.375f, 41);
+                this.trainClockArrow(-8.5f, -12f, 2.875f, 44);
+                this.trainClockArrow(12f, -16f, 3.375f, 47);
+                this.trainClockArrow(-6f, 3f, 5.375f, 50);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_1);
+    }
+
+    private boolean trainTrackMania2ClockArrow(AttackInstance attackInstance){
+        if (attackInstance.stage == 0 && attackInstance.tick == 20){
+            this.summonTrainArrowsAtCombatants();
+            if (this.random.nextBoolean()){
+                this.trainClockArrow(-15f, -13.5f, 3.875f, 30);
+                this.trainClockArrow(-7f, -4.5f, 3.875f, 33);
+                this.trainClockArrow(13f, -16f, 3.375f, 36);
+                this.trainClockArrow(3f, -4.5f, 3.875f, 39);
+                this.trainClockArrow(15f, 12f, 2.375f, 41);
+                this.trainClockArrow(8f, 4.5f, 3.875f, 44);
+                this.trainClockArrow(-15.5f, 16f, 1.875f, 47);
+                this.trainClockArrow(-3f, 4.5f, 3.875f, 50);
+            }else{
+                this.trainClockArrow(15.5f, 17.5f, 1.875f, 30);
+                this.trainClockArrow(0.5f, 10f, 3.875f, 33);
+                this.trainClockArrow(-15.5f, 13f, 1.875f, 36);
+                this.trainClockArrow(12f, 4.5f, 3.875f, 39);
+                this.trainClockArrow(-14f, -13.5f, 3.875f, 41);
+                this.trainClockArrow(-13f, -4.5f, 3.875f, 44);
+                this.trainClockArrow(13f, -13f, 3.375f, 47);
+                this.trainClockArrow(0f, -4.5f, 3.875f, 50);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_2);
+    }
+
+    private boolean trainTrackMania3ClockArrow(AttackInstance attackInstance){
+        if (attackInstance.stage == 0 && attackInstance.tick == 20){
+            this.summonTrainArrowsAtCombatants();
+            if (this.random.nextBoolean()){
+                this.trainClockArrow(-16f, -15f, 3.375f, 30);
+                this.trainClockArrow(-10.5f, 0f, 3.875f, 33);
+                this.trainClockArrow(14f, -13.5f, 5.875f, 36);
+                this.trainClockArrow(3f, -6f, 2.375f, 39);
+                this.trainClockArrow(16f, 12.5f, 4.875f, 41);
+                this.trainClockArrow(16f, 0f, 3.375f, 44);
+                this.trainClockArrow(-13f, 14f, 5.875f, 47);
+                this.trainClockArrow(-1f, 13f, 4.375f, 50);
+            }else{
+                this.trainClockArrow(13f, 12.5f, 4.875f, 30);
+                this.trainClockArrow(3f, 3f, 2.375f, 33);
+                this.trainClockArrow(-15f, 12f, 5.375f, 36);
+                this.trainClockArrow(9f, -6f, 2.375f, 39);
+                this.trainClockArrow(-13f, -15f, 3.375f, 41);
+                this.trainClockArrow(-10.5f, 4f, 3.875f, 44);
+                this.trainClockArrow(16f, -13.5f, 5.875f, 47);
+                this.trainClockArrow(-3f, -4f, 2.375f, 50);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_3);
+    }
+
+    private boolean trainTrackMania1Rotated90ClockArrow(AttackInstance attackInstance){
+        if (attackInstance.stage == 0 && attackInstance.tick == 20){
+            this.summonTrainArrowsAtCombatants();
+            if (this.random.nextBoolean()){
+                this.trainClockArrow(15f, -16f, 3.375f, 30);
+                this.trainClockArrow(6f, -6f, 5.375f, 33);
+                this.trainClockArrow(16f, 15f, 3.375f, 36);
+                this.trainClockArrow(1f, 12f, 5.375f, 39);
+                this.trainClockArrow(-12f, 13f, 5.875f, 41);
+                this.trainClockArrow(-10f, 3f, 2.375f, 44);
+                this.trainClockArrow(-15.5f, -16f, 3.875f, 47);
+                this.trainClockArrow(-6f, -6f, 4.375f, 50);
+            }else{
+                this.trainClockArrow(-13f, 15f, 5.875f, 30);
+                this.trainClockArrow(-11f, 2.5f, 1.875f, 33);
+                this.trainClockArrow(-15.5f, -13f, 3.875f, 36);
+                this.trainClockArrow(1f, 10f, 5.375f, 39);
+                this.trainClockArrow(12f, -16f, 3.375f, 41);
+                this.trainClockArrow(12f, -8.5f, 2.875f, 44);
+                this.trainClockArrow(16f, 12f, 3.375f, 47);
+                this.trainClockArrow(-3f, -6f, 5.375f, 50);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_1_ROTATED_90);
+    }
+
+    private boolean trainTrackMania2Rotated90ClockArrow(AttackInstance attackInstance){
+        if (attackInstance.stage == 0 && attackInstance.tick == 20){
+            this.summonTrainArrowsAtCombatants();
+            if (this.random.nextBoolean()){
+                this.trainClockArrow(13.5f, -15f, 3.875f, 30);
+                this.trainClockArrow(4.5f, -7f, 3.875f, 33);
+                this.trainClockArrow(16f, 13f, 3.375f, 36);
+                this.trainClockArrow(4.5f, 3f, 3.875f, 39);
+                this.trainClockArrow(-12f, 15f, 2.375f, 41);
+                this.trainClockArrow(-4.5f, 8f, 3.875f, 44);
+                this.trainClockArrow(-16f, -15.5f, 1.875f, 47);
+                this.trainClockArrow(-4.5f, -3f, 3.875f, 50);
+            }else{
+                this.trainClockArrow(-17.5f, 15.5f, 1.875f, 30);
+                this.trainClockArrow(-10f, 0.5f, 3.875f, 33);
+                this.trainClockArrow(-13f, -15.5f, 1.875f, 36);
+                this.trainClockArrow(-4.5f, 12f, 3.875f, 39);
+                this.trainClockArrow(13.5f, -14f, 3.875f, 41);
+                this.trainClockArrow(4.5f, -13f, 3.875f, 44);
+                this.trainClockArrow(13f, 13f, 3.375f, 47);
+                this.trainClockArrow(4.5f, 0f, 3.875f, 50);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_2_ROTATED_90);
+    }
+
+    private boolean trainTrackMania3Rotated90ClockArrow(AttackInstance attackInstance){
+        if (attackInstance.stage == 0 && attackInstance.tick == 20){
+            this.summonTrainArrowsAtCombatants();
+            if (this.random.nextBoolean()){
+                this.trainClockArrow(15f, -16f, 3.375f, 30);
+                this.trainClockArrow(0f, -10.5f, 3.875f, 33);
+                this.trainClockArrow(13.5f, 14f, 5.875f, 36);
+                this.trainClockArrow(6f, 3f, 2.375f, 39);
+                this.trainClockArrow(-12.5f, 16f, 4.875f, 41);
+                this.trainClockArrow(0f, 16f, 3.375f, 44);
+                this.trainClockArrow(-14f, -13f, 5.875f, 47);
+                this.trainClockArrow(-13f, -1f, 4.375f, 50);
+            }else{
+                this.trainClockArrow(-12.5f, 13f, 4.875f, 30);
+                this.trainClockArrow(-3f, 3f, 2.375f, 33);
+                this.trainClockArrow(-12f, -15f, 5.375f, 36);
+                this.trainClockArrow(6f, 9f, 2.375f, 39);
+                this.trainClockArrow(15f, -13f, 3.375f, 41);
+                this.trainClockArrow(-4f, -10.5f, 3.875f, 44);
+                this.trainClockArrow(13.5f, 16f, 5.875f, 47);
+                this.trainClockArrow(4f, -3f, 2.375f, 50);
+            }
+        }
+        return this.fullTrainAttack(attackInstance, FullTrainAttackPatterns.TRACK_MANIA_3_ROTATED_90);
+    }
+
+    private void summonTrainArrowsAtCombatants(){
+        for (var player : this.getCombatants(true)){
+            this.summonClockArrow(player.position(), 4f, 40);
+        }
+    }
+
+    private void trainClockArrow(float x, float z, float radius, int preparationTicks){
+        this.summonClockArrow(this.spawnPos.add(x, 1, z), radius, preparationTicks);
+    }
+
+    // ---------------------------------------- TRAIN CLOCK ARROW ATTACKS END ----------------------------------------
+
     private boolean fullTrainAttack(AttackInstance attackInstance, String patternId){
         if (attackInstance.stage == 0){
             if (attackInstance.tick == 0){
-                TrainAttack.summonFullPattern(this.level(), this.spawnPos, patternId, 1f, 20, 20, 3);
+                TrainAttack.summonFullPattern(this.level(), this.spawnPos, patternId, 1f, 20, 10, 3);
             }
             if (attackInstance.tick >= PENDULUM_CHARGE_TIME){
                 attackInstance.nextStage();
@@ -874,8 +1200,6 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         }
         return false;
     }
-
-    // ---------------------------------------- TRAIN ATTACKS END ----------------------------------------
 
     private boolean clockAttack(AttackInstance attackInstance) {
 
@@ -896,13 +1220,18 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         int stage = attackInstance.stage;
 
         if (stage == 0) {
+            Vec3 effectPos = this.position();
+            if (spawnPos != null){
+                effectPos = spawnPos;
+                this.teleportTo(spawnPos.x, spawnPos.y, spawnPos.z);
+            }
             anims.startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_PUSH_AWAY)
                     .nextAnimation(AnimationTicker.builder(BossAnims.NETZACH_IDLE).build())
                     .startTime(30)
                     .important()
                     .build());
             this.setVisible(true);
-            BossUtil.netzachDisappearEffect(level(), this.position());
+            BossUtil.netzachDisappearEffect(level(), effectPos);
             attackInstance.nextStage();
         }else{
             return tick >= 20;
@@ -1219,10 +1548,11 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 var entities = new ArrayList<>(level().getEntitiesOfClass(LivingEntity.class, this.constructArenaBox(), (entity) -> {
                     return entity instanceof Player player && BossUtil.isPlayerInSurvival(player);
                 }));
-                entities.add(this.getTarget());
 
                 for (var entity : entities){
-                    NetzachGearCrushAttack.summon(this, entity, entity.getLookAngle());
+                    NetzachGearCrushAttack.summon(this, entity, entity.getForward()
+                            .yRot(FDMathUtil.FPI / 4 * random.nextFloat() * BossUtil.randomPlusMinus())
+                    );
                 }
 
             }else if (tick > 25){
@@ -1749,15 +2079,17 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         }else if (stage == 2){
             dashStartPos = null;
             this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
+
+            Vec3 slashDirection = this.getTarget().position().subtract(this.position()).multiply(1,0,1).normalize();
+
             if (tick == 5){
-                Vec3 fwd = this.getLookAngle().multiply(1,0,1).normalize();
-                Vec3 slashPos = this.position().add(fwd.scale(-0.4)).add(0,1.25,0);
+                Vec3 slashPos = this.position().add(slashDirection.scale(-0.4)).add(0,1.25,0);
                 SpriteParticleOptions options = SpriteParticleOptions.builder(BossParticles.NETZACH_SLASH)
                         .size(3.5f)
                         .lifetime(4)
                         .xyzRotation(15,0,0)
                         .lightenedUp()
-                        .particleLookDirection(fwd)
+                        .particleLookDirection(slashDirection)
                         .verticalRendering()
                         .build();
                 ((ServerLevel)level()).sendParticles(options, slashPos.x, slashPos.y, slashPos.z, 1, 0,0,0,0);
@@ -1765,12 +2097,12 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             }else if (tick > 14){
                 attackInstance.nextStage();
             }else if (tick == 6){
-                Vec3 look = this.getForward();
                 Vec2 direction = new Vec2(
-                        (float) look.x,
-                        (float) look.z
+                        (float) slashDirection.x,
+                        (float) slashDirection.z
                 );
-                var targets = FDTargetFinder.getEntitiesInArc(LivingEntity.class, level(), this.position(), direction, FDMathUtil.FPI / 2, this.getBbHeight(), 1.25f);
+                var targets = FDTargetFinder.getEntitiesInArc(LivingEntity.class, level(), this.position().add(0,-0.5,0), direction, FDMathUtil.FPI / 2,
+                        this.getBbHeight() + 0.5f, 1.3f);
                 for (var t : targets){
                     t.hurt(level().damageSources().magic(), 2);
                 }
@@ -2162,12 +2494,14 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         this.attackChain.load(attackChain);
 
         this.autoLoad(tag);
+        this.setVisible(!tag.contains("visible") || tag.getBoolean("visible"));
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         this.autoSave(tag);
+        tag.putBoolean("visible", this.isVisible());
 
         var t = new CompoundTag();
         this.attackChain.save(t);

@@ -466,7 +466,7 @@ public class BossClientPackets {
                 netzachBazookaShot(data);
             }
             case BossUtil.NETZACH_CANE_STRIKE -> {
-                netzachCaneStrike(pos, data);
+                netzachCaneStrike(pos, Float.intBitsToFloat(data));
             }
             case BossUtil.NETZACH_CRUSH -> {
                 netzachCrush(pos, data);
@@ -489,6 +489,32 @@ public class BossClientPackets {
             case BossUtil.CLOCK_WYVERN_DISAPPEAR -> {
                 clockWyvernDisappear(data);
             }
+            case BossUtil.CLOCK_WYVERN_BREATH -> {
+                clockWyvernBreath(data);
+            }
+        }
+    }
+
+    private static void clockWyvernBreath(int entityId){
+        Level level = FDClientHelpers.getClientLevel();
+        if (!(level.getEntity(entityId) instanceof ClockWyvern wyvern)) return;
+
+        Vector3f jaw = wyvern.getModelPartPosition(wyvern, "jaw", ClockWyvern.getAnimatedModel());
+        Vec3 forward = wyvern.getLookAngle();
+        Vec3 mouth = wyvern.position().add(jaw.x, jaw.y, jaw.z).add(forward.scale(0.55));
+        float size = 2.5f;
+        for (int i = -1; i <= 1; i++){
+            Vec3 direction = forward.yRot((float) Math.toRadians(i * 35));
+            Vec3 pos = mouth.add(direction.scale(size / 2));
+            var breath = SpriteParticleOptions.builder(BossParticles.CLOCK_WYVERN_BREATH)
+                    .particleLookDirection(direction)
+                    .verticalRendering()
+                    .xyzRotation(-90, 0, 90)
+                    .lightenedUp()
+                    .size(size)
+                    .lifetime(8)
+                    .build();
+            level.addParticle(breath, true, pos.x, pos.y, pos.z, 0, 0, 0);
         }
     }
 
@@ -499,7 +525,7 @@ public class BossClientPackets {
                     .lightenedUp()
                     .lifetime(10 + random.nextInt(40))
                     .xyzRotation(BossUtil.randomPlusMinus() * 20, 0, 0)
-                    .friction(0.85f)
+                    .friction(0.95f)
                     .frictionAffectsRotation()
                     .alphaDecreasing()
                     .build();
@@ -731,10 +757,10 @@ public class BossClientPackets {
     }
 
     private static ParticleOptions caneStrikeParticleOptions(RandomSource random){
-        if (random.nextFloat() < 0.65){
+        if (random.nextFloat() < 0.75){
             return SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
                     .size(0.5f)
-                    .lifetime(40 + random.nextInt(0,10))
+                    .lifetime(20 + random.nextInt(0,10))
                     .friction(0.8f + random.nextFloat() * 0.1f)
                     .frictionAffectsRotation()
                     .xyzRotation(90 * random.nextFloat(),0,0)
@@ -748,7 +774,7 @@ public class BossClientPackets {
                     .size(0.5f)
                     .brightness(2)
                     .friction(0.8f)
-                    .scalingOptions(0,0,60 + random.nextInt(0,20))
+                    .scalingOptions(0,0,20 + random.nextInt(0,10))
                     .build();
         }
     }

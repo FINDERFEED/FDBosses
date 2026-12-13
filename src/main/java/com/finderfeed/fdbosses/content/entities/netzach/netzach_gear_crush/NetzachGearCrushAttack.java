@@ -119,7 +119,7 @@ public class NetzachGearCrushAttack extends FDOwnableEntity {
 
             Vec3 start = this.position().add(new Vec3(3.5,1.75 + yOffset,0).yRot((float) Math.toRadians(angle)));
 
-            for (Entity target : FDHelpers.traceEntities(this.level(), start, center, 0.5, entity -> entity instanceof LivingEntity && entity != owner)){
+            for (Entity target : FDHelpers.traceEntities(this.level(), start, center, 0.35, entity -> entity instanceof LivingEntity && entity != owner)){
                 targets.add((LivingEntity) target);
             }
 

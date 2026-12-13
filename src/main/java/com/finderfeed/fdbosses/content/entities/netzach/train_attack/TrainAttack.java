@@ -29,7 +29,7 @@ public class TrainAttack extends OwnableEntity implements AutoSerializable {
     private static final EntityDataAccessor<Integer> READY_TIME = SynchedEntityData.defineId(TrainAttack.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DISAPPEARING = SynchedEntityData.defineId(TrainAttack.class, EntityDataSerializers.BOOLEAN);
 
-    public static final int RAILS_DISAPPEAR_TIME = 40;
+    public static final int RAILS_DISAPPEAR_TIME = 20;
     public static final int DEFAULT_RAILS_APPEAR_TIME = 60;
     public static final int DEFAULT_READY_TIME = 60;
     public static final int DEFAULT_WAGON_COUNT = 3;
