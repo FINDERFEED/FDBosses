@@ -14,6 +14,7 @@ import org.joml.Quaternionf;
 public class DebrisRenderer extends EntityRenderer<DebrisEntity> {
 
     private static final Vec3 UP = new Vec3(0, 1, 0);
+    private static final int FADE_TICKS = 10;
 
     public DebrisRenderer(EntityRendererProvider.Context context){
         super(context);
@@ -41,11 +42,13 @@ public class DebrisRenderer extends EntityRenderer<DebrisEntity> {
                 .rotateXYZ((float) Math.toRadians(initial.x), (float) Math.toRadians(initial.y), (float) Math.toRadians(initial.z));
         var type = debris.getDebrisType();
         float halfSize = type.quadSize * 0.5f;
+        float alpha = Mth.clamp((DebrisEntity.GROUND_LIFETIME - debris.groundTicks - partialTick) / FADE_TICKS, 0f, 1f);
 
         pose.pushPose();
         pose.mulPose(rotation);
-        QuadRenderer.start(buffers.getBuffer(RenderType.entityCutoutNoCull(type.texture)))
+        QuadRenderer.start(buffers.getBuffer(RenderType.entityTranslucent(type.texture)))
                 .pose(pose)
+                .color(1f, 1f, 1f, alpha)
                 .size(halfSize)
                 .light(light)
                 .render();

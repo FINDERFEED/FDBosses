@@ -25,6 +25,7 @@ public class DebrisEntity extends Entity {
     private static final float DEFAULT_GRAVITY = (float) Player.DEFAULT_BASE_GRAVITY;
     private static final double PARTICLE_DISTANCE = 0.25;
     static final int SETTLE_TICKS = 14;
+    static final int GROUND_LIFETIME = 80;
 
     public Vec3 initialRotation = Vec3.ZERO;
     public Vec3 lastMovement = Vec3.ZERO;
@@ -81,6 +82,7 @@ public class DebrisEntity extends Entity {
                 this.setDeltaMovement(Vec3.ZERO);
             }
         }
+        this.groundTicks = this.onGround() ? this.groundTicks + 1 : 0;
         if (this.level().isClientSide){
             if (wasAirborne){
                 this.spawnSmokeTrail();
@@ -89,14 +91,11 @@ public class DebrisEntity extends Entity {
             if (!velocity.equals(Vec3.ZERO)){
                 this.lastMovement = velocity;
             }
-            if (this.onGround()){
-                this.groundTicks = Math.min(this.groundTicks + 1, SETTLE_TICKS + 1);
-            }else{
-                this.groundTicks = 0;
+            if (!this.onGround()){
                 this.rotation += 65;
             }
         }else{
-            if (this.tickCount > 200){
+            if (this.groundTicks >= GROUND_LIFETIME || (!this.onGround() && this.tickCount > 400)){
                 this.discard();
             }
         }

@@ -110,9 +110,14 @@ public class BossUtil {
     public static final int NETZACH_BAZOOKA_SHOT = 31;
     public static final int GIANT_CLOCK_ARROW_IMPACT = 32;
     public static final int CLOCK_WYVERN_SMACK = 33;
+    public static final int CLOCK_WYVERN_DISAPPEAR = 34;
 
-    public static void clockWyvernSmack(Level level, Vec3 pos, float radius){
-        posEvent((ServerLevel) level, pos, CLOCK_WYVERN_SMACK, Float.floatToIntBits(radius), 60);
+    public static void clockWyvernDisappear(Level level, Vec3 pos, int entityId){
+        posEvent((ServerLevel) level, pos, CLOCK_WYVERN_DISAPPEAR, entityId, 60);
+    }
+
+    public static void clockWyvernSmack(Level level, Vec3 pos, Vec3 forward){
+        posEvent((ServerLevel) level, pos, CLOCK_WYVERN_SMACK, FDUtil.encodeDirection(forward), 60);
     }
 
     public static void giantClockArrowImpact(Level level, Vec3 pos, float radius){

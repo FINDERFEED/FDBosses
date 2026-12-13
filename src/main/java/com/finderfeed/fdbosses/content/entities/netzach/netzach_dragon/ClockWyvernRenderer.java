@@ -47,7 +47,7 @@ public class ClockWyvernRenderer implements FDFreeEntityRenderer<ClockWyvern> {
         matrices.mulPose(Axis.YP.rotationDegrees(-yaw));
 
         float endDark = 0.6f;
-        float alpha = clockWyvern.getSpawnAlpha(pticks);
+        float alpha = clockWyvern.getAlpha(pticks);
 
         // This is....VERY UGLYYYYYYYY. But the result is pretty :>
         WingBone wing1_end = WingBone.make("wing1_end", true);

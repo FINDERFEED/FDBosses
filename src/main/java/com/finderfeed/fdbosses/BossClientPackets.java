@@ -16,7 +16,6 @@ import com.finderfeed.fdbosses.content.boss_notes.BossNote;
 import com.finderfeed.fdbosses.content.entities.base.BossSpawnerEntity;
 import com.finderfeed.fdbosses.content.entities.chesed_boss.earthshatter_entity.EarthShatterEntity;
 import com.finderfeed.fdbosses.content.entities.chesed_boss.earthshatter_entity.EarthShatterSettings;
-import com.finderfeed.fdbosses.content.entities.chesed_boss.falling_block.ChesedFallingBlock;
 import com.finderfeed.fdbosses.content.entities.chesed_boss.radial_earthquake.RadialEarthquakeEntity;
 import com.finderfeed.fdbosses.content.entities.geburah.GeburahEntity;
 import com.finderfeed.fdbosses.content.entities.geburah.GeburahRenderer;
@@ -34,6 +33,7 @@ import com.finderfeed.fdbosses.content.entities.malkuth_boss.MalkuthWeaknessHand
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.distorted_slam.DistortedSlamEffect;
 import com.finderfeed.fdbosses.content.entities.netzach.distorted_slam.DistortedSlamEffectHandler;
+import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyvern;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_minigame.TimeStabilizerScreen;
 import com.finderfeed.fdbosses.content.items.chesed.PhaseSphereHandler;
 import com.finderfeed.fdbosses.content.util.HorizontalCircleRandomDirections;
@@ -41,13 +41,12 @@ import com.finderfeed.fdbosses.init.BossSounds;
 import com.finderfeed.fdbosses.packets.SlamParticlesPacket;
 import com.finderfeed.fdlib.ClientMixinHandler;
 import com.finderfeed.fdlib.FDClientHelpers;
-import com.finderfeed.fdlib.FDLibCalls;
+import com.finderfeed.fdlib.systems.bedrock.animations.animation_system.AnimatedObject;
 import com.finderfeed.fdlib.systems.bedrock.models.FDModel;
+import com.finderfeed.fdlib.systems.bedrock.models.FDModelPart;
 import com.finderfeed.fdlib.systems.broken_screen_effect.ShatteredScreenEffectHandler;
 import com.finderfeed.fdlib.systems.broken_screen_effect.ShatteredScreenSettings;
 import com.finderfeed.fdlib.systems.particle.CircleParticleProcessor;
-import com.finderfeed.fdlib.systems.particle.particle_emitter.ParticleEmitterData;
-import com.finderfeed.fdlib.systems.particle.particle_emitter.processors.BoundToEntityProcessor;
 import com.finderfeed.fdlib.systems.screen.screen_effect.ScreenEffectOverlay;
 import com.finderfeed.fdlib.systems.screen.screen_particles.FDTexturedSParticle;
 import com.finderfeed.fdlib.systems.shake.DefaultShake;
@@ -80,17 +79,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.*;
 
 import java.lang.Math;
 import java.util.*;
 import java.util.Random;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class BossClientPackets {
@@ -481,13 +478,92 @@ public class BossClientPackets {
                 clockWyvernSlam(pos, Float.intBitsToFloat(data));
             }
             case BossUtil.CLOCK_WYVERN_SMACK -> {
-                clockWyvernSmack(pos, Float.intBitsToFloat(data));
+                clockWyvernSmack(pos, FDUtil.decodeDirection(data));
             }
             case BossUtil.CLOCK_O_BALL_EXPLOSION -> {
                 clockOBallExplosion(pos, data);
             }
             case BossUtil.GIANT_CLOCK_ARROW_IMPACT -> {
                 giantClockArrowImpact(pos, Float.intBitsToFloat(data));
+            }
+            case BossUtil.CLOCK_WYVERN_DISAPPEAR -> {
+                clockWyvernDisappear(data);
+            }
+        }
+    }
+
+    private static void clockWyvernDisappear(int entityId){
+        spawnModelParticles(entityId, ClockWyvern.getAnimatedModel(), point -> {
+            return SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                    .size(0.05f + random.nextFloat() * 0.05f)
+                    .lightenedUp()
+                    .lifetime(10 + random.nextInt(40))
+                    .xyzRotation(BossUtil.randomPlusMinus() * 20, 0, 0)
+                    .friction(0.85f)
+                    .frictionAffectsRotation()
+                    .alphaDecreasing()
+                    .build();
+        }, 0.4f, 0.01f, 0.05f);
+    }
+
+    public static void spawnModelParticles(int entityId, FDModel model, Function<Vector2f, ParticleOptions> particle, float particleSize, float randomParticleSpeed, float randomParticleOffset){
+        Level level = FDClientHelpers.getClientLevel();
+        var entity = level.getEntity(entityId);
+        if (!(entity instanceof AnimatedObject animated)) return;
+
+        Vec3 pos = entity.position();
+        var random = level.random;
+        var parts = new ArrayDeque<FDModelPart>(model.main.getChildren().values());
+
+        while (!parts.isEmpty()){
+            FDModelPart part = parts.removeFirst();
+            parts.addAll(part.getChildren().values());
+            if (part.cubes.isEmpty()) continue;
+
+            Matrix4f transform = animated.getModelPartTransformation(entity, part.name, model);
+
+            for (var cube : part.cubes){
+                for (var face : cube.getFaces()){
+                    var vertices = face.getVertices();
+                    int corner = random.nextInt(4);
+
+                    Vector3f origin = transform.transformPosition(new Vector3f(vertices[corner].getPosition()).div(16f));
+                    Vector3f u = transform.transformPosition(new Vector3f(vertices[(corner + 1) % 4].getPosition()).div(16f)).sub(origin);
+                    Vector3f v = transform.transformPosition(new Vector3f(vertices[(corner + 3) % 4].getPosition()).div(16f)).sub(origin);
+
+                    float width = u.length();
+                    float height = v.length();
+
+                    if (width == 0 || height == 0) continue;
+
+                    u.div(width);
+                    v.div(height);
+
+                    for (float i = 0; i < width; i += particleSize){
+                        for (float j = 0; j < height; j += particleSize){
+                            float x = origin.x + i * u.x + j * v.x;
+                            float y = origin.y + i * u.y + j * v.y;
+                            float z = origin.z + i * u.z + j * v.z;
+
+                            double angle = random.nextDouble() * 2 * Math.PI;
+                            float du = (float) Math.cos(angle);
+                            float dv = (float) Math.sin(angle);
+                            float dx = du * u.x + dv * v.x;
+                            float dy = du * u.y + dv * v.y;
+                            float dz = du * u.z + dv * v.z;
+
+                            float speed = random.nextFloat() * randomParticleSpeed;
+                            float offset = random.nextFloat() * randomParticleOffset;
+
+                            level.addParticle(particle.apply(new Vector2f(x, y)), true,
+                                    pos.x + x + dx * offset,
+                                    pos.y + y + dy * offset,
+                                    pos.z + z + dz * offset,
+                                    dx * speed, dy * speed, dz * speed);
+                        }
+                    }
+
+                }
             }
         }
     }
@@ -752,8 +828,9 @@ public class BossClientPackets {
         level.addParticle(crack, true, pos.x, pos.y + 0.01, pos.z, 0, 0, 0);
     }
 
-    private static void clockWyvernSmack(Vec3 pos, float radius){
+    private static void clockWyvernSmack(Vec3 pos, Vec3 forward){
         Level level = FDClientHelpers.getClientLevel();
+        float radius = ClockWyvern.SMACK_ATTACK_RADIUS;
 
         BallParticleOptions flash = BallParticleOptions.builder()
                 .color(1f,0.8f,0.4f)
@@ -763,7 +840,57 @@ public class BossClientPackets {
                 .build();
         level.addParticle(flash,true,pos.x,pos.y,pos.z,0,0,0);
 
-        clockWyvernEarthCrack(level, pos.add(0,-0.14,0), radius);
+        Vec3 ground = pos.add(0,-0.14,0);
+
+        clockWyvernEarthCrack(level, ground, radius);
+
+        float step = 0.5f;
+        for (float i = 0.5f; i < radius; i += step){
+            int count = (int) Math.ceil(i);
+            float angleOffset = i * FDMathUtil.FPI / 4;
+            for (var dir : new HorizontalCircleRandomDirections(level.random, count, 0.5f)){
+                Vec3 realDir = dir.yRot(angleOffset);
+                SpriteParticleOptions options = SpriteParticleOptions.builder(BossParticles.EARTH_SPIKE)
+                        .lifetime(8)
+                        .size(2f)
+                        .particleLookDirection(realDir.yRot(-FDMathUtil.FPI / 2))
+                        .lightenedUp()
+                        .build();
+
+                level.addParticle(options, true,
+                        ground.x + realDir.x * i,
+                        ground.y + realDir.y * i,
+                        ground.z + realDir.z * i,
+                        0,0,0);
+            }
+        }
+
+        Vec3 fwd = forward.multiply(1,0,1).normalize();
+        int[] rotations = {30, -30, 30, -30};
+        Vec3[] directions = {
+                fwd.yRot(FDMathUtil.FPI / 4),
+                fwd.yRot(-FDMathUtil.FPI / 4),
+                fwd.yRot(FDMathUtil.FPI / 10),
+                fwd.yRot(-FDMathUtil.FPI / 10)
+        };
+
+        int id = 0;
+        for (var dir : directions){
+            Vec3 p = ground.add(dir.scale(3));
+            Vec3 nrm = new Vec3(0,1,0).cross(dir);
+
+            SpriteParticleOptions options = SpriteParticleOptions.builder(BossParticles.NETZACH_CRUSH)
+                    .size(5f)
+                    .xyzRotation(0,0,rotations[id])
+                    .lifetime(9)
+                    .particleLookDirection(nrm)
+                    .lightenedUp()
+                    .build();
+
+            level.addParticle(options, true, p.x, p.y, p.z, 0,0,0);
+            id++;
+        }
+
         List<BlockState> blockStates = new ArrayList<>();
         BlockPos center = FDMathUtil.vec3ToBlockPos(pos.add(0,-0.5,0));
         for (int x = -2; x <= 2; x++){
