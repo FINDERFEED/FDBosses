@@ -378,6 +378,14 @@ public class BossAnims {
         return new Animation(FDBosses.location("netzach"));
     });
 
+    public static final DeferredHolder<Animation,Animation> NETZACH_START_STUNRUSH = ANIMATIONS.register("netzach_start_stunrush", () -> {
+        return new Animation(FDBosses.location("netzach"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_ULTRAMEGASMACK = ANIMATIONS.register("netzach_ultramegasmack", () -> {
+        return new Animation(FDBosses.location("netzach"));
+    });
+
     public static final DeferredHolder<Animation,Animation> NETZACH_STUNNED = ANIMATIONS.register("netzach_stunned", () -> {
         return new Animation(FDBosses.location("netzach"));
     });
