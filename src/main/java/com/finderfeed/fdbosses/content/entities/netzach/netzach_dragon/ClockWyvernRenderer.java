@@ -151,6 +151,16 @@ public class ClockWyvernRenderer implements FDFreeEntityRenderer<ClockWyvern> {
         renderWingEnds(matrices, vertex, animatedModel, light, "wlev9", "wlev8", "wing1_start", endDark, alpha);
         renderWingEnds(matrices, vertex, animatedModel, light, "wright9", "wright8", "wing1_start2", endDark, alpha);
 
+        if (clockWyvern.isAlive() && clockWyvern.getAnimationSystem().getTickerAnimation(ClockWyvern.MAIN) == BossAnims.CLOCK_WYVERN_STUNNED.get()){
+            var head = animatedModel.getModelPartTransformation("head");
+            var pos = head.transformPosition(new Vector3f(0,0,0.5f));
+
+            matrices.translate(pos.x, pos.y + 1f, pos.z);
+            matrices.mulPose(Axis.YP.rotationDegrees(yaw));
+
+            BossRenderUtil.renderStunHalo(matrices, src, (clockWyvern.tickCount + pticks) / 4, alpha, 0.85f, 3);
+        }
+
         matrices.popPose();
 
         timedRayAttack(clockWyvern, matrices, src, animatedModel, pticks, yaw, light);

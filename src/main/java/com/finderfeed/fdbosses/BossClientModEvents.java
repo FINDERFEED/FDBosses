@@ -4,6 +4,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.Netz
 import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPodButton;
 
 import com.finderfeed.fdbosses.client.BossParticles;
+import com.finderfeed.fdbosses.client.BossRenderUtil;
 import com.finderfeed.fdbosses.client.boss_screen.text_block_processors.BossConfigFloatValueProcessor;
 import com.finderfeed.fdbosses.client.boss_screen.text_block_processors.MobEffectTextProcessor;
 import com.finderfeed.fdbosses.client.overlay.BossNoteOverlay;
@@ -920,6 +921,23 @@ public class BossClientModEvents {
                             }))
                             .build())
                         .shouldRender((netzachEntity, frustum, v, v1, v2) -> true)
+                        .freeRender((netzach, yaw, pticks, matrices, buffers, light) -> {
+                            var animation = netzach.getAnimationSystem().getTickerAnimation(NetzachEntity.MAIN_LAYER);
+
+                            if (
+                                    animation != BossAnims.NETZACH_STUNNED.get() &&
+                                    animation != BossAnims.NETZACH_STUN_FLY_AWAY.get() &&
+                                    animation != BossAnims.NETZACH_STUN_TRANSITION.get()
+                            ) return;
+
+
+                            var head = netzach.getModelPartTransformation(netzach, "head", NetzachEntity.getClientModel(), pticks);
+                            var pos = head.transformPosition(new Vector3f(0,0.5f,0));
+                            matrices.pushPose();
+                            matrices.translate(pos.x, pos.y + 0.75f, pos.z);
+                            BossRenderUtil.renderStunHalo(matrices, buffers, (netzach.tickCount + pticks) / 4, 1f, 1f, 3);
+                            matrices.popPose();
+                        })
                 .build());
 
         event.registerEntityRenderer(BossEntities.NETZACH_ROLLING_GEAR.get(), FDEntityRendererBuilder.<NetzachRollingGearAttack>builder()

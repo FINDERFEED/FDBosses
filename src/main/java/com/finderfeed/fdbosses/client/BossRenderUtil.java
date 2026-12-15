@@ -1,15 +1,20 @@
 package com.finderfeed.fdbosses.client;
 
 import com.finderfeed.fdbosses.FDBosses;
+import com.finderfeed.fdlib.systems.shapes.FD2DShape;
 import com.finderfeed.fdlib.util.FDColor;
 import com.finderfeed.fdlib.util.math.FDMathUtil;
 import com.finderfeed.fdlib.util.rendering.FDRenderUtil;
+import com.finderfeed.fdlib.util.rendering.renderers.QuadRenderer;
+import com.finderfeed.fdlib.util.rendering.renderers.ShapeOnCurveRenderer;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -24,12 +29,73 @@ import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class BossRenderUtil {
 
     public static final ResourceLocation BOSS_TOOLTIP = FDBosses.location("textures/gui/boss_screen_tooltip.png");
+    private static final ResourceLocation STUN_STAR_TEXTURE = FDBosses.location("textures/item/stun_star.png");
+
+    public static void renderStunHalo(PoseStack matrices, MultiBufferSource buffers, float time, float alpha, float radius, int starCount){
+        Minecraft mc = Minecraft.getInstance();
+
+        float rotationStep = 2 * FDMathUtil.FPI / starCount;
+        float trailAngle = rotationStep / 2;
+
+        int segments = 4;
+
+        List<Vector3f> points = new ArrayList<>(segments + 1);
+
+        for (int i = 0; i <= segments; i++){
+            float angle = trailAngle * (i - segments) / segments;
+            points.add(new Vector3f(radius * (float) Math.sin(angle), 0, radius * (float) Math.cos(angle)));
+        }
+
+        var trail = ShapeOnCurveRenderer.start(buffers.getBuffer(RenderType.lightning()))
+                .shape(FD2DShape.createSimpleCircleNVertexShape(0.055f,3))
+                .trailScalingFunction()
+                .startColor(new FDColor(1f,1f,1f,0.5f))
+                .endColor(new FDColor(1f,0.9f,0.2f,alpha))
+                .curvePositions(points)
+                .pose(matrices);
+
+        for (int i = 0; i < starCount; i++){
+            matrices.pushPose();
+            matrices.mulPose(Axis.YP.rotation(time + i * rotationStep));
+            trail.render();
+            matrices.popPose();
+        }
+
+        var camera = mc.getEntityRenderDispatcher().cameraOrientation();
+        var star = QuadRenderer.start(buffers.getBuffer(RenderType.eyes(STUN_STAR_TEXTURE)))
+                .pose(matrices)
+                .direction(new Vec3(0,0,1))
+                .size(0.2f)
+                .color(1f,1f,1f,alpha);
+
+        for (int i = 0; i < starCount; i++){
+
+            float angle = time + i * rotationStep;
+            float p = i / (starCount - 1f);
+
+            matrices.pushPose();
+
+            matrices.translate(radius * Math.sin(angle), 0, radius * Math.cos(angle));
+            matrices.mulPose(camera);
+            matrices.mulPose(Axis.ZP.rotationDegrees((float)Math.sin(time * 2 + p * FDMathUtil.FPI * 120) * 20));
+
+            float scale = (((float) Math.sin(time * 2) + 1) * 0.5f);
+            scale = FDMathUtil.lerp(0.75f, 1f, scale);
+
+            matrices.scale(scale, scale, scale);
+
+            star.render();
+            matrices.popPose();
+        }
+
+    }
 
     public static FDColor lerpColor(FDColor from, FDColor to, float p){
         return new FDColor(
