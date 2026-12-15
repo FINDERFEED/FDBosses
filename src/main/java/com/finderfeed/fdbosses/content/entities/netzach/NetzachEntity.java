@@ -73,6 +73,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -147,6 +148,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
     public static final String NETZACH_ULTIMATE = "netzach_ultimate";
     public static final String STUN_FIREBALLS = "stun_clock_o_ball_attack";
+    public static final String SUPER_STUN_RUSH = "super_stun_rush";
     public static final String DISAPPEAR = "disappear";
     public static final String APPEAR = "appear";
 
@@ -191,7 +193,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .addAttack(RANDOM_BASIC_ATTACK)
                 .addAttack(RANDOM_BASIC_ATTACK)
                 .addAttack(RANDOM_BASIC_ATTACK)
-                .addAttack(STUN_FIREBALLS)
+                .addAttack(SUPER_STUN_RUSH)
                 .build();
 
         AttackOptions<?> randomTrainAndPendulums = AttackOptions.builder()
@@ -266,38 +268,40 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(BAZOOKA_ATTACK, this::bazookaAttack)
                 .registerAttack(REVOLVER_ATTACK, this::revolverAttack)
                 .registerAttack(STUN_FIREBALLS, this::stunClockOBallAttack)
+                .registerAttack(SUPER_STUN_RUSH, this::superStunRush)
                 .registerAttack(NETZACH_ULTIMATE, this::netzachUltimate)
                 .registerAttack(DISAPPEAR, this::disappear)
                 .registerAttack(APPEAR, this::appear)
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
 
-
-                        .addAttack(aLotOfAttacks)
-                        .addAttack(DISAPPEAR)
-                        .addAttack(firstRandom)
-                        .addAttack(firstRandom)
-                        .addAttack(firstRandom)
-                        .addAttack(APPEAR)
-
-                        .addAttack(aLotOfAttacks)
-
-                        .addAttack(DISAPPEAR)
-                        .addAttack(secondRandom)
-                        .addAttack(secondRandom)
-                        .addAttack(secondRandom)
-                        .addAttack(APPEAR)
-
-                        .addAttack(aLotOfAttacks)
-
-                        .addAttack(DISAPPEAR)
-                        .addAttack(CALL_CLOCK_WYVERN)
-                        .addAttack(APPEAR)
-
-                        .addAttack(aLotOfAttacks)
-                        .addAttack(DISAPPEAR)
-                        .addAttack(APPEAR)
-                        .addAttack(NETZACH_ULTIMATE)
+                        .addAttack(SUPER_STUN_RUSH)
+//
+//                        .addAttack(aLotOfAttacks)
+//                        .addAttack(DISAPPEAR)
+//                        .addAttack(firstRandom)
+//                        .addAttack(firstRandom)
+//                        .addAttack(firstRandom)
+//                        .addAttack(APPEAR)
+//
+//                        .addAttack(aLotOfAttacks)
+//
+//                        .addAttack(DISAPPEAR)
+//                        .addAttack(secondRandom)
+//                        .addAttack(secondRandom)
+//                        .addAttack(secondRandom)
+//                        .addAttack(APPEAR)
+//
+//                        .addAttack(aLotOfAttacks)
+//
+//                        .addAttack(DISAPPEAR)
+//                        .addAttack(CALL_CLOCK_WYVERN)
+//                        .addAttack(APPEAR)
+//
+//                        .addAttack(aLotOfAttacks)
+//                        .addAttack(DISAPPEAR)
+//                        .addAttack(APPEAR)
+//                        .addAttack(NETZACH_ULTIMATE)
 
                         .build())
 
@@ -644,6 +648,182 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
     private int stunDefenceTicks;
     private int nextStunDefenceAttack;
+
+    @SerializableField
+    private ProjectileMovementPath stunRushPath;
+
+    private Vec3 stunRushOffset;
+    private boolean canStun;
+
+    private boolean superStunRush(AttackInstance attack){
+        int tick = attack.tick;
+        int stage = attack.stage;
+
+        var target = this.getTarget();
+
+        int lastRushStage = 6;
+
+        if (stage == 0){
+            if (target == null || !target.isAlive()){
+                return this.cancelStunRush();
+            }
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
+            if (tick == 0){
+                this.stunTicks = 0;
+                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_START_STUNRUSH)
+                        .important().build());
+            }
+            if (tick >= 14){
+                attack.nextStage();
+            }
+        }else if (stage >= 1 && stage <= lastRushStage){
+            if (target == null || !target.isAlive()){
+                return this.cancelStunRush();
+            }
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
+            this.setSpawnGhosts(true);
+
+            if (this.stunRushOffset == null){
+                BossUtil.clockOBallExplosion(level(), this.position().add(0,this.getBbHeight() / 2, 0));
+                float angle = (this.random.nextFloat() * FDMathUtil.FPI - FDMathUtil.FPI / 2);
+
+                float baseHeight = 5;
+
+                Vec3 baseBetween = target.position().subtract(this.position());
+                if (stage == lastRushStage){
+                    baseBetween = target.getForward().multiply(1,0,1).normalize();
+                    angle = (this.random.nextFloat() * FDMathUtil.FPI / 3 - FDMathUtil.FPI / 6);
+                    baseHeight = 7;
+                }
+
+                this.stunRushOffset = baseBetween.multiply(1,0,1).add(0.01,0,0)
+                        .normalize().yRot(angle).scale(8).add(0,baseHeight + this.random.nextFloat() * 2,0);
+            }
+
+            if (this.dashingStage(target.position().add(this.stunRushOffset), tick + 1, 0, 8, 0)){
+                this.stunRushOffset = null;
+                attack.nextStage();
+            }
+        }else if (stage == lastRushStage + 1){
+            if (this.stunTicks > 0){
+                attack.nextStage();
+                return false;
+            }
+            if (tick == 0){
+                if (target == null || !target.isAlive()){
+                    return this.cancelStunRush();
+                }
+
+                BossUtil.clockOBallExplosion(level(), this.position().add(0,this.getBbHeight() / 2, 0));
+
+                this.lookAt(EntityAnchorArgument.Anchor.FEET, target.position());
+                this.setSpawnGhosts(false);
+                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_ULTRAMEGASMACK)
+                                .nextAnimation(AnimationTicker.builder(BossAnims.NETZACH_IDLE).build())
+                        .important().build());
+                Vec3 start = this.position();
+
+                Vec3 b = start.subtract(target.position()).multiply(1,0,1).add(0.001,0,0).normalize();
+
+                Vec3 end = BossUtil.targetGroundPos(level(), target.position().add(b.scale(0.5f)), 40);
+
+                this.stunRushPath = new ProjectileMovementPath(start, 14, false);
+
+                for (int i = 1; i < 18; i++){
+                    float p = i / 18f;
+                    this.stunRushPath.addPos(FDMathUtil.interpolateVectors(start, end, p).add(0,3 * FDEasings.squareHill(p),0));
+                }
+
+
+                this.stunRushPath.addPos(end);
+            }
+            if (this.stunRushPath == null || this.stunRushPath.getPositions().isEmpty()){
+                return this.cancelStunRush();
+            }
+            this.noPhysics = true;
+            this.canStun = tick >= 14;
+
+            this.stunRushPath.tick(this);
+
+            if (this.stunRushPath.isFinished()){
+                attack.nextStage();
+            }
+
+        }else if (stage == lastRushStage + 2){
+            int stunGracePeriod = 4;
+
+            if (tick < stunGracePeriod){
+
+                this.canStun = true;
+
+                if (tick == 0){
+                    Vec3 landing = this.stunRushPath.getPositions().getLast();
+                    this.teleportTo(landing.x, landing.y, landing.z);
+                    this.setDeltaMovement(Vec3.ZERO);
+                }
+
+            }else{
+
+                this.canStun = false;
+                this.noPhysics = false;
+
+                if (this.stunTicks == 0){
+                    if (this.stunRushPath == null || this.stunRushPath.getPositions().isEmpty()){
+                        return this.cancelStunRush();
+                    }
+                    Vec3 landing = this.stunRushPath.getPositions().getLast();
+                    this.stunRushPath = null;
+                    this.teleportTo(landing.x, landing.y, landing.z);
+                    this.setDeltaMovement(Vec3.ZERO);
+                    for (var entity : FDTargetFinder.getEntitiesInSphere(LivingEntity.class, this.level(), landing, 3, e -> e != this)){
+                        entity.hurt(this.level().damageSources().magic(), 10f);
+                    }
+                    BossUtil.netzachCrush((ServerLevel) this.level(), landing, 60);
+                    attack.nextStage();
+
+                    return false;
+                }else{
+                    if (tick == stunGracePeriod){
+                        this.stunRushPath = null;
+                        this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_STUN_FLY_AWAY)
+                                .important().build());
+                    }
+
+                    if (this.onGround()){
+                        if (this.getAnimationSystem().getTickerAnimation(MAIN_LAYER) != BossAnims.NETZACH_STUNNED.get()){
+                            this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_STUN_TRANSITION)
+                                    .nextAnimation(AnimationTicker.builder(BossAnims.NETZACH_STUNNED)
+                                            .build())
+                                    .build());
+                        }
+                    }
+
+                    if (this.stunTicks == 1){
+                        this.stunTicks = 0;
+                        return true;
+                    }
+
+                    this.stunTicks--;
+                }
+
+
+            }
+
+        }else if (stage == lastRushStage + 3){
+            return tick > 20;
+        }
+        return false;
+    }
+
+    private boolean cancelStunRush(){
+        this.stunRushOffset = null;
+        this.stunRushPath = null;
+        this.canStun = false;
+        this.setSpawnGhosts(false);
+        this.noPhysics = false;
+        this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_IDLE).build());
+        return true;
+    }
 
     private boolean stunClockOBallAttack(AttackInstance attack){
         int tick = attack.tick;
@@ -1604,7 +1784,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 var entities = this.getCombatants(true);
 
                 for (var entity : entities){
-                    NetzachGearCrushAttack.summon(this, entity, entity.getForward()
+                    NetzachGearCrushAttack.summon(this, entity, entity.getForward().multiply(1,0,1).normalize()
                             .yRot(FDMathUtil.FPI / 4 * random.nextFloat() * BossUtil.randomPlusMinus())
                     );
                 }
@@ -1626,7 +1806,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 ARENA_RADIUS,
                 ARENA_HEIGHT,
                 ARENA_RADIUS
-        ).move(this.spawnPos);
+        ).move(this.spawnPos != null ? this.spawnPos : this.position());
     }
 
     @SerializableField
@@ -2485,7 +2665,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 if (stabilizers.isEmpty()){
                     TimeStabilizer timeStabilizer = new TimeStabilizer(BossEntities.TIME_STABILIZER.get(), level());
                     timeStabilizer.setPos(pos);
-                    timeStabilizer.lookAt(EntityAnchorArgument.Anchor.FEET, this.position());
+                    timeStabilizer.lookAt(EntityAnchorArgument.Anchor.FEET, this.spawnPos);
                     level().addFreshEntity(timeStabilizer);
                 }
 
@@ -2548,6 +2728,22 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
     @Override
     public boolean hurt(DamageSource src, float damage) {
+        if (!this.level().isClientSide){
+
+            if (this.canStun && src.getDirectEntity() instanceof Player player && player.distanceTo(this) < 4 && player.getMainHandItem().getItem() instanceof TieredItem && player.getAttackStrengthScale(0f) > 0.75f){
+                this.canStun = false;
+                this.stunTicks = 100;
+                this.noPhysics = false;
+
+                BossUtil.netzachQteParry(level(), player.position().add(player.getLookAngle().scale(0.9f)).add(0,player.getBbHeight() / 2,0));
+
+                this.level().playSound(null, this.position().x, this.position().y, this.position().z, BossSounds.ATTACK_DING.get(), SoundSource.PLAYERS, 1f, 1f);
+                this.level().playSound(null, this.position().x, this.position().y, this.position().z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1f, 1f);
+                Vec3 away = player.getForward().multiply(1,0,1).normalize();
+                this.setDeltaMovement(away.scale(2).add(0,0.5,0));
+            }
+
+        }
         return src.is(DamageTypes.GENERIC_KILL) && super.hurt(src, damage);
     }
 

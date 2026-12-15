@@ -6,7 +6,7 @@ import net.minecraft.world.entity.player.Player;
 
 public class PlayerUnstableTime {
 
-    public static final int MAX_UNSTABLE_TIME = 3000;
+    public static final int MAX_UNSTABLE_TIME = 30000000;
 
     public static int get(Player player){
         return player.getData(BossDataAttachments.PLAYER_UNSTABLE_TIME);

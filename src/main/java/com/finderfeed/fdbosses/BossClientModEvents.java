@@ -890,6 +890,16 @@ public class BossClientModEvents {
                                     alpha = Math.max(0, 1 - tickerTime / 100f);
 
                                     return new FDColor(1,1,1, alpha);
+                                }else if (ticker.getAnimation() == BossAnims.NETZACH_ULTRAMEGASMACK.get()){
+                                    float tickerTime = ticker.getTime(v);
+                                    alpha = Math.min(alpha, tickerTime / 10f);
+
+                                    return new FDColor(1,1,1, alpha);
+                                }else if (ticker.getAnimation() == BossAnims.NETZACH_START_STUNRUSH.get()){
+                                    float remainingTime = ticker.getAnimation().getAnimTime() - ticker.getTime(v);
+                                    alpha = Math.min(alpha, remainingTime / 10f);
+
+                                    return new FDColor(1,1,1, alpha);
                                 }else{
                                     return new FDColor(0,0,0,0);
                                 }
