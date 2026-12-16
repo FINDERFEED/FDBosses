@@ -160,6 +160,7 @@ public class SectorAttack extends OwnableEntity implements AutoSerializable {
                         float hSpeed = 0.1f + random.nextFloat() * 0.5f;
 
                         var options = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                                .additiveRendering()
                                 .friction(0.7f)
                                 .lightenedUp()
                                 .lifetime(random.nextInt(20, 25))

@@ -186,6 +186,7 @@ public class NetzachGearCrushAttack extends FDOwnableEntity {
                     Vec3 pspeed = dir.add(0,-0.5 + random.nextFloat() * 1.5,0).normalize().scale(speed);
 
                     var options = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                            .additiveRendering()
                             .xyzRotationSpeed(20 * BossUtil.randomPlusMinus(),0,0)
                             .friction(0.8f)
                             .lifetime(random.nextInt(15,25))

@@ -492,7 +492,35 @@ public class BossClientPackets {
             case BossUtil.CLOCK_WYVERN_BREATH -> {
                 clockWyvernBreath(data);
             }
+            case BossUtil.NETZACH_ETERNITY_SPIRIT_POD_CHAIN_BROKE -> {
+                netzachEterntitySpiritPodChainBroke(pos);
+            }
         }
+    }
+
+    private static void netzachEterntitySpiritPodChainBroke(Vec3 pos){
+        var level = Minecraft.getInstance().level;
+        var random = level.random;
+
+        for (int i = 0; i < 22; i++){
+
+            double y = random.nextDouble() * 2 - 1;
+            double radius = Math.sqrt(1 - y * y);
+
+            double angle = random.nextDouble() * Math.PI * 2;
+            double speed = 0.08 + random.nextDouble() * 0.18;
+
+            var options = SpriteParticleOptions.builder(BossParticles.NETZACH_ETERNITY_SPIRIT_CHAIN)
+                    .size(0.1f + random.nextFloat() * 0.1f)
+                    .lifetime(5 + random.nextInt(11))
+                    .xyzRotation(random.nextFloat() * 360, 0, 0)
+                    .xyzRotationSpeed((random.nextBoolean() ? 1 : -1) * (12 + random.nextFloat() * 25), 6, 0)
+                    .friction(0.92f)
+                    .build();
+
+            level.addParticle(options, pos.x, pos.y, pos.z, Math.cos(angle) * radius * speed, y * speed, Math.sin(angle) * radius * speed);
+        }
+
     }
 
     private static void clockWyvernBreath(int entityId){
@@ -521,6 +549,7 @@ public class BossClientPackets {
     private static void clockWyvernDisappear(int entityId){
         spawnModelParticles(entityId, ClockWyvern.getAnimatedModel(), point -> {
             return SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                    .additiveRendering()
                     .size(0.05f + random.nextFloat() * 0.05f)
                     .lightenedUp()
                     .lifetime(10 + random.nextInt(40))
@@ -611,6 +640,7 @@ public class BossClientPackets {
                 transform.transformDirection(direction).mul(-1).normalize();
                 float speed = Mth.lerp(spread, 1.7f, 0.3f);
                 var spark = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                        .additiveRendering()
                         .size(0.12f + random.nextFloat() * 0.24f)
                         .friction(0.82f - random.nextFloat() * 0.1f)
                         .lifetime(10 + random.nextInt(8))
@@ -759,6 +789,7 @@ public class BossClientPackets {
     private static ParticleOptions caneStrikeParticleOptions(RandomSource random){
         if (random.nextFloat() < 0.75){
             return SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                    .additiveRendering()
                     .size(0.5f)
                     .lifetime(20 + random.nextInt(0,10))
                     .friction(0.8f + random.nextFloat() * 0.1f)
@@ -823,6 +854,7 @@ public class BossClientPackets {
             Vec3 velocity = direction.scale(speed);
 
             SpriteParticleOptions options = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                    .additiveRendering()
                     .lifetime(12 + random.nextInt(14))
                     .size(0.15f + random.nextFloat() * 0.2f)
                     .xyzRotationSpeed(40 * BossUtil.randomPlusMinus(), 0, 0)
@@ -1122,6 +1154,7 @@ public class BossClientPackets {
                 float hmod = 0.5f * (random.nextFloat() * 0.1f + 0.9f);
 
                 level.addParticle(SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                                .additiveRendering()
                                 .size(0.2f)
                                 .lightenedUp()
                                 .friction(0.8f)
@@ -1171,6 +1204,7 @@ public class BossClientPackets {
                 Vec3 p = pos.add(direction.scale(random.nextFloat() * 4));
 
                 SpriteParticleOptions options = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                        .additiveRendering()
                         .xyzRotationSpeed(20 * BossUtil.randomPlusMinus(),0,0)
                         .friction(0.9f)
                         .lifetime(random.nextInt(15,25))
@@ -1231,6 +1265,7 @@ public class BossClientPackets {
                 for (int y = -r; y <= r; y++) {
                     for (int z = -r; z <= r; z++) {
                         SpriteParticleOptions spriteParticleOptions = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                                .additiveRendering()
                                 .size(0.2f + 0.2f * random.nextFloat())
                                 .xyzRotationSpeed(20 * BossUtil.randomPlusMinus(),0,0)
                                 .lightenedUp()
@@ -1728,6 +1763,7 @@ public class BossClientPackets {
                     .normalize()
                     .scale(random.nextFloat() + 0.05f);
             level.addParticle(SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                            .additiveRendering()
                             .friction(0.7f)
                             .lightenedUp()
                             .lifetime(random.nextInt(10,15))
@@ -1802,6 +1838,7 @@ public class BossClientPackets {
         for (int i = 0; i < 20; i++){
             Vec3 dir = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
             var spark = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                    .additiveRendering()
                     .size(0.1f + random.nextFloat() * 0.12f)
                     .lifetime(random.nextInt(20, 30))
                     .xyzRotation(random.nextFloat() * 90,0,0)

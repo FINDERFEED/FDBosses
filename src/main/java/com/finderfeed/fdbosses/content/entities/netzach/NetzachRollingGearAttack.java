@@ -101,6 +101,7 @@ public class NetzachRollingGearAttack extends BossSimpleProjectile {
             level().addParticle(options, true, ppos.x, ppos.y, ppos.z, pv.x, pv.y, pv.z);
 
             SpriteParticleOptions sprite = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                    .additiveRendering()
                     .size(0.2f + random.nextFloat() * 0.1f)
                     .xyzRotation(random.nextInt(0,360),0, 0)
                     .xyzRotationSpeed(BossUtil.randomPlusMinus() * 20,0, 0)

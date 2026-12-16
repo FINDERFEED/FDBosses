@@ -1,20 +1,28 @@
 package com.finderfeed.fdbosses.client.particles.vanilla_like;
 
+import com.finderfeed.fdlib.systems.particle.FDParticleRenderType;
+import com.finderfeed.fdlib.util.client.particles.ball_particle.BallParticle;
+import com.finderfeed.fdlib.util.client.particles.ball_particle.BallParticleOptions;
 import com.finderfeed.fdlib.util.math.FDMathUtil;
 import com.finderfeed.fdlib.util.rendering.FDEasings;
 import com.finderfeed.fdlib.util.rendering.FDRenderUtil;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
 
 public class AnimatedSpriteParticle extends TextureSheetParticle {
 
@@ -213,8 +221,33 @@ public class AnimatedSpriteParticle extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        return this.options.isAdditive() ? RENDER_TYPE : ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
+
+    public static final ParticleRenderType RENDER_TYPE = new FDParticleRenderType() {
+
+        public @Nullable BufferBuilder begin(Tesselator bufferBuilder, TextureManager textureManager) {
+
+            RenderSystem.depthMask(false);
+            RenderSystem.enableBlend();
+            RenderSystem.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+            RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
+
+            return bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+        }
+
+        public void end() {
+
+        }
+
+        public boolean isTranslucent() {
+            return true;
+        }
+
+        public String toString() {
+            return "fdbosses:additive_particle";
+        }
+    };
 
     @Override
     protected int getLightColor(float pticks) {

@@ -1,5 +1,8 @@
 package com.finderfeed.fdbosses;
 
+import com.finderfeed.fdbosses.content.entities.hit_target.HitTargetEntity;
+import com.finderfeed.fdbosses.content.entities.hit_target.HitTargetRenderer;
+import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.EternitySpiritPodRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPod;
 import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPodButton;
 
@@ -521,6 +524,7 @@ public class BossClientModEvents {
         event.registerSpriteSet(BossParticles.NETZACH_SLASH.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.NETZACH_REVOLVER_BULLET_TRAIL.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.YELLOW_SPARK.get(), AnimatedSpriteParticle.Factory::new);
+        event.registerSpriteSet(BossParticles.NETZACH_ETERNITY_SPIRIT_CHAIN.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.CANE_STRIKE.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.ELECTRIC_STRIKE.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.NETZACH_CRUSH.get(), AnimatedSpriteParticle.Factory::new);
@@ -558,6 +562,10 @@ public class BossClientModEvents {
                 .freeRender(new NetzachQteRenderer())
                 .build());
 
+        event.registerEntityRenderer(BossEntities.HIT_TARGET.get(), FDEntityRendererBuilder.<HitTargetEntity>builder()
+                .freeRender(new HitTargetRenderer())
+                .build());
+
         event.registerEntityRenderer(BossEntities.NETZACH_ETERNITY_SPIRIT_POD.get(), FDEntityRendererBuilder.<NetzachEternitySpiritPod>builder()
                 .addLayer(FDEntityRenderLayerOptions.<NetzachEternitySpiritPod>builder()
                         .model(BossModels.NETZACH_ETERNITY_SPIRIT)
@@ -573,6 +581,7 @@ public class BossClientModEvents {
                             );
                         })
                         .build())
+                .freeRender(new EternitySpiritPodRenderer())
                 .build());
 
         event.registerEntityRenderer(BossEntities.NETZACH_ETERNITY_SPIRIT_POD_BUTTON.get(), FDEntityRendererBuilder.<NetzachEternitySpiritPodButton>builder()

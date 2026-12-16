@@ -55,9 +55,6 @@ public class NetzachEternitySpiritPodButton extends FDEntity implements AutoSeri
                     return;
                 }
 
-                if (!pod.isOpened()){
-                    this.close();
-                }
             }
 
             var ticker = this.getAnimationSystem().getTicker("main");

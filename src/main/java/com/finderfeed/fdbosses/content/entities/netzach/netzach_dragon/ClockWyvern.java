@@ -158,20 +158,20 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
         attackChain.registerAttack(SMACK_EARTH, this::smackEarthAttack);
         attackChain.registerAttack(CLOCK_O_BALLS, this::clockOBalls);
         
-        attackChain
-                .addAttack(1, SMACK_EARTH)
-                .addAttack(2, FLY_UP_AND_SLAM)
-                .addAttack(3, CLOCK_O_BALLS)
-                .addAttack(4, FLY_UP_AND_SLAM_SPAWN)
-                .addAttack(5, TIMED_RAY_ATTACK)
-
-                .addAttack(6, FLY_UP_AND_SLAM)
-                .addAttack(7, AttackOptions.builder()
-                        .addAttack(CLOCK_O_BALLS)
-                        .addAttack(SMACK_EARTH)
-                        .build())
-                .addAttack(8, FLY_UP_AND_SLAM_SPAWN)
-                .addAttack(9, TIMED_RAY_ATTACK);
+//        attackChain
+//                .addAttack(1, SMACK_EARTH)
+//                .addAttack(2, FLY_UP_AND_SLAM)
+//                .addAttack(3, CLOCK_O_BALLS)
+//                .addAttack(4, FLY_UP_AND_SLAM_SPAWN)
+//                .addAttack(5, TIMED_RAY_ATTACK)
+//
+//                .addAttack(6, FLY_UP_AND_SLAM)
+//                .addAttack(7, AttackOptions.builder()
+//                        .addAttack(CLOCK_O_BALLS)
+//                        .addAttack(SMACK_EARTH)
+//                        .build())
+//                .addAttack(8, FLY_UP_AND_SLAM_SPAWN)
+//                .addAttack(9, TIMED_RAY_ATTACK);
 
         this.getAnimationSystem().setAnimationsApplyListener(this::onAnimationsApply);
         this.lookControl = new ClockWyvernLookControl(this);
@@ -201,7 +201,7 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
                 this.wyvernFlyIn();
                 this.spawningTicker--;
             }else if (this.stunnedTime == -1){
-                this.attackChain.tick();
+//                this.attackChain.tick();
             }else{
                 this.tickStunned();
             }
@@ -651,6 +651,7 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
             Vec3 ballCenter = this.position().add(pos.x, pos.y, pos.z);
 
             SpriteParticleOptions spriteParticleOptions = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                    .additiveRendering()
                     .lifetime(9)
                     .lightenedUp()
                     .friction(1.18f)
@@ -740,6 +741,7 @@ public class ClockWyvern extends FDMob implements AutoSerializable {
 
             for (int i = 0; i < 10; i++){
                 SpriteParticleOptions spark = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                        .additiveRendering()
                         .quadSizeDecreasing()
                         .xyzRotation(10 * BossUtil.randomPlusMinus(),0,0)
                         .lifetime(10 + random.nextInt(5))

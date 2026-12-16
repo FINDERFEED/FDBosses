@@ -161,6 +161,7 @@ public class NetzachAerialGearAttack extends BossSimpleProjectile implements Aut
                     }
                 }else{
                     options = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                            .additiveRendering()
                             .frictionAffectsRotation()
                             .alphaDecreasing()
                             .size(0.15f)

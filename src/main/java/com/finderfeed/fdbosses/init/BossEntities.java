@@ -1,5 +1,6 @@
 package com.finderfeed.fdbosses.init;
 
+import com.finderfeed.fdbosses.content.entities.hit_target.HitTargetEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPod;
 import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPodButton;
 
@@ -446,6 +447,12 @@ public class BossEntities {
 
 
     //NETZACH
+    public static final Supplier<EntityType<HitTargetEntity>> HIT_TARGET = ENTITIES.register("hit_target", () -> EntityType.Builder.of(
+                    HitTargetEntity::new, MobCategory.MISC)
+            .sized(0.4f, 0.4f)
+            .clientTrackingRange(10)
+            .build("hit_target"));
+
     public static final Supplier<EntityType<NetzachEternitySpiritPod>> NETZACH_ETERNITY_SPIRIT_POD = ENTITIES.register("netzach_eternity_spirit_pod", () -> EntityType.Builder.of(
                     NetzachEternitySpiritPod::new, MobCategory.MISC)
             .sized(2.75f, 4f)

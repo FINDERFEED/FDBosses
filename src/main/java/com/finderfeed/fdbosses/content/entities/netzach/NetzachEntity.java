@@ -2548,6 +2548,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 double speed = maxSpeed * (1 + 2 * this.random.nextDouble()) / 3;
 
                 var spark = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                        .additiveRendering()
                         .size(legSparkSize)
                         .lifetime(12 + this.random.nextInt(8))
                         .xyzRotation(this.random.nextFloat() * 360, 0, 0)

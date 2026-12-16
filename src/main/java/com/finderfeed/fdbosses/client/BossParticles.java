@@ -208,6 +208,7 @@ public class BossParticles {
     public static final Supplier<ASParticleType> NETZACH_SLASH = PARTICLES.register("netzach_slash", ()-> new ASParticleType(true));
     public static final Supplier<ASParticleType> NETZACH_REVOLVER_BULLET_TRAIL = PARTICLES.register("netzach_revolver_bullet_trail", ()-> new ASParticleType(true));
     public static final Supplier<ASParticleType> YELLOW_SPARK = PARTICLES.register("yellow_spark", ()-> new ASParticleType(true));
+    public static final Supplier<ASParticleType> NETZACH_ETERNITY_SPIRIT_CHAIN = PARTICLES.register("netzach_eternity_spirit_chain", ()-> new ASParticleType(true));
     public static final Supplier<ASParticleType> CANE_STRIKE = PARTICLES.register("cane_strike", ()-> new ASParticleType(true));
     public static final Supplier<ASParticleType> ELECTRIC_STRIKE = PARTICLES.register("electric_strike", ()-> new ASParticleType(true));
     public static final Supplier<ASParticleType> NETZACH_CRUSH = PARTICLES.register("netzach_crush", ()-> new ASParticleType(true));

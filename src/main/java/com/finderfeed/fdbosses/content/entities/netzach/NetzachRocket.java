@@ -78,6 +78,7 @@ public class NetzachRocket extends BossSimpleProjectile {
         rotation.transformDirection(velocity).mul(0.15f);
 
         var spark = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                .additiveRendering()
                 .size(0.1f + this.random.nextFloat() * 0.12f)
                 .lifetime(8 + this.random.nextInt(6))
                 .friction(0.82f + this.random.nextFloat() * 0.08f)

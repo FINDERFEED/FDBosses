@@ -104,6 +104,7 @@ public class ClockWyvernChargingSpot extends FDOwnableEntity implements AutoSeri
                 );
 
                 SpriteParticleOptions options = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                        .additiveRendering()
                         .size(0.25f)
                         .friction(0.7f)
                         .alphaDecreasing()

@@ -43,7 +43,7 @@ public class UnstableTimeOverlay implements LayeredDraw.Layer {
 
     @Override
     public void render(GuiGraphics graphics, DeltaTracker tracker){
-        if (!active || Minecraft.getInstance().options.hideGui) return;
+        if (!active || Minecraft.getInstance().options.hideGui || true) return;
 
         float partialTick = tracker.getGameTimeDeltaPartialTick(false);
         float time = Mth.lerp(partialTick, (float) previousTime, currentTime);

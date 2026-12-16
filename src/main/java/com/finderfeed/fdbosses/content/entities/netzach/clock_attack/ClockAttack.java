@@ -434,6 +434,7 @@ public class ClockAttack extends FDEntity implements AutoSerializable {
             Vec3 speed = dir.scale(random.nextFloat() * 0.5f + 0.05f).add(0, FDEasings.easeIn(random.nextFloat()) * 0.5f,0);
 
             SpriteParticleOptions options = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK.get())
+                    .additiveRendering()
                     .lifetime(10 + random.nextInt(10))
                     .alphaDecreasing()
                     .xyzRotation(BossUtil.randomPlusMinus() * 20, 0, 0)
