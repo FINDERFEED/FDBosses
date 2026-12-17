@@ -83,6 +83,7 @@ import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_repair_crys
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_slash.MalkuthSlashRenderer;
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_warrior.MalkuthWarriorEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachRocket;
+import com.finderfeed.fdbosses.content.entities.netzach.renderer.NetzachTransformation;
 import com.finderfeed.fdbosses.content.entities.netzach.revolver_bullet.NetzachRevolverBullet;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachAerialGearAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEffectOverlay;
@@ -872,7 +873,11 @@ public class BossClientModEvents {
                         }))
                 .build());
 
+        var netzachTransform = new NetzachTransformation();
         event.registerEntityRenderer(BossEntities.NETZACH.get(), FDEntityRendererBuilder.<NetzachEntity>builder()
+                    .ignoreYaw((netzachEntity, v) -> {
+                        return netzachEntity.getVehicle() instanceof ClockWyvern;
+                    })
                     .addLayer(FDEntityRenderLayerOptions.<NetzachEntity>builder()
                             .model(BossModels.NETZACH_LAYER)
                             .renderType((e, p) -> {
@@ -914,6 +919,7 @@ public class BossClientModEvents {
                                     return new FDColor(0,0,0,0);
                                 }
                             }))
+                            .transformation(netzachTransform)
                             .renderCondition((netzachEntity -> {
                                 return netzachEntity.getVisibilityPercent(0) > 0;
                             }))
@@ -928,6 +934,7 @@ public class BossClientModEvents {
                             .renderCondition((netzachEntity -> {
                                 return netzachEntity.getVisibilityPercent(0) > 0;
                             }))
+                            .transformation(netzachTransform)
                             .build())
                         .shouldRender((netzachEntity, frustum, v, v1, v2) -> true)
                         .freeRender((netzach, yaw, pticks, matrices, buffers, light) -> {

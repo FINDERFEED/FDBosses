@@ -1,5 +1,6 @@
 package com.finderfeed.fdbosses.content.entities.netzach.stun_clock_o_ball;
 
+import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.content.entities.FDOwnableEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEntity;
@@ -70,7 +71,7 @@ public class NetzachStunClockOBall extends FDOwnableEntity implements AutoSerial
             if (toTarget.lengthSqr() < 0.75f){
                 if (this.reflected && target instanceof NetzachEntity netzach){
                     netzach.netzachReflectedClockOBall();
-                }else{
+                }else if (!(target instanceof INetzachBossBuddy)){
                     Entity attacker = this.reflected ? this.getOriginalTarget() : this.getOwner();
                     target.hurt(this.damageSources().indirectMagic(this, attacker), IMPACT_DAMAGE);
                 }

@@ -1,5 +1,6 @@
 package com.finderfeed.fdbosses.content.entities;
 
+import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -63,7 +64,7 @@ public abstract class BossSimpleProjectile extends FDOwnableEntity {
 
         AABB path = new AABB(start, block.getLocation()).inflate(this.targetBoxInflate());
 
-        for (Entity entity : this.level().getEntities(this, path, candidate -> candidate != owner && this.canHitEntity(candidate))){
+        for (Entity entity : this.level().getEntities(this, path, candidate -> candidate != owner && !(candidate instanceof INetzachBossBuddy) && this.canHitEntity(candidate))){
 
             AABB box = entity.getBoundingBox().inflate(targetBoxInflate());
 

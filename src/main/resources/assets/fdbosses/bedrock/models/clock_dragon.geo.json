@@ -545,6 +545,11 @@
 					"name": "wlev8",
 					"parent": "body_main",
 					"pivot": [-7, 24.5, -7]
+				},
+				{
+					"name": "saddle",
+					"parent": "body_main",
+					"pivot": [0, 31, -9]
 				}
 			]
 		}

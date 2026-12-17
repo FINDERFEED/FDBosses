@@ -1,5 +1,6 @@
 package com.finderfeed.fdbosses.content.entities.netzach.netzach_clock_pendulum;
 
+import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import com.finderfeed.fdbosses.BossClientPackets;
 import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.client.particles.colored_jumping_particles.ColoredJumpingParticle;
@@ -255,9 +256,7 @@ public class NetzachClockPendulum extends FDEntity implements AutoSerializable {
             Vec3 startPos = dir.scale(l1 - width / 2).add(this.position().add(0,-1,0));
 
 
-            var entities = FDTargetFinder.getEntitiesInHorizontalBox(LivingEntity.class, level(), startPos, new Vec2((float)dir.x, (float) dir.z), l2 - l1 + width, width, 5f, (e)->{
-                return true;
-            });
+            var entities = FDTargetFinder.getEntitiesInHorizontalBox(LivingEntity.class, level(), startPos, new Vec2((float)dir.x, (float) dir.z), l2 - l1 + width, width, 5f, e -> !(e instanceof INetzachBossBuddy));
 
             for (var entity : entities){
                 entity.hurt(level().damageSources().magic(), 1);

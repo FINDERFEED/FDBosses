@@ -403,6 +403,9 @@ public class BossAnims {
         return new Animation(FDBosses.location("netzach"));
     });
 
+    public static final DeferredHolder<Animation,Animation> NETZACH_RIDE_DRAGON = ANIMATIONS.register("netzach_ride_dragon",
+            () -> new Animation(FDBosses.location("netzach")));
+
     public static final DeferredHolder<Animation,Animation> NETZACH_STUN_FLY_AWAY = ANIMATIONS.register("netzach_stun_fly_away", () -> {
         return new Animation(FDBosses.location("netzach"));
     });
@@ -430,6 +433,9 @@ public class BossAnims {
     public static DeferredHolder<Animation,Animation> TIME_STABILIZER_CLOCK_BROKEN = ANIMATIONS.register("time_stabilizer_clock_broken", ()->{
         return new Animation(ResourceLocation.tryBuild(FDBosses.MOD_ID,"time_stabilizer"));
     });
+
+    public static final DeferredHolder<Animation,Animation> CLOCK_WYVERN_FLY_IN = ANIMATIONS.register("clock_wyvern_fly_in",
+            () -> new Animation(FDBosses.location("clock_wyvern")));
 
     public static DeferredHolder<Animation,Animation> CLOCK_WYVERN_IDLE = ANIMATIONS.register("clock_wyvern_idle", ()->{
         return new Animation(ResourceLocation.tryBuild(FDBosses.MOD_ID,"clock_wyvern"));

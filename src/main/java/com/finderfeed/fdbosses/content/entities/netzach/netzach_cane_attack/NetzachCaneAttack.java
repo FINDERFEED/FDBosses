@@ -1,5 +1,6 @@
 package com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack;
 
+import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.client.particles.arc_preparation_particle.ArcAttackPreparationParticleOptions;
 import com.finderfeed.fdbosses.client.particles.smoke_particle.BigSmokeParticleOptions;
@@ -119,7 +120,7 @@ public class NetzachCaneAttack extends Entity implements AutoSerializable {
 
     private void explode(){
         Vec3 center = this.position();
-        for (var target : FDTargetFinder.getEntitiesInCylinder(LivingEntity.class, this.level(), center, this.radius * 2, this.radius)){
+        for (var target : FDTargetFinder.getEntitiesInCylinder(LivingEntity.class, this.level(), center, this.radius * 2, this.radius, e -> !(e instanceof INetzachBossBuddy))){
             target.hurt(this.damageSources().magic(), this.damage);
         }
         BossUtil.netzachCaneStrike(this.level(), center, this.radius);

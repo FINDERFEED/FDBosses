@@ -96,7 +96,7 @@ import java.util.Comparator;
 import java.util.UUID;
 import java.util.List;
 
-public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable, AutoSerializable {
+public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable, AutoSerializable, INetzachBossBuddy {
 
     public static final int VISIBILITY_TIME = 3;
 
@@ -276,6 +276,8 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
 
                         .addAttack(SUPER_STUN_RUSH)
+                        .addAttack(CALL_CLOCK_WYVERN)
+
 //
 //                        .addAttack(aLotOfAttacks)
 //                        .addAttack(DISAPPEAR)
@@ -434,25 +436,78 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     @SerializableField
     private UUID clockWyvernId;
 
-    private boolean callClockWyvern(AttackInstance attack){
-        if (attack.stage == 0){
-            this.stunDefenceTicks = 0;
-            this.clockWyvernId = ClockWyvern.summon(this.level(), this.spawnPos).getUUID();
-            attack.nextStage();
-        }else if (attack.stage == 1){
-            var entity = ((ServerLevel) this.level()).getEntity(this.clockWyvernId);
-            if (!(entity instanceof ClockWyvern wyvern) || !wyvern.isAlive() || wyvern.distanceToSqr(this.spawnPos) > 80 * 80){
-                this.clockWyvernId = null;
-                attack.nextStage();
-            }else if (wyvern.isStunned()){
+    private boolean callClockWyvern(AttackInstance instance){
+
+        int stage = instance.stage;
+        int tick = instance.tick;
+
+        if (stage == 0){
+            this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_RIDE_DRAGON)
+                    .build());
+            instance.nextStage();
+        }else if (stage == 1){
+            if (tick >= 15){
+                Vec3 fwd = this.getForward()
+                        .multiply(1,0,1)
+                        .normalize()
+                        .scale(0.3f)
+                        .reverse();
+                this.setDeltaMovement(fwd.x,1.1,fwd.z);
+                instance.nextStage();
+            }
+        }else if (stage == 2){
+            this.clockWyvernId = ClockWyvern.summon(this.level(), this.position(), this.getForward()).getUUID();
+            instance.nextStage();
+        }else if (stage == 3){
+            if (tick >= 17){
+                var wyvern = this.getClockWyvern();
+                if (wyvern == null){
+                    wyvern = ClockWyvern.summon(level(), spawnPos, this.getForward());
+                    this.clockWyvernId = wyvern.getUUID();
+                }
+                this.startRiding(wyvern, true);
+                instance.nextStage();
+            }
+        }else if (stage == 4){
+            var wyvern = this.getClockWyvern();
+            if (wyvern == null){
+                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_IDLE).build());
+                this.stopRiding();
+                instance.nextStage();
+                return false;
+            }
+
+            if (this.getVehicle() != wyvern){
+                this.startRiding(wyvern, true);
+            }
+
+            if (wyvern.isStunned()){
                 this.stunnedTimeDefence();
             }else{
                 this.stunDefenceTicks = 0;
             }
-        }else{
-            return attack.tick >= 40;
+
+        }else if (stage == 5){
+            this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_IDLE).build());
+            return tick > 40;
         }
+
         return false;
+    }
+
+    private ClockWyvern getClockWyvern(){
+        if (clockWyvernId == null){
+            return null;
+        }
+
+        var wyvern = (ClockWyvern) ((ServerLevel)level()).getEntity(clockWyvernId);
+
+        if (wyvern == null || !wyvern.isAlive() || wyvern.distanceTo(this) > 100){
+            this.clockWyvernId = null;
+            return null;
+        }
+
+        return wyvern;
     }
 
     @SerializableField
@@ -775,7 +830,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                     this.stunRushPath = null;
                     this.teleportTo(landing.x, landing.y, landing.z);
                     this.setDeltaMovement(Vec3.ZERO);
-                    for (var entity : FDTargetFinder.getEntitiesInSphere(LivingEntity.class, this.level(), landing, 3, e -> e != this)){
+                    for (var entity : FDTargetFinder.getEntitiesInSphere(LivingEntity.class, this.level(), landing, 3, e -> !(e instanceof INetzachBossBuddy))){
                         entity.hurt(this.level().damageSources().magic(), 10f);
                     }
                     BossUtil.netzachCrush((ServerLevel) this.level(), landing, 60);
@@ -1925,7 +1980,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 this.setDeltaMovement(Vec3.ZERO);
             }else if (tick == 2){
 
-                var targets = FDTargetFinder.getEntitiesInSphere(LivingEntity.class, level(), this.position(), 3.5f);
+                var targets = FDTargetFinder.getEntitiesInSphere(LivingEntity.class, level(), this.position(), 3.5f, e -> !(e instanceof INetzachBossBuddy));
                 for (var target : targets){
                     target.hurt(level().damageSources().magic(), 10f);
                 }
@@ -2035,7 +2090,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 BossUtil.netzachPushAway((ServerLevel) level(), this.position(), 60, (int) radius * 2);
 
                 var targets = FDTargetFinder.getEntitiesInSphere(LivingEntity.class, level(), this.position(), radius, entity -> {
-                    return entity != this;
+                    return !(entity instanceof INetzachBossBuddy);
                 });
 
                 for (var target : targets){
@@ -2074,7 +2129,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         BossUtil.netzachPushAway((ServerLevel) level(), this.position(), 60, (int) Math.ceil(radius * 2));
 
         var targets = FDTargetFinder.getEntitiesInSphere(LivingEntity.class, level(), this.position(), radius, entity -> {
-            return entity != this;
+            return !(entity instanceof INetzachBossBuddy);
         });
 
         for (var target : targets){
@@ -2341,7 +2396,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                         (float) slashDirection.z
                 );
                 var targets = FDTargetFinder.getEntitiesInArc(LivingEntity.class, level(), this.position().add(0,-0.5,0), direction, FDMathUtil.FPI / 2,
-                        this.getBbHeight() + 0.5f, 1.3f);
+                        this.getBbHeight() + 0.5f, 1.3f, e -> !(e instanceof INetzachBossBuddy));
                 for (var t : targets){
                     t.hurt(level().damageSources().magic(), 2);
                 }
@@ -2387,7 +2442,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 ((ServerLevel)level()).sendParticles(options3, circlePos1.x, circlePos1.y, circlePos1.z, 1, 0,0,0,0);
 
                 var targets = FDHelpers.traceEntities(level(), dashStartPos.add(0, this.getBbHeight() / 2,0), pos.add(0, this.getBbHeight() / 2,0), 0.2f, (entity) -> {
-                    return entity instanceof LivingEntity;
+                    return entity instanceof LivingEntity && !(entity instanceof INetzachBossBuddy);
                 });
                 for (var t : targets){
                     t.hurt(level().damageSources().magic(), 10);

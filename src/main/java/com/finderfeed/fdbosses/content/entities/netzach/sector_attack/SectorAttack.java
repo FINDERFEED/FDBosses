@@ -1,5 +1,6 @@
 package com.finderfeed.fdbosses.content.entities.netzach.sector_attack;
 
+import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.client.BossParticles;
 import com.finderfeed.fdbosses.client.particles.vanilla_like.SpriteParticleOptions;
@@ -116,7 +117,7 @@ public class SectorAttack extends OwnableEntity implements AutoSerializable {
                 center.x + shape.getMaxBoundX(), this.getY() + 10, center.z + shape.getMaxBoundZ()
         );
 
-        for (var entity : this.level().getEntitiesOfClass(LivingEntity.class, box)){
+        for (var entity : this.level().getEntitiesOfClass(LivingEntity.class, box, e -> !(e instanceof INetzachBossBuddy))){
             Vector2f point = new Vector2f((float) (entity.getX() - center.x), (float) (entity.getZ() - center.z));
             for (var part : shape.getShapes()){
                 if (BossUtil.isPointIn2dShape(part, point)){

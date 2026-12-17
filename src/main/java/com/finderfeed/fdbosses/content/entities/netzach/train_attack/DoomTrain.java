@@ -1,5 +1,6 @@
 package com.finderfeed.fdbosses.content.entities.netzach.train_attack;
 
+import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import com.finderfeed.fdbosses.init.BossAnims;
 import com.finderfeed.fdlib.nbt.AutoSerializable;
 import com.finderfeed.fdlib.nbt.SerializableField;
@@ -173,7 +174,7 @@ public class DoomTrain extends FDEntity implements AutoSerializable, IEntityWith
                 float width = this.getBbWidth() + 0.5f;
                 Vec3 start = from.subtract(movement.scale(width / (2 * length)));
                 targets.addAll(FDTargetFinder.getEntitiesInHorizontalBox(LivingEntity.class, this.level(), start,
-                        new Vec2((float)movement.x, (float)movement.z), (float)length + width, width, this.getBbHeight(), LivingEntity::isAlive));
+                        new Vec2((float)movement.x, (float)movement.z), (float)length + width, width, this.getBbHeight(), entity -> entity.isAlive() && !(entity instanceof INetzachBossBuddy)));
             }
 
             distance = nextDistance;

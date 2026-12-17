@@ -1,5 +1,6 @@
 package com.finderfeed.fdbosses.content.entities.netzach.giant_clock_arrow_attack;
 
+import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.client.BossParticles;
 import com.finderfeed.fdbosses.client.particles.vanilla_like.SpriteParticleOptions;
@@ -132,7 +133,7 @@ public class GiantClockArrowAttack extends Entity {
     }
 
     private void dealDamage(){
-        for (var target : FDTargetFinder.getEntitiesInCylinder(LivingEntity.class, this.level(), this.position(), 5, this.getRadius())){
+        for (var target : FDTargetFinder.getEntitiesInCylinder(LivingEntity.class, this.level(), this.position(), 5, this.getRadius(), e -> !(e instanceof INetzachBossBuddy))){
             target.hurt(this.damageSources().magic(), this.damage);
         }
     }

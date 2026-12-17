@@ -1,5 +1,6 @@
 package com.finderfeed.fdbosses.content.entities.netzach.netzach_ghost_crush;
 
+import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.client.particles.arc_preparation_particle.ArcAttackPreparationParticleOptions;
 import com.finderfeed.fdbosses.content.util.HorizontalCircleRandomDirections;
@@ -91,7 +92,7 @@ public class NetzachGhostCrush extends Entity implements AutoSerializable {
 
             if (this.tickCount == duration){
                 BossUtil.netzachCrush((ServerLevel) level(), this.position(), 60);
-                for (var target : FDTargetFinder.getEntitiesInSphere(LivingEntity.class, level(), this.position(), this.radius)){
+                for (var target : FDTargetFinder.getEntitiesInSphere(LivingEntity.class, level(), this.position(), this.radius, e -> !(e instanceof INetzachBossBuddy))){
                     target.hurt(this.damageSources().magic(), this.damage);
                 }
             }

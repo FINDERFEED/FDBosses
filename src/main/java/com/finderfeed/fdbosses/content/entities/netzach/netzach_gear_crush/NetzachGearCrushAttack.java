@@ -1,5 +1,6 @@
 package com.finderfeed.fdbosses.content.entities.netzach.netzach_gear_crush;
 
+import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.client.BossParticles;
 import com.finderfeed.fdbosses.client.particles.colored_jumping_particles.ColoredJumpingParticleOptions;
@@ -119,7 +120,7 @@ public class NetzachGearCrushAttack extends FDOwnableEntity {
 
             Vec3 start = this.position().add(new Vec3(3.5,1.75 + yOffset,0).yRot((float) Math.toRadians(angle)));
 
-            for (Entity target : FDHelpers.traceEntities(this.level(), start, center, 0.35, entity -> entity instanceof LivingEntity && entity != owner)){
+            for (Entity target : FDHelpers.traceEntities(this.level(), start, center, 0.35, entity -> entity instanceof LivingEntity && entity != owner && !(entity instanceof INetzachBossBuddy))){
                 targets.add((LivingEntity) target);
             }
 

@@ -19,9 +19,9 @@ public class ClockWyvernBodyRotationControl extends BodyRotationControl {
             this.mob.yBodyRot = this.mob.getYRot();
             this.rotateHeadIfNecessary();
         } else {
-            if (this.notCarryingMobPassengers()) {
+//            if (this.notCarryingMobPassengers()) {
                 this.rotateBodyIfNecessary();
-            }
+//            }
         }
     }
 

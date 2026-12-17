@@ -1,5 +1,6 @@
 package com.finderfeed.fdbosses.content.entities.netzach.clock_attack;
 
+import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.client.BossParticles;
 import com.finderfeed.fdbosses.client.particles.colored_jumping_particles.ColoredJumpingParticleOptions;
@@ -155,7 +156,7 @@ public class ClockAttack extends FDEntity implements AutoSerializable {
                     var targets = FDTargetFinder.getEntitiesInArc(LivingEntity.class, level(), this.position().add(0,-1,0),
                             new Vec2((float) dir.x, (float) dir.z),
                             this.rotationAngle - this.previousRotationAngle,
-                            1.5f,RADIUS
+                            1.5f, RADIUS, e -> !(e instanceof INetzachBossBuddy)
                             );
 
                     for (var target : targets){

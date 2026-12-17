@@ -210,7 +210,7 @@ public class NetzachAerialGearAttack extends BossSimpleProjectile implements Aut
 
             var targets = FDTargetFinder.getEntitiesInArc(LivingEntity.class, level(), result.getLocation().add(fwd.scale(-0.6f)), new Vec2(
                     (float) fwd.x, (float) fwd.z
-            ), FDMathUtil.FPI / 2, 1.25f, 3.8f);
+            ), FDMathUtil.FPI / 2, 1.25f, 3.8f, e -> !(e instanceof INetzachBossBuddy));
 
             for (var target : targets){
                 target.hurt(level().damageSources().magic(), 1);
