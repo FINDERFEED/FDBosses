@@ -332,7 +332,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.attackChain.tick();
             
         }else{
-
+            this.trackSitting();
             this.checkChargingUpEffect();
             this.spawnChargeUpLegSparks();
             this.handleVisibility();
@@ -475,6 +475,12 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 this.stopRiding();
                 instance.nextStage();
                 return false;
+            }
+
+            if (this.getAnimationSystem().getTickerAnimation(MAIN_LAYER) != BossAnims.NETZACH_RIDE_DRAGON.get()){
+                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_RIDE_DRAGON)
+                                .startTime(BossAnims.NETZACH_RIDE_DRAGON.get().getAnimTime())
+                        .build());
             }
 
             if (this.getVehicle() != wyvern){
@@ -2763,6 +2769,69 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             Vec3 ppos = currentPos.add(nb.scale(i));
             level().addParticle(new EntityGhostParticleOptions(this, 3), true, ppos.x, ppos.y, ppos.z,0,0,0);
         }
+
+    }
+
+    private double currentY;
+    private double oldY;
+
+    private Vector3f oldDirection;
+    private Vector3f newDirection;
+
+    private double externalForce;
+
+    public float currentDisplacement = 0;
+    public float oldDisplacement = 0;
+
+    private void trackSitting(){
+        var ticker = this.getAnimationSystem().getTicker(MAIN_LAYER);
+
+        this.oldY = currentY;
+        this.currentY = this.getY();
+
+        this.oldDisplacement = this.currentDisplacement;
+
+        var vehicle = this.getVehicle();
+
+        if (!(vehicle instanceof ClockWyvern wyvern) || ticker.getAnimation() != BossAnims.NETZACH_RIDE_DRAGON.get() || !ticker.timeEnded()){
+            currentDisplacement = 0;
+            oldDirection = null;
+            newDirection = null;
+            return;
+        }
+
+        Matrix4f transform = wyvern.getModelPartTransformation("saddle", ClockWyvern.getAnimatedModel());
+
+        float angleForce = 0;
+
+        if (oldDirection == null || newDirection == null){
+            oldDirection = transform.transformDirection(new Vector3f(0,0,1));
+            newDirection = new Vector3f(oldDirection);
+        }else{
+            oldDirection = newDirection;
+            newDirection = transform.transformDirection(new Vector3f(0, 0, 1));
+
+            double dot = newDirection.dot(oldDirection);
+            angleForce = 5 * (1 - (float) dot);
+
+            if (newDirection.y < oldDirection.y){
+                angleForce *= -1;
+            }
+        }
+
+
+        double yDelta = (currentY - oldY) * 5;
+
+        float maxReturningForce = 0.22f;
+        float currentReturningForce = Mth.clamp(-currentDisplacement, -maxReturningForce, maxReturningForce);
+
+        externalForce += angleForce + yDelta + currentReturningForce;
+
+        float stiffness = 0.75f;
+        externalForce = Mth.clamp(externalForce, -1, 1) * stiffness;
+
+        this.currentDisplacement += (float) externalForce;
+        this.currentDisplacement = Mth.clamp(currentDisplacement, -1, 1);
 
     }
 

@@ -298,36 +298,39 @@ public class BossAnims {
 
     //NETZACH
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_OPEN_CHAINED = ANIMATIONS.register("netzach_eternity_spirit_open_chained", () ->
-            new Animation(FDBosses.location("netzach_eternity_spirit")));
-
-    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_IDLE_CHAINED = ANIMATIONS.register("netzach_eternity_spirit_idle_chained", () ->
-            new Animation(FDBosses.location("netzach_eternity_spirit")));
-
-    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_FALL_CHAINED = ANIMATIONS.register("netzach_eternity_spirit_fall_chained", () ->
-            new Animation(FDBosses.location("netzach_eternity_spirit")));
-
-    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_IDLE = ANIMATIONS.register("netzach_eternity_spirit_idle", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_OPEN_CHAINED = ANIMATIONS.register("netzach_eternity_spirit_open_chained", ()->{
         return new Animation(FDBosses.location("netzach_eternity_spirit"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_OPEN = ANIMATIONS.register("netzach_eternity_spirit_open", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_IDLE_CHAINED = ANIMATIONS.register("netzach_eternity_spirit_idle_chained", ()->{
         return new Animation(FDBosses.location("netzach_eternity_spirit"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_CLOSE = ANIMATIONS.register("netzach_eternity_spirit_close", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_FALL_CHAINED = ANIMATIONS.register("netzach_eternity_spirit_fall_chained", ()->{
         return new Animation(FDBosses.location("netzach_eternity_spirit"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_BUTTON_SHOW = ANIMATIONS.register("netzach_eternity_spirit_button_show", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_IDLE = ANIMATIONS.register("netzach_eternity_spirit_idle", ()->{
+        return new Animation(FDBosses.location("netzach_eternity_spirit"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_OPEN = ANIMATIONS.register("netzach_eternity_spirit_open", ()->{
+        return new Animation(FDBosses.location("netzach_eternity_spirit"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_CLOSE = ANIMATIONS.register("netzach_eternity_spirit_close", ()->{
+        return new Animation(FDBosses.location("netzach_eternity_spirit"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_BUTTON_SHOW = ANIMATIONS.register("netzach_eternity_spirit_button_show", ()->{
         return new Animation(FDBosses.location("netzach_eternity_spirit_button"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_BUTTON_HIDE = ANIMATIONS.register("netzach_eternity_spirit_button_hide", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_ETERNITY_SPIRIT_BUTTON_HIDE = ANIMATIONS.register("netzach_eternity_spirit_button_hide", ()->{
         return new Animation(FDBosses.location("netzach_eternity_spirit_button"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_QTE = ANIMATIONS.register("netzach_qte", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_QTE = ANIMATIONS.register("netzach_qte", ()->{
         return new Animation(FDBosses.location("netzach"));
     });
 
@@ -379,38 +382,47 @@ public class BossAnims {
         return new Animation(FDBosses.location("netzach"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_BAZOOKA_SHOOT = ANIMATIONS.register("netzach_bazooka_shoot", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_BAZOOKA_SHOOT = ANIMATIONS.register("netzach_bazooka_shoot", ()->{
         return new Animation(FDBosses.location("netzach"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_CLOCK_O_BALLS_SHOOT = ANIMATIONS.register("netzach_clock_o_balls_shoot", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_CLOCK_O_BALLS_SHOOT = ANIMATIONS.register("netzach_clock_o_balls_shoot", ()->{
         return new Animation(FDBosses.location("netzach"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_START_STUNRUSH = ANIMATIONS.register("netzach_start_stunrush", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_START_STUNRUSH = ANIMATIONS.register("netzach_start_stunrush", ()->{
         return new Animation(FDBosses.location("netzach"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_ULTRAMEGASMACK = ANIMATIONS.register("netzach_ultramegasmack", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_ULTRAMEGASMACK = ANIMATIONS.register("netzach_ultramegasmack", ()->{
         return new Animation(FDBosses.location("netzach"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_STUNNED = ANIMATIONS.register("netzach_stunned", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_STUNNED = ANIMATIONS.register("netzach_stunned", ()->{
         return new Animation(FDBosses.location("netzach"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_STUN_TRANSITION = ANIMATIONS.register("netzach_stun_transition", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_STUN_TRANSITION = ANIMATIONS.register("netzach_stun_transition", ()->{
         return new Animation(FDBosses.location("netzach"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_RIDE_DRAGON = ANIMATIONS.register("netzach_ride_dragon",
-            () -> new Animation(FDBosses.location("netzach")));
-
-    public static final DeferredHolder<Animation,Animation> NETZACH_STUN_FLY_AWAY = ANIMATIONS.register("netzach_stun_fly_away", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_RIDE_DRAGON = ANIMATIONS.register("netzach_ride_dragon", ()->{
         return new Animation(FDBosses.location("netzach"));
     });
 
-    public static final DeferredHolder<Animation,Animation> NETZACH_REVOLVER_SHOOT = ANIMATIONS.register("netzach_revolver_shoot", () -> {
+    public static final DeferredHolder<Animation,Animation> NETZACH_RIDE_DRAGON_OFFSET_UP = ANIMATIONS.register("netzach_ride_dragon_offset_up", ()->{
+        return new Animation(FDBosses.location("netzach"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_RIDE_DRAGON_OFFSET_DOWN = ANIMATIONS.register("netzach_ride_dragon_offset_down", ()->{
+        return new Animation(FDBosses.location("netzach"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_STUN_FLY_AWAY = ANIMATIONS.register("netzach_stun_fly_away", ()->{
+        return new Animation(FDBosses.location("netzach"));
+    });
+
+    public static final DeferredHolder<Animation,Animation> NETZACH_REVOLVER_SHOOT = ANIMATIONS.register("netzach_revolver_shoot", ()->{
         return new Animation(FDBosses.location("netzach"));
     });
 
@@ -469,11 +481,13 @@ public class BossAnims {
         return new Animation(ResourceLocation.tryBuild(FDBosses.MOD_ID,"clock_wyvern"));
     });
 
-    public static final DeferredHolder<Animation,Animation> CLOCK_WYVERN_SMACK_EARTH_LEFT = ANIMATIONS.register("clock_wyvern_smack_earth_left",
-            ()->new Animation(FDBosses.location("clock_wyvern")));
+    public static final DeferredHolder<Animation,Animation> CLOCK_WYVERN_SMACK_EARTH_LEFT = ANIMATIONS.register("clock_wyvern_smack_earth_left", ()->{
+        return new Animation(FDBosses.location("clock_wyvern"));
+    });
 
-    public static final DeferredHolder<Animation,Animation> CLOCK_WYVERN_SMACK_EARTH_RIGHT = ANIMATIONS.register("clock_wyvern_smack_earth_right",
-            ()->new Animation(FDBosses.location("clock_wyvern")));
+    public static final DeferredHolder<Animation,Animation> CLOCK_WYVERN_SMACK_EARTH_RIGHT = ANIMATIONS.register("clock_wyvern_smack_earth_right", ()->{
+        return new Animation(FDBosses.location("clock_wyvern"));
+    });
 
     public static DeferredHolder<Animation,Animation> CLOCK_WYVERN_FLY_AND_SLAM = ANIMATIONS.register("clock_wyvern_fly_and_slam", ()->{
         return new Animation(ResourceLocation.tryBuild(FDBosses.MOD_ID,"clock_wyvern"));
@@ -511,7 +525,8 @@ public class BossAnims {
         return new Animation(ResourceLocation.tryBuild(FDBosses.MOD_ID,"doom_train_tunnel"));
     });
 
-    public static final DeferredHolder<Animation,Animation> DOOM_TRAIN_RIDE = ANIMATIONS.register("doom_train_ride",
-            ()->new Animation(FDBosses.location("doom_train")));
+    public static final DeferredHolder<Animation,Animation> DOOM_TRAIN_RIDE = ANIMATIONS.register("doom_train_ride", ()->{
+        return new Animation(FDBosses.location("doom_train"));
+    });
 
 }

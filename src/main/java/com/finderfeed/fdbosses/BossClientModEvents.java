@@ -83,6 +83,7 @@ import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_repair_crys
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_slash.MalkuthSlashRenderer;
 import com.finderfeed.fdbosses.content.entities.malkuth_boss.malkuth_warrior.MalkuthWarriorEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachRocket;
+import com.finderfeed.fdbosses.content.entities.netzach.renderer.NetzachBoneTransformations;
 import com.finderfeed.fdbosses.content.entities.netzach.renderer.NetzachTransformation;
 import com.finderfeed.fdbosses.content.entities.netzach.revolver_bullet.NetzachRevolverBullet;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachAerialGearAttack;
@@ -880,6 +881,7 @@ public class BossClientModEvents {
                     })
                     .addLayer(FDEntityRenderLayerOptions.<NetzachEntity>builder()
                             .model(BossModels.NETZACH_LAYER)
+                            .addBoneController("body", new NetzachBoneTransformations())
                             .renderType((e, p) -> {
                                 return RenderType.EYES.apply(
                                         FDBosses.location("textures/entities/netzach/netzach_ghost_transparent.png"),
@@ -927,6 +929,7 @@ public class BossClientModEvents {
 
                     .addLayer(FDEntityRenderLayerOptions.<NetzachEntity>builder()
                             .model(BossModels.NETZACH)
+                            .addBoneController("body", new NetzachBoneTransformations())
                             .renderType(RenderType.entityTranslucent(FDBosses.location("textures/entities/netzach/netzach.png")))
                             .color(((netzachEntity, v) -> {
                                 return new FDColor(1,1,1,netzachEntity.getVisibilityPercent(v));
