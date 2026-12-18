@@ -23,7 +23,7 @@ public class DebugStick extends Item {
         if (!level.isClientSide){
             ClipContext clipContext = new ClipContext(player.getEyePosition(), player.getEyePosition().add(player.getLookAngle().scale(100)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty());
             var res = level.clip(clipContext);
-            ClockWyvern.summon(level, res.getLocation(), player.getLookAngle().reverse());
+            ClockWyvern.summon(level, res.getLocation(), res.getLocation(), player.getLookAngle().reverse());
         }
 
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);

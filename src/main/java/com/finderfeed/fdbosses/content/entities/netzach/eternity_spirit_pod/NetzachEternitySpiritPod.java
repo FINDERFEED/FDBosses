@@ -14,6 +14,7 @@ import com.finderfeed.fdlib.systems.bedrock.models.FDModel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -45,6 +46,15 @@ public class NetzachEternitySpiritPod extends FDEntity implements AutoSerializab
     @SerializableField
     private UUID buttonUuid;
 
+    @SerializableField
+    private int openTicker = 0;
+
+    @SerializableField
+    private int openTickerMax = 1000;
+
+    @SerializableField
+    private boolean paused = false;
+
     public static FDModel getAnimatedModel(){
         if (animatedModel == null){
             animatedModel = new FDModel(BossModels.NETZACH_ETERNITY_SPIRIT.get());
@@ -62,6 +72,15 @@ public class NetzachEternitySpiritPod extends FDEntity implements AutoSerializab
 
         if (!this.level().isClientSide){
             this.updateStage();
+
+            if (!paused){
+                openTicker = Mth.clamp(openTicker - 1, 0, openTickerMax);
+                if (openTicker == 0 && !this.isOpened()){
+                    this.open();
+                }
+            }
+
+
         }
 
     }
@@ -261,11 +280,12 @@ public class NetzachEternitySpiritPod extends FDEntity implements AutoSerializab
             this.buttonUuid = null;
             this.open = true;
             this.localStage = -1;
+            this.openTicker = 0;
             this.updateStage();
         }
     }
 
-    public void close(){
+    public void close(boolean updateTicker){
         if (!this.level().isClientSide){
             this.removeHitTarget();
             var button = this.getButton();
@@ -274,12 +294,31 @@ public class NetzachEternitySpiritPod extends FDEntity implements AutoSerializab
             }
             this.open = false;
             this.localStage = 0;
+            if (updateTicker){
+                this.openTicker = openTickerMax;
+            }
             this.updateStage();
         }
     }
 
     public boolean isOpened(){
         return this.open;
+    }
+
+    public void setOpenTickerMax(int openTickerMax) {
+        this.openTickerMax = openTickerMax;
+    }
+
+    public int getOpenTickerMax() {
+        return openTickerMax;
+    }
+
+    public boolean isPaused() {
+        return paused;
+    }
+
+    public void setPaused(boolean paused) {
+        this.paused = paused;
     }
 
     @Override

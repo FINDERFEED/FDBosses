@@ -98,7 +98,7 @@ public class NetzachEternitySpiritPodButton extends FDEntity implements AutoSeri
             if (!this.closing){
                 var pod = this.getPod();
                 if (pod != null && pod.isAlive()){
-                    pod.close();
+                    pod.close(true);
                 }
                 this.close();
             }

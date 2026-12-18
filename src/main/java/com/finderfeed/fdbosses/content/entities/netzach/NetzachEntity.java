@@ -12,6 +12,7 @@ import com.finderfeed.fdbosses.content.entities.base.BossSpawnerContextAssignabl
 import com.finderfeed.fdbosses.content.entities.base.BossSpawnerEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.backtrack_entity.BacktrackEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.clock_attack.ClockAttack;
+import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPod;
 import com.finderfeed.fdbosses.content.entities.netzach.giant_clock_arrow_attack.GiantClockArrowAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneVisualStrike;
@@ -55,7 +56,6 @@ import com.finderfeed.fdlib.util.rendering.FDEasings;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -84,7 +84,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -92,7 +91,6 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.UUID;
 import java.util.List;
 
@@ -275,35 +273,29 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
 
-                        .addAttack(SUPER_STUN_RUSH)
+                        .addAttack(aLotOfAttacks)
+                        .addAttack(DISAPPEAR)
+                        .addAttack(firstRandom)
+                        .addAttack(firstRandom)
+                        .addAttack(firstRandom)
+                        .addAttack(APPEAR)
+
+                        .addAttack(aLotOfAttacks)
+
+                        .addAttack(DISAPPEAR)
+                        .addAttack(secondRandom)
+                        .addAttack(secondRandom)
+                        .addAttack(secondRandom)
+                        .addAttack(APPEAR)
+
+                        .addAttack(aLotOfAttacks)
+
                         .addAttack(CALL_CLOCK_WYVERN)
 
-//
-//                        .addAttack(aLotOfAttacks)
-//                        .addAttack(DISAPPEAR)
-//                        .addAttack(firstRandom)
-//                        .addAttack(firstRandom)
-//                        .addAttack(firstRandom)
-//                        .addAttack(APPEAR)
-//
-//                        .addAttack(aLotOfAttacks)
-//
-//                        .addAttack(DISAPPEAR)
-//                        .addAttack(secondRandom)
-//                        .addAttack(secondRandom)
-//                        .addAttack(secondRandom)
-//                        .addAttack(APPEAR)
-//
-//                        .addAttack(aLotOfAttacks)
-//
-//                        .addAttack(DISAPPEAR)
-//                        .addAttack(CALL_CLOCK_WYVERN)
-//                        .addAttack(APPEAR)
-//
-//                        .addAttack(aLotOfAttacks)
-//                        .addAttack(DISAPPEAR)
-//                        .addAttack(APPEAR)
-//                        .addAttack(NETZACH_ULTIMATE)
+                        .addAttack(aLotOfAttacks)
+                        .addAttack(DISAPPEAR)
+                        .addAttack(APPEAR)
+                        .addAttack(NETZACH_ULTIMATE)
 
                         .build())
 
@@ -323,7 +315,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 this.spawnPos = this.position();
             }
 
-            this.handleTimeStabilizersRestore();
+            this.restoreArenaEntities();
 
             var combatants = this.getCombatants(true);
             this.tickTargeting(combatants);
@@ -456,13 +448,13 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 instance.nextStage();
             }
         }else if (stage == 2){
-            this.clockWyvernId = ClockWyvern.summon(this.level(), this.position(), this.getForward()).getUUID();
+            this.clockWyvernId = ClockWyvern.summon(this.level(), this.position(), spawnPos, this.getForward()).getUUID();
             instance.nextStage();
         }else if (stage == 3){
             if (tick >= 17){
                 var wyvern = this.getClockWyvern();
                 if (wyvern == null){
-                    wyvern = ClockWyvern.summon(level(), spawnPos, this.getForward());
+                    wyvern = ClockWyvern.summon(level(), this.position(), spawnPos, this.getForward());
                     this.clockWyvernId = wyvern.getUUID();
                 }
                 this.startRiding(wyvern, true);
@@ -2697,7 +2689,15 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         }
     }
 
-    private void handleTimeStabilizersRestore(){
+    private static final double POD_OFFSET = ARENA_RADIUS / (2 * Math.sqrt(2));
+    private static final Vec3[] SPIRIT_POD_OFFSETS = {
+            new Vec3(POD_OFFSET, 0, POD_OFFSET),
+            new Vec3(-POD_OFFSET, 0, POD_OFFSET),
+            new Vec3(-POD_OFFSET, 0, -POD_OFFSET),
+            new Vec3(POD_OFFSET, 0, -POD_OFFSET)
+    };
+
+    private void restoreArenaEntities(){
 
         if (this.isDeadOrDying()) return;
 
@@ -2731,6 +2731,16 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                     level().addFreshEntity(timeStabilizer);
                 }
 
+            }
+
+            for (var offset : SPIRIT_POD_OFFSETS){
+                Vec3 pos = this.spawnPos.add(offset);
+                if (this.level().getEntitiesOfClass(NetzachEternitySpiritPod.class, new AABB(pos, pos).inflate(1)).isEmpty()){
+                    var pod = new NetzachEternitySpiritPod(BossEntities.NETZACH_ETERNITY_SPIRIT_POD.get(), this.level());
+                    pod.setPos(pos);
+                    pod.lookAt(EntityAnchorArgument.Anchor.FEET, this.spawnPos);
+                    this.level().addFreshEntity(pod);
+                }
             }
         }
     }
@@ -2783,6 +2793,8 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public float currentDisplacement = 0;
     public float oldDisplacement = 0;
 
+    public float oldAddedForce = 0;
+
     private void trackSitting(){
         var ticker = this.getAnimationSystem().getTicker(MAIN_LAYER);
 
@@ -2819,19 +2831,28 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             }
         }
 
-
         double yDelta = (currentY - oldY) * 5;
 
         float maxReturningForce = 0.22f;
         float currentReturningForce = Mth.clamp(-currentDisplacement, -maxReturningForce, maxReturningForce);
 
-        externalForce += angleForce + yDelta + currentReturningForce;
+        float addedExternalForce = (float) (angleForce + yDelta);
+
+        float addedForce = addedExternalForce + currentReturningForce;
+
+        externalForce += addedForce;
+
+        if (Math.abs(oldAddedForce) - Math.abs(addedExternalForce) > 0.1){
+            this.externalForce -= externalForce * 1.5;
+        }
 
         float stiffness = 0.75f;
         externalForce = Mth.clamp(externalForce, -1, 1) * stiffness;
 
         this.currentDisplacement += (float) externalForce;
         this.currentDisplacement = Mth.clamp(currentDisplacement, -1, 1);
+
+        this.oldAddedForce = addedExternalForce;
 
     }
 
@@ -2847,6 +2868,9 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             for (var timeStabilizer : level().getEntitiesOfClass(TimeStabilizer.class, box)){
                 timeStabilizer.remove(RemovalReason.DISCARDED);
             }
+            for (var pod : this.level().getEntitiesOfClass(NetzachEternitySpiritPod.class, box)){
+                pod.discard();
+            }
         }
         super.tickDeath();
     }
@@ -2857,7 +2881,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
             if (this.canStun && src.getDirectEntity() instanceof Player player && player.distanceTo(this) < 4 && player.getMainHandItem().getItem() instanceof TieredItem && player.getAttackStrengthScale(0f) > 0.75f){
                 this.canStun = false;
-                this.stunTicks = 100;
+                this.stunTicks = 300;
                 this.noPhysics = false;
 
                 BossUtil.netzachQteParry(level(), player.position().add(player.getLookAngle().scale(0.9f)).add(0,player.getBbHeight() / 2,0));

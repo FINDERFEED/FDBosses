@@ -123,12 +123,12 @@ public class ClockWyvern extends FDMob implements AutoSerializable, INetzachBoss
     @SerializableField
     private boolean smackEarthLeft = false;
 
-    public static ClockWyvern summon(Level level, Vec3 spawnPos, Vec3 look){
+    public static ClockWyvern summon(Level level, Vec3 summonPos, Vec3 spawnPos, Vec3 look){
         ClockWyvern wyvern = new ClockWyvern(BossEntities.CLOCK_WYVERN.get(), level);
         look = look.multiply(1,0,1).add(0.001,0,0).normalize();
         wyvern.spawnPos = spawnPos;
-        wyvern.setPos(spawnPos);
-        wyvern.lookAt(EntityAnchorArgument.Anchor.FEET, spawnPos.add(look.scale(100)));
+        wyvern.setPos(summonPos);
+        wyvern.lookAt(EntityAnchorArgument.Anchor.FEET, summonPos.add(look.scale(100)));
 
         wyvern.getAnimationSystem().startAnimation(MAIN, AnimationTicker.builder(BossAnims.CLOCK_WYVERN_FLY_IN.get())
                 .nextAnimation(AnimationTicker.builder(BossAnims.CLOCK_WYVERN_IDLE.get()).build())
