@@ -410,6 +410,10 @@ public class BossAnims {
         return new Animation(FDBosses.location("netzach"));
     });
 
+    public static final DeferredHolder<Animation,Animation> NETZACH_RIDE_DRAGON_STUNNED = ANIMATIONS.register("netzach_ride_dragon_stunned", ()->{
+        return new Animation(FDBosses.location("netzach"));
+    });
+
     public static final DeferredHolder<Animation,Animation> NETZACH_RIDE_DRAGON_OFFSET_UP = ANIMATIONS.register("netzach_ride_dragon_offset_up", ()->{
         return new Animation(FDBosses.location("netzach"));
     });

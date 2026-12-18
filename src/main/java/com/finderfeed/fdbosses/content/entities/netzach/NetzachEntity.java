@@ -292,7 +292,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 //
 //                        .addAttack(aLotOfAttacks)
 
-//                        .addAttack(CALL_CLOCK_WYVERN)
+                        .addAttack(CALL_CLOCK_WYVERN)
 
 //                        .addAttack(aLotOfAttacks)
 //                        .addAttack(DISAPPEAR)
@@ -324,6 +324,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.applyUnstableTime(combatants);
 
             this.attackChain.tick();
+            this.hidePodsInSight();
             
         }else{
             this.trackSitting();
@@ -332,9 +333,35 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             this.handleVisibility();
             this.handleGhostSpawning();
         }
+
+        if (this.getVehicle() instanceof ClockWyvern clockWyvern){
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, clockWyvern.position().add(clockWyvern.getForward().multiply(1,0,1).normalize().scale(100)));
+        }
+
     }
 
 
+
+    private void hidePodsInSight(){
+        Vec3 start = this.getEyePosition();
+        Vec3 end = start.add(this.getLookAngle().scale(2 * Math.sqrt(2) * ARENA_RADIUS));
+        var pods = this.level().getEntitiesOfClass(NetzachEternitySpiritPod.class, this.constructArenaBox());
+        var podsInSight = FDHelpers.traceEntities(this.level(), start, end, 0, pods::contains);
+
+        for (var pod : pods){
+            if (!pod.isOpened() && pod.isPaused() && !podsInSight.contains(pod)){
+                pod.open();
+                pod.setPaused(false);
+            }
+        }
+
+        for (var entity : podsInSight){
+            if (entity instanceof NetzachEternitySpiritPod pod && pod.isOpened() && pod.isIdle()){
+                pod.close(false);
+                pod.setPaused(true);
+            }
+        }
+    }
 
     //----------------------------------------ATTACKS START----------------------------------------
 
@@ -489,19 +516,23 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 return false;
             }
 
-            if (this.getAnimationSystem().getTickerAnimation(MAIN_LAYER) != BossAnims.NETZACH_RIDE_DRAGON.get()){
-                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_RIDE_DRAGON)
-                                .startTime(BossAnims.NETZACH_RIDE_DRAGON.get().getAnimTime())
-                        .build());
-            }
-
             if (this.getVehicle() != wyvern){
                 this.startRiding(wyvern, true);
             }
 
+            var system = this.getAnimationSystem();
             if (wyvern.isStunned()){
+                if (system.getTickerAnimation(MAIN_LAYER) != BossAnims.NETZACH_RIDE_DRAGON_STUNNED.get()){
+                    system.startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_RIDE_DRAGON_STUNNED)
+                            .build());
+                }
                 this.stunnedTimeDefence();
             }else{
+                if (system.getTickerAnimation(MAIN_LAYER) != BossAnims.NETZACH_RIDE_DRAGON.get()){
+                    system.startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_RIDE_DRAGON)
+                            .startTime(BossAnims.NETZACH_RIDE_DRAGON.get().getAnimTime())
+                            .build());
+                }
                 this.stunDefenceTicks = 0;
             }
 

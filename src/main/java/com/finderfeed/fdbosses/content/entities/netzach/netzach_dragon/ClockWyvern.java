@@ -21,6 +21,7 @@ import com.finderfeed.fdlib.systems.bedrock.animations.Animation;
 import com.finderfeed.fdlib.systems.bedrock.animations.animation_system.AnimationTicker;
 import com.finderfeed.fdlib.systems.bedrock.animations.animation_system.entity.FDMob;
 import com.finderfeed.fdlib.systems.bedrock.models.FDModel;
+import com.finderfeed.fdlib.systems.entity.action_chain.AttackAction;
 import com.finderfeed.fdlib.systems.entity.action_chain.AttackChain;
 import com.finderfeed.fdlib.systems.entity.action_chain.AttackInstance;
 import com.finderfeed.fdlib.systems.entity.action_chain.AttackOptions;
@@ -159,6 +160,7 @@ public class ClockWyvern extends FDMob implements AutoSerializable, INetzachBoss
         attackChain.registerAttack(CLOCK_O_BALLS, this::clockOBalls);
         
         attackChain
+                .attackListener(attack -> this.isStunned() ? AttackAction.WAIT : AttackAction.PROCEED)
                 .addAttack(1, SMACK_EARTH)
                 .addAttack(2, FLY_UP_AND_SLAM)
                 .addAttack(3, CLOCK_O_BALLS)
@@ -825,7 +827,11 @@ public class ClockWyvern extends FDMob implements AutoSerializable, INetzachBoss
                             .setTransitionTime(5)
                             .build())
                     .build());
-            this.getLookControl().setLookAt(this.getTarget());
+            if (targetPosOverride == null){
+                this.getLookControl().setLookAt(this.getTarget());
+            }else{
+                this.getLookControl().setLookAt(targetPosOverride);
+            }
             if (tick > 13){
                 this.noPhysics = true;
                 flyUpAndSlamPath = new ProjectileMovementPath(20, false)
@@ -836,7 +842,11 @@ public class ClockWyvern extends FDMob implements AutoSerializable, INetzachBoss
                 attackInstance.nextStage();
             }
         }else if (stage == 1){
-            this.getLookControl().setLookAt(this.getTarget());
+            if (targetPosOverride == null){
+                this.getLookControl().setLookAt(this.getTarget());
+            }else{
+                this.getLookControl().setLookAt(targetPosOverride);
+            }
             this.noPhysics = true;
             if (!flyUpAndSlamPath.isFinished()){
                 if (tick == 10 && this.getTarget() != null){
@@ -895,7 +905,11 @@ public class ClockWyvern extends FDMob implements AutoSerializable, INetzachBoss
             }
         }else if (stage == 4){
             Vec3 pos = this.flyUpAndSlamPath.getPositions().getLast();
-            this.getLookControl().setLookAt(pos);
+            if (targetPosOverride == null){
+                this.getLookControl().setLookAt(this.getTarget());
+            }else{
+                this.getLookControl().setLookAt(targetPosOverride);
+            }
             this.noPhysics = true;
             if (!flyUpAndSlamPath.isFinished()){
                 flyUpAndSlamPath.tick(this);

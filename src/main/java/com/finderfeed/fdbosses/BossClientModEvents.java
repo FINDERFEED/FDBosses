@@ -945,9 +945,11 @@ public class BossClientModEvents {
                             var animation = netzach.getAnimationSystem().getTickerAnimation(NetzachEntity.MAIN_LAYER);
 
                             if (
-                                    animation != BossAnims.NETZACH_STUNNED.get() &&
-                                    animation != BossAnims.NETZACH_STUN_FLY_AWAY.get() &&
-                                    animation != BossAnims.NETZACH_STUN_TRANSITION.get()
+                                            animation != BossAnims.NETZACH_STUNNED.get() &&
+                                            animation != BossAnims.NETZACH_STUN_FLY_AWAY.get() &&
+                                            animation != BossAnims.NETZACH_STUN_TRANSITION.get() &&
+                                            animation != BossAnims.NETZACH_RIDE_DRAGON_STUNNED.get()
+
                             ) return;
 
 

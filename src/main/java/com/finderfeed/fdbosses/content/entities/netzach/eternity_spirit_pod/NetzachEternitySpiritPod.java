@@ -254,6 +254,10 @@ public class NetzachEternitySpiritPod extends FDEntity implements AutoSerializab
 
     @Override
     public boolean canBeCollidedWith(){
+        return this.isIdle();
+    }
+
+    public boolean isIdle(){
         return this.getAnimationSystem().getTickerAnimation(MAIN) == BossAnims.NETZACH_ETERNITY_SPIRIT_IDLE.get();
     }
 
