@@ -69,6 +69,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.stun_clock_o_ball.Netzac
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -273,29 +274,30 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
 
-                        .addAttack(aLotOfAttacks)
-                        .addAttack(DISAPPEAR)
-                        .addAttack(firstRandom)
-                        .addAttack(firstRandom)
-                        .addAttack(firstRandom)
-                        .addAttack(APPEAR)
+                                .addAttack(REVOLVER_ATTACK)
+//                        .addAttack(aLotOfAttacks)
+//                        .addAttack(DISAPPEAR)
+//                        .addAttack(firstRandom)
+//                        .addAttack(firstRandom)
+//                        .addAttack(firstRandom)
+//                        .addAttack(APPEAR)
+//
+//                        .addAttack(aLotOfAttacks)
+//
+//                        .addAttack(DISAPPEAR)
+//                        .addAttack(secondRandom)
+//                        .addAttack(secondRandom)
+//                        .addAttack(secondRandom)
+//                        .addAttack(APPEAR)
+//
+//                        .addAttack(aLotOfAttacks)
 
-                        .addAttack(aLotOfAttacks)
+//                        .addAttack(CALL_CLOCK_WYVERN)
 
-                        .addAttack(DISAPPEAR)
-                        .addAttack(secondRandom)
-                        .addAttack(secondRandom)
-                        .addAttack(secondRandom)
-                        .addAttack(APPEAR)
-
-                        .addAttack(aLotOfAttacks)
-
-                        .addAttack(CALL_CLOCK_WYVERN)
-
-                        .addAttack(aLotOfAttacks)
-                        .addAttack(DISAPPEAR)
-                        .addAttack(APPEAR)
-                        .addAttack(NETZACH_ULTIMATE)
+//                        .addAttack(aLotOfAttacks)
+//                        .addAttack(DISAPPEAR)
+//                        .addAttack(APPEAR)
+//                        .addAttack(NETZACH_ULTIMATE)
 
                         .build())
 
@@ -438,13 +440,13 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                     .build());
             instance.nextStage();
         }else if (stage == 1){
-            if (tick >= 15){
+            if (tick >= 14){
                 Vec3 fwd = this.getForward()
                         .multiply(1,0,1)
                         .normalize()
                         .scale(0.3f)
                         .reverse();
-                this.setDeltaMovement(fwd.x,1.1,fwd.z);
+                this.setDeltaMovement(fwd.x,1.05,fwd.z);
                 instance.nextStage();
             }
         }else if (stage == 2){
@@ -463,8 +465,26 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         }else if (stage == 4){
             var wyvern = this.getClockWyvern();
             if (wyvern == null){
-                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_IDLE).build());
+
+                Entity mount = this.getVehicle();
+
+                Vec3 forward;
+                if (mount instanceof ClockWyvern clockWyvern){
+                    forward = clockWyvern.getForward();
+                }else{
+                    forward = this.getForward();
+                }
+
                 this.stopRiding();
+
+                if (mount instanceof ClockWyvern clockWyvern && clockWyvern.isDeadOrDying()){
+                    this.noPhysics = false;
+                    this.lookAt(EntityAnchorArgument.Anchor.FEET, this.position().add(forward.multiply(1,0,1).scale(100)));
+                    this.setDeltaMovement(forward.multiply(1,0,1).normalize().scale(-2).add(0,0.5,0));
+                    this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_STUN_FLY_AWAY)
+                            .important().build());
+                }
+
                 instance.nextStage();
                 return false;
             }
@@ -486,8 +506,23 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             }
 
         }else if (stage == 5){
-            this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_IDLE).build());
-            return tick > 40;
+            if (this.onGround()){
+                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_STUN_TRANSITION)
+                        .nextAnimation(AnimationTicker.builder(BossAnims.NETZACH_STUNNED)
+                                .build())
+                        .build());
+                instance.nextStage();
+            }
+        }else if (stage == 6){
+            if (tick >= 99){
+                this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_IDLE).build());
+                return true;
+            }else{
+                if (this.getAnimationSystem().getTickerAnimation(MAIN_LAYER) != BossAnims.NETZACH_STUN_TRANSITION.get()){
+                    this.getAnimationSystem().startAnimation(MAIN_LAYER, AnimationTicker.builder(BossAnims.NETZACH_STUNNED)
+                            .build());
+                }
+            }
         }
 
         return false;
@@ -1035,7 +1070,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 }
 
             }
-            if (preparationTicks + tick >= BossAnims.NETZACH_REVOLVER_SHOOT.get().getAnimTime() - 1){
+            if (preparationTicks + tick >= BossAnims.NETZACH_REVOLVER_SHOOT.get().getAnimTime() - 5){
                 this.getModelSystem().removeAttachment(REVOLVER_ATTACHMENT);
                 return true;
             }
@@ -1050,6 +1085,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             float angle = (float) Math.toRadians((i - (bulletCount - 1) / 2.0) * 15);
             NetzachRevolverBullet.summon(this, muzzle, forward.yRot(angle));
         }
+        BossUtil.netzachRevolverShot(this.level(), this.position(), this.getId());
     }
 
     private boolean bazookaAttack(AttackInstance attack) {

@@ -930,7 +930,6 @@ public class ClockWyvern extends FDMob implements AutoSerializable, INetzachBoss
 
         }else if (tick == 20){
             this.setDeltaMovement(Vec3.ZERO);
-            this.teleportTo(this.spawnPos.x, this.spawnPos.y, this.spawnPos.z);
             this.slam(SLAM_RADIUS);
             this.pushAwayAndDamage(false, SLAM_RADIUS);
 

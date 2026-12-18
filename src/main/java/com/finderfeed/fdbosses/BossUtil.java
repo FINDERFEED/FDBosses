@@ -113,6 +113,11 @@ public class BossUtil {
     public static final int CLOCK_WYVERN_DISAPPEAR = 34;
     public static final int CLOCK_WYVERN_BREATH = 35;
     public static final int NETZACH_ETERNITY_SPIRIT_POD_CHAIN_BROKE = 36;
+    public static final int NETZACH_REVOLVER_SHOT = 37;
+
+    public static void netzachRevolverShot(Level level, Vec3 pos, int entityId){
+        posEvent((ServerLevel) level, pos, NETZACH_REVOLVER_SHOT, entityId, 60);
+    }
 
     public static void netzachEterntitySpiritPodChainBroke(Level level, Vec3 pos){
         posEvent((ServerLevel) level, pos, NETZACH_ETERNITY_SPIRIT_POD_CHAIN_BROKE, 0, 60);

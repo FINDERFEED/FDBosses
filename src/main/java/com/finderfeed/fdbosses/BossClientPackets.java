@@ -492,6 +492,9 @@ public class BossClientPackets {
             case BossUtil.CLOCK_WYVERN_BREATH -> {
                 clockWyvernBreath(data);
             }
+            case BossUtil.NETZACH_REVOLVER_SHOT -> {
+                netzachRevolverShot(data);
+            }
             case BossUtil.NETZACH_ETERNITY_SPIRIT_POD_CHAIN_BROKE -> {
                 netzachEterntitySpiritPodChainBroke(pos);
             }
@@ -521,6 +524,34 @@ public class BossClientPackets {
             level.addParticle(options, pos.x, pos.y, pos.z, Math.cos(angle) * radius * speed, y * speed, Math.sin(angle) * radius * speed);
         }
 
+    }
+
+    private static void netzachRevolverShot(int entityId){
+        Level level = FDClientHelpers.getClientLevel();
+        if (!(level.getEntity(entityId) instanceof NetzachEntity netzach)) return;
+
+        Matrix4f weapon = netzach.getModelPartTransformation(netzach, "weapon", NetzachEntity.getClientModel());
+        Vector3f weaponPos = weapon.transformPosition(new Vector3f(0,0.0f,-0.2f));
+        Vec3 forward = netzach.getLookAngle();
+        Vec3 muzzle = netzach.position().add(weaponPos.x, weaponPos.y, weaponPos.z).add(forward.scale(0.55));
+
+        float size = 1f;
+        for (int i = -1; i <= 1; i++){
+
+            Vec3 direction = forward.yRot((float) Math.toRadians(i * 25));
+            Vec3 pos = muzzle.add(direction.scale(size / 2));
+
+            var shot = SpriteParticleOptions.builder(BossParticles.NETZACH_REVOLVER_SHOT)
+                    .particleLookDirection(direction)
+                    .verticalRendering()
+                    .xyzRotation(-90, 0, 90)
+                    .lightenedUp()
+                    .size(size)
+                    .lifetime(6)
+                    .build();
+
+            level.addParticle(shot, true, pos.x, pos.y, pos.z, 0, 0, 0);
+        }
     }
 
     private static void clockWyvernBreath(int entityId){
