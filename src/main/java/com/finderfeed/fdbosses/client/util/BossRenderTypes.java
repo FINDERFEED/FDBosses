@@ -32,6 +32,22 @@ public class BossRenderTypes extends RenderType{
             }
     );
 
+    public static final RenderType LIGHTNING_NO_DEPTH_WRITE = create(
+            "lightning_no_depth_write",
+            DefaultVertexFormat.POSITION_COLOR,
+            VertexFormat.Mode.QUADS,
+            1536,
+            false,
+            true,
+            RenderType.CompositeState.builder()
+                    .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .setTransparencyState(LIGHTNING_TRANSPARENCY)
+                    .setOutputState(WEATHER_TARGET)
+                    .setCullState(NO_CULL)
+                    .createCompositeState(false)
+    );
+
     public static final RenderType LIGHTNING_NO_CULL = create(
             "lightning_no_cull",
             DefaultVertexFormat.POSITION_COLOR,

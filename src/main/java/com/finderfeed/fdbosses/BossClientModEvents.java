@@ -103,6 +103,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyve
 import com.finderfeed.fdbosses.content.entities.netzach.stun_clock_o_ball.NetzachStunClockOBallRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.clock_o_ball.ClockWyvernClockOBallRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_gear_crush.NetzachGearCrushAttackRenderer;
+import com.finderfeed.fdbosses.content.entities.netzach.netzach_barrier.NetzachBarrierRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneAttackRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.giant_clock_arrow_attack.GiantClockArrowAttackRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneVisualStrike;
@@ -641,6 +642,7 @@ public class BossClientModEvents {
                         .build())
                 .build());
 
+        event.registerEntityRenderer(BossEntities.NETZACH_BARRIER.get(), NetzachBarrierRenderer::new);
         event.registerEntityRenderer(BossEntities.NETZACH_CANE_ATTACK.get(), NetzachCaneAttackRenderer::new);
         event.registerEntityRenderer(BossEntities.GIANT_CLOCK_ARROW_ATTACK.get(), GiantClockArrowAttackRenderer::new);
 

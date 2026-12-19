@@ -70,6 +70,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyve
 import com.finderfeed.fdbosses.content.entities.netzach.stun_clock_o_ball.NetzachStunClockOBall;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.clock_o_ball.ClockWyvernClockOBall;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_gear_crush.NetzachGearCrushAttack;
+import com.finderfeed.fdbosses.content.entities.netzach.netzach_barrier.NetzachBarrier;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.giant_clock_arrow_attack.GiantClockArrowAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneVisualStrike;
@@ -495,6 +496,12 @@ public class BossEntities {
                     .sized(0.15f, 0.15f)
                     .updateInterval(1)
                     .build("netzach_revolver_bullet"));
+
+    public static final Supplier<EntityType<NetzachBarrier>> NETZACH_BARRIER = ENTITIES.register("netzach_barrier",
+            () -> EntityType.Builder.of(NetzachBarrier::new, MobCategory.MISC)
+                    .sized(1, 1)
+                    .clientTrackingRange(16)
+                    .build("netzach_barrier"));
 
     public static final Supplier<EntityType<NetzachRocket>> NETZACH_ROCKET = ENTITIES.register("netzach_rocket",
             () -> EntityType.Builder.of(NetzachRocket::new, MobCategory.MISC)

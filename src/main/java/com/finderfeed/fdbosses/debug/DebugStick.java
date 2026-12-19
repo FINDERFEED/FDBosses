@@ -1,6 +1,6 @@
 package com.finderfeed.fdbosses.debug;
 
-import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPod;
+import com.finderfeed.fdbosses.content.entities.netzach.netzach_barrier.NetzachBarrier;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyvern;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -23,7 +23,11 @@ public class DebugStick extends Item {
         if (!level.isClientSide){
             ClipContext clipContext = new ClipContext(player.getEyePosition(), player.getEyePosition().add(player.getLookAngle().scale(100)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty());
             var res = level.clip(clipContext);
-            ClockWyvern.summon(level, res.getLocation(), res.getLocation(), player.getLookAngle().reverse());
+            if (player.isShiftKeyDown()){
+                ClockWyvern.summon(level, res.getLocation(), res.getLocation(), player.getLookAngle().reverse());
+            }else{
+                NetzachBarrier.summon(level, res.getLocation(), 200, 20f);
+            }
         }
 
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
