@@ -94,6 +94,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQTEOverlay;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachRollingGearAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.backtrack_entity.BacktrackEntity;
+import com.finderfeed.fdbosses.content.entities.netzach.backtrack_entity.BacktrackRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.clock_attack.ClockAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_clock_pendulum.NetzachClockPendulum;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_clock_pendulum.NetzachPendulumTransform;
@@ -110,6 +111,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.Netz
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_ghost_crush.NetzachGhostCrushRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQteAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQteRenderer;
+import com.finderfeed.fdbosses.content.entities.netzach.periodic_sector_attack.PeriodicSectorAttackRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.sector_attack.SectorAttackRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.train_attack.TrainAttackRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.train_attack.DoomTrain;
@@ -676,6 +678,7 @@ public class BossClientModEvents {
 
         event.registerEntityRenderer(BossEntities.NETZACH_GHOST_CRUSH.get(), NetzachGhostCrushRenderer::new);
         event.registerEntityRenderer(BossEntities.NETZACH_GEAR_CRUSH.get(), NetzachGearCrushAttackRenderer::new);
+        event.registerEntityRenderer(BossEntities.PERIODIC_SECTOR_ATTACK.get(), PeriodicSectorAttackRenderer::new);
         event.registerEntityRenderer(BossEntities.SECTOR_ATTACK.get(), SectorAttackRenderer::new);
         event.registerEntityRenderer(BossEntities.TRAIN_ATTACK.get(), TrainAttackRenderer::new);
 
@@ -873,11 +876,13 @@ public class BossClientModEvents {
                         .addLayer(FDEntityRenderLayerOptions.<BacktrackEntity>builder()
                                 .model(BossModels.PLAYER_MODEL)
                                 .renderType(RenderType.entityTranslucent(FDBosses.location("textures/entities/netzach/backtrack_entity.png")))
+                                .renderCondition(backtrack -> FDClientHelpers.getClientPlayer().distanceTo(backtrack) > 0.3)
                                 .color(1f,1f,1f,1f)
                                 .build())
+                        .freeRender(new BacktrackRenderer())
                         .shouldRender(((backtrackEntity, frustum, v, v1, v2) -> {
                             var player = FDClientHelpers.getClientPlayer();
-                            return player.distanceTo(backtrackEntity) > 0.3 && backtrackEntity.getOwner() == player;
+                            return player != null && backtrackEntity.getOwner() == player;
                         }))
                 .build());
 

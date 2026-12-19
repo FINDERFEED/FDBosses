@@ -2,6 +2,7 @@ package com.finderfeed.fdbosses.debug;
 
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_barrier.NetzachBarrier;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyvern;
+import com.finderfeed.fdbosses.content.entities.netzach.periodic_sector_attack.PeriodicSectorAttack;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -23,11 +24,9 @@ public class DebugStick extends Item {
         if (!level.isClientSide){
             ClipContext clipContext = new ClipContext(player.getEyePosition(), player.getEyePosition().add(player.getLookAngle().scale(100)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty());
             var res = level.clip(clipContext);
-            if (player.isShiftKeyDown()){
-                ClockWyvern.summon(level, res.getLocation(), res.getLocation(), player.getLookAngle().reverse());
-            }else{
-                NetzachBarrier.summon(level, res.getLocation(), 200, 20f);
-            }
+
+            PeriodicSectorAttack.summon(level, res.getLocation(), 20f, 8, 35);
+
         }
 
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);

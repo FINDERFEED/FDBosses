@@ -38,7 +38,7 @@ public class GiantClockArrowAttackRenderer extends EntityRenderer<GiantClockArro
         float launchDistance = entity.getLaunchDistance();
         float ticksSinceMidnight = attackAge + GiantClockArrowAttack.LAUNCH_EFFECT_LEAD_TICKS;
 
-        if (ticksSinceMidnight < CLOCK_FADE_TICKS){
+        if (entity.getPreparationTicks() > 0 && ticksSinceMidnight < CLOCK_FADE_TICKS){
             float progress = Math.min(1, (entity.tickCount + partialTick) / (entity.getPreparationTicks() - GiantClockArrowAttack.LAUNCH_EFFECT_LEAD_TICKS));
             float brightness = Math.min(1, (entity.tickCount + partialTick) / CLOCK_FADE_TICKS) *  (1 - Math.max(0, ticksSinceMidnight) / CLOCK_FADE_TICKS);
             this.renderPreparationClock(entity, matrices, buffers, launchDistance, FDEasings.easeOut(progress), brightness);

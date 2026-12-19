@@ -24,8 +24,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class GiantClockArrowAttack extends Entity {
 
@@ -41,7 +45,9 @@ public class GiantClockArrowAttack extends Entity {
 
     private static FDModel arrowModel;
 
+    private boolean squareSector;
     private float damage = 10;
+    
     private final float roll;
 
     public GiantClockArrowAttack(EntityType<?> type, Level level){
@@ -58,7 +64,12 @@ public class GiantClockArrowAttack extends Entity {
     }
 
     public static GiantClockArrowAttack summon(Level level, Vec3 position, Vec3 direction, float radius, int preparationTicks, float damage){
+        return summon(level, position, direction, radius, preparationTicks, damage, false);
+    }
+
+    public static GiantClockArrowAttack summon(Level level, Vec3 position, Vec3 direction, float radius, int preparationTicks, float damage, boolean squareSector){
         var attack = new GiantClockArrowAttack(BossEntities.GIANT_CLOCK_ARROW_ATTACK.get(), level);
+        attack.squareSector = squareSector;
         attack.setPos(position);
         attack.entityData.set(RADIUS, radius);
         attack.entityData.set(PREPARATION_TICKS, preparationTicks);
@@ -133,7 +144,18 @@ public class GiantClockArrowAttack extends Entity {
     }
 
     private void dealDamage(){
-        for (var target : FDTargetFinder.getEntitiesInCylinder(LivingEntity.class, this.level(), this.position(), 5, this.getRadius(), e -> !(e instanceof INetzachBossBuddy))){
+        float radius = this.getRadius();
+
+        List<LivingEntity> targets;
+
+        if (this.squareSector){
+            var area = new AABB(-radius, 0, -radius, radius, 5, radius).move(this.position());
+            targets = this.level().getEntitiesOfClass(LivingEntity.class, area, e -> !(e instanceof INetzachBossBuddy) && area.contains(e.position()));
+        }else{
+            targets = FDTargetFinder.getEntitiesInCylinder(LivingEntity.class, this.level(), this.position(), 5, radius, e -> !(e instanceof INetzachBossBuddy));
+        }
+
+        for (var target : targets){
             target.hurt(this.damageSources().magic(), this.damage);
         }
     }
@@ -172,9 +194,13 @@ public class GiantClockArrowAttack extends Entity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag){
+        this.squareSector = tag.getBoolean("square_sector");
+        this.entityData.set(RADIUS, tag.getFloat("radius"));
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag){
+        tag.putBoolean("square_sector", this.squareSector);
+        tag.putFloat("radius", this.getRadius());
     }
 }

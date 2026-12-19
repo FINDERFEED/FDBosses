@@ -76,6 +76,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.giant_clock_arrow_attack
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneVisualStrike;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_ghost_crush.NetzachGhostCrush;
 import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQteAttack;
+import com.finderfeed.fdbosses.content.entities.netzach.periodic_sector_attack.PeriodicSectorAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.sector_attack.SectorAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.train_attack.TrainAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.train_attack.DoomTrain;
@@ -497,6 +498,12 @@ public class BossEntities {
                     .updateInterval(1)
                     .build("netzach_revolver_bullet"));
 
+    public static final Supplier<EntityType<PeriodicSectorAttack>> PERIODIC_SECTOR_ATTACK = ENTITIES.register("periodic_sector_attack",
+            () -> EntityType.Builder.of(PeriodicSectorAttack::new, MobCategory.MISC)
+                    .sized(0.2f, 0.2f)
+                    .clientTrackingRange(16)
+                    .build("periodic_sector_attack"));
+
     public static final Supplier<EntityType<NetzachBarrier>> NETZACH_BARRIER = ENTITIES.register("netzach_barrier",
             () -> EntityType.Builder.of(NetzachBarrier::new, MobCategory.MISC)
                     .sized(1, 1)
@@ -546,6 +553,7 @@ public class BossEntities {
                     BacktrackEntity::new, MobCategory.MISC
             )
             .sized(0.6F, 1.8F)
+            .clientTrackingRange(16)
             .build("backtrack_entity"));
 
 

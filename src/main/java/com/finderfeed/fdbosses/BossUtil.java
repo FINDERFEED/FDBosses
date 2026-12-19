@@ -116,6 +116,11 @@ public class BossUtil {
     public static final int NETZACH_ETERNITY_SPIRIT_POD_CHAIN_BROKE = 36;
     public static final int NETZACH_REVOLVER_SHOT = 37;
     public static final int NETZACH_ROCKET_EXPLOSION = 38;
+    public static final int BACKTRACK_TRAIL = 39;
+
+    public static void backtrackTrail(Level level, Vec3 from, int entityId){
+        FDBossesServerScheduler.addDelayedAction(2, server -> posEvent((ServerLevel) level, from, BACKTRACK_TRAIL, entityId, 60));
+    }
 
     public static void netzachRocketExplosion(Level level, Vec3 pos){
         posEvent((ServerLevel) level, pos, NETZACH_ROCKET_EXPLOSION, 0, 60);

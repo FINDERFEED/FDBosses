@@ -113,6 +113,44 @@ public class BossClientPackets {
         }
     }
 
+    private static void backtrackTrail(Vec3 from, int entityId){
+        Level level = FDClientHelpers.getClientLevel();
+        if (!(level.getEntity(entityId) instanceof LivingEntity entity)) return;
+
+        Vec3 to = new Vec3(entity.lerpTargetX(), entity.lerpTargetY(), entity.lerpTargetZ());
+
+        var random = level.random;
+
+        double dx = to.x - from.x;
+        double dy = to.y - from.y;
+        double dz = to.z - from.z;
+
+        double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+        int count = Mth.ceil(distance * 12);
+
+        for (int i = 0; i < count; i++){
+            Vec3 pos = FDMathUtil.interpolateVectors(from, to, (i + random.nextFloat()) / count);
+
+            var spark = SpriteParticleOptions.builder(BossParticles.YELLOW_SPARK)
+                    .additiveRendering()
+                    .lightenedUp()
+                    .size(0.2f + random.nextFloat() * 0.2f)
+                    .lifetime(20 + random.nextInt(20))
+                    .friction(0.95f)
+                    .xyzRotation(random.nextFloat() * 360, 0, 0)
+                    .xyzRotationSpeed(random.nextBoolean() ? 20 : -20, 0, 0)
+                    .alphaDecreasing()
+                    .build();
+
+            double angle = random.nextDouble() * 2 * Math.PI;
+            double speed = 0.02 + random.nextDouble() * 0.05;
+
+            level.addParticle(spark, true, pos.x, pos.y + random.nextDouble() * entity.getBbHeight(), pos.z, Math.cos(angle) * speed, (random.nextDouble() - 0.5) * 0.1, Math.sin(angle) * speed);
+        }
+
+    }
+
     public static void forceAttackEntity(int entityId){
         if (FDClientHelpers.getClientLevel().getEntity(entityId) instanceof LivingEntity livingEntity){
             Minecraft.getInstance().gameMode.attack(Minecraft.getInstance().player, livingEntity);
@@ -501,6 +539,9 @@ public class BossClientPackets {
             }
             case BossUtil.NETZACH_ETERNITY_SPIRIT_POD_CHAIN_BROKE -> {
                 netzachEterntitySpiritPodChainBroke(pos);
+            }
+            case BossUtil.BACKTRACK_TRAIL -> {
+                backtrackTrail(pos, data);
             }
         }
     }
