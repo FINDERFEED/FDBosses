@@ -3,6 +3,7 @@ package com.finderfeed.fdbosses;
 import com.finderfeed.fdbosses.content.entities.debris.DebrisEntity;
 
 import com.finderfeed.fdbosses.client.particles.smoke_particle.BigSmokeParticleOptions;
+import com.finderfeed.fdbosses.client.particles.smoke_particle.PixelatedSmokeParticleOptions;
 import com.finderfeed.fdbosses.content.boss_notes.BossNote;
 import com.finderfeed.fdbosses.content.entities.chesed_boss.falling_block.ChesedFallingBlock;
 import com.finderfeed.fdbosses.content.entities.geburah.GeburahEntity;
@@ -114,6 +115,11 @@ public class BossUtil {
     public static final int CLOCK_WYVERN_BREATH = 35;
     public static final int NETZACH_ETERNITY_SPIRIT_POD_CHAIN_BROKE = 36;
     public static final int NETZACH_REVOLVER_SHOT = 37;
+    public static final int NETZACH_ROCKET_EXPLOSION = 38;
+
+    public static void netzachRocketExplosion(Level level, Vec3 pos){
+        posEvent((ServerLevel) level, pos, NETZACH_ROCKET_EXPLOSION, 0, 60);
+    }
 
     public static void netzachRevolverShot(Level level, Vec3 pos, int entityId){
         posEvent((ServerLevel) level, pos, NETZACH_REVOLVER_SHOT, entityId, 60);
@@ -416,6 +422,10 @@ public class BossUtil {
     }
 
     public static void createOnEarthBlockExplosionEffect(Level level, Vec3 position, Vec3 attackDirection, int intensity,float speedModifier, BlockState fallback, boolean lessParticles){
+        createOnEarthBlockExplosionEffect(level, position, attackDirection, intensity, speedModifier, fallback, lessParticles, false);
+    }
+
+    public static void createOnEarthBlockExplosionEffect(Level level, Vec3 position, Vec3 attackDirection, int intensity, float speedModifier, BlockState fallback, boolean lessParticles, boolean pixelatedSmoke){
 
         attackDirection = attackDirection.normalize();
 
@@ -451,12 +461,11 @@ public class BossUtil {
 
             fallingBlock.lessParticles = lessParticles;
 
-            float rnd = level.random.nextFloat() * 0.05f;
-            FDLibCalls.addParticleEmitter(level, 120, ParticleEmitterData.builder(BigSmokeParticleOptions.builder()
-                            .color(0.35f - rnd, 0.35f - rnd, 0.35f - rnd)
-                            .lifetime(0, 0, 25)
-                            .size(1.5f)
-                            .build())
+            float color = 0.35f - level.random.nextFloat() * 0.05f;
+            var smoke = pixelatedSmoke
+                    ? PixelatedSmokeParticleOptions.builder().color(color, color, color, 0.3f).lifetime(0, 0, 25).size(0.75f).build()
+                    : BigSmokeParticleOptions.builder().color(color, color, color).lifetime(0, 0, 25).size(1.5f).build();
+            FDLibCalls.addParticleEmitter(level, 120, ParticleEmitterData.builder(smoke)
                     .lifetime(200)
                     .processor(new BoundToEntityProcessor(fallingBlock.getId(), Vec3.ZERO))
                     .position(spawnOffset)

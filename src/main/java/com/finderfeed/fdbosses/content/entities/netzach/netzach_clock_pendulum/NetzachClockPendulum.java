@@ -158,7 +158,7 @@ public class NetzachClockPendulum extends FDEntity implements AutoSerializable {
 
             if (tickCount % 2 == 0) {
                 Vec3 dir = this.getLookAngle().multiply(-1, 0, -1).normalize();
-                BossUtil.createOnEarthBlockExplosionEffect(level(), pos, dir, 1, 0.8f, Blocks.STONE.defaultBlockState(), true);
+                BossUtil.createOnEarthBlockExplosionEffect(level(), pos, dir, 1, 0.8f, Blocks.STONE.defaultBlockState(), true, true);
             }
 
             level().playSound(null, pos.x, pos.y, pos.z, SoundEvents.BASALT_BREAK, SoundSource.HOSTILE, 4f, 0.65f);
@@ -223,7 +223,7 @@ public class NetzachClockPendulum extends FDEntity implements AutoSerializable {
 
             for (int i = 0; i < c; i++ ){
                 Vec3 d = new Vec3(1,0,0).yRot(angle * i);
-                BossUtil.createOnEarthBlockExplosionEffect(level(), startPos, d, 2, 0.6f,Blocks.STONE.defaultBlockState());
+                BossUtil.createOnEarthBlockExplosionEffect(level(), startPos, d, 2, 0.6f, Blocks.STONE.defaultBlockState(), false, true);
             }
         }
     }

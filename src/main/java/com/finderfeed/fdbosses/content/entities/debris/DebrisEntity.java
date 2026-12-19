@@ -1,8 +1,8 @@
 package com.finderfeed.fdbosses.content.entities.debris;
 
 import com.finderfeed.fdbosses.FDBosses;
+import com.finderfeed.fdbosses.client.particles.smoke_particle.PixelatedSmokeParticleOptions;
 import com.finderfeed.fdbosses.init.BossEntities;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -107,10 +107,15 @@ public class DebrisEntity extends Entity {
         double dy = this.yo - current.y;
         double dz = this.zo - current.z;
         double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        this.level().addParticle(ParticleTypes.SMOKE, current.x, current.y, current.z, 0, 0, 0);
+        var smoke = PixelatedSmokeParticleOptions.builder()
+                .color(0.25f, 0.25f, 0.25f, 0.3f)
+                .size(0.15f)
+                .lifetime(0, 0, 8)
+                .build();
+        this.level().addParticle(smoke, current.x, current.y, current.z, 0, 0, 0);
         for (double distance = PARTICLE_DISTANCE; distance <= length; distance += PARTICLE_DISTANCE){
             double fraction = distance / length;
-            this.level().addParticle(ParticleTypes.SMOKE, current.x + dx * fraction,
+            this.level().addParticle(smoke, current.x + dx * fraction,
                     current.y + dy * fraction, current.z + dz * fraction, 0, 0, 0);
         }
     }

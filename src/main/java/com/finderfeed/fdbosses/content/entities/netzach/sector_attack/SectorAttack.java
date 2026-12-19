@@ -596,7 +596,7 @@ public class SectorAttack extends OwnableEntity implements AutoSerializable {
             for (var part : shape.getShapes()){
                 List<Vector3f> points = new ArrayList<>();
                 for (var point : part.getPoints()){
-                    points.add(new Vector3f(point.x * 1.5f, point.y, point.z * 1.5f));
+                    points.add(new Vector3f(point.x * 1.15f, point.y, point.z * 1.15f));
                 }
                 scaledShape.addShape(new FD2DShape(points));
             }

@@ -274,31 +274,29 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
 
-                                .addAttack(BAZOOKA_ATTACK)
-//                                .addAttack(JUMP_CRUSH)
-//                        .addAttack(aLotOfAttacks)
-//                        .addAttack(DISAPPEAR)
-//                        .addAttack(firstRandom)
-//                        .addAttack(firstRandom)
-//                        .addAttack(firstRandom)
-//                        .addAttack(APPEAR)
-//
-//                        .addAttack(aLotOfAttacks)
-//
-//                        .addAttack(DISAPPEAR)
-//                        .addAttack(secondRandom)
-//                        .addAttack(secondRandom)
-//                        .addAttack(secondRandom)
-//                        .addAttack(APPEAR)
-//
-//                        .addAttack(aLotOfAttacks)
+                        .addAttack(aLotOfAttacks)
+                        .addAttack(DISAPPEAR)
+                        .addAttack(firstRandom)
+                        .addAttack(firstRandom)
+                        .addAttack(firstRandom)
+                        .addAttack(APPEAR)
 
-//                        .addAttack(CALL_CLOCK_WYVERN)
+                        .addAttack(aLotOfAttacks)
 
-//                        .addAttack(aLotOfAttacks)
-//                        .addAttack(DISAPPEAR)
-//                        .addAttack(APPEAR)
-//                        .addAttack(NETZACH_ULTIMATE)
+                        .addAttack(DISAPPEAR)
+                        .addAttack(secondRandom)
+                        .addAttack(secondRandom)
+                        .addAttack(secondRandom)
+                        .addAttack(APPEAR)
+
+                        .addAttack(aLotOfAttacks)
+
+                        .addAttack(CALL_CLOCK_WYVERN)
+
+                        .addAttack(aLotOfAttacks)
+                        .addAttack(DISAPPEAR)
+                        .addAttack(APPEAR)
+                        .addAttack(NETZACH_ULTIMATE)
 
                         .build())
 
@@ -375,8 +373,16 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
         if (stage == 0){
 
+
             var target = this.getTarget();
             if (target != null){
+
+                if (this.spawnPos != null && (Math.abs(this.getX() - this.spawnPos.x) >= ARENA_RADIUS - 2 || Math.abs(this.getZ() - this.spawnPos.z) >= ARENA_RADIUS - 2)){
+                    this.currentRandomAttack = ATTACK_JUMP_CRUSH;
+                    attackInstance.nextStage();
+                    return false;
+                }
+
                 if (target.distanceTo(this) > 7){
                     this.decideNextAttack();
                     attackInstance.nextStage();
@@ -689,7 +695,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 }
 
             }
-            return tick >= BossAnims.NETZACH_ULTIMATE_END.get().getAnimTime() - 1 + 200;
+            return tick >= BossAnims.NETZACH_ULTIMATE_END.get().getAnimTime() - 1 + 100;
         }
         return false;
     }
@@ -910,7 +916,10 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                         }
                     }
 
+                    this.stunnedTimeDefence();
+
                     if (this.stunTicks == 1){
+                        this.stunDefenceTicks = 0;
                         this.stunTicks = 0;
                         return true;
                     }

@@ -9,6 +9,7 @@ import com.finderfeed.fdbosses.client.overlay.BossNoteOverlay;
 import com.finderfeed.fdbosses.client.particles.GravityParticleOptions;
 import com.finderfeed.fdbosses.client.particles.colored_jumping_particles.ColoredJumpingParticleOptions;
 import com.finderfeed.fdbosses.client.particles.smoke_particle.BigSmokeParticleOptions;
+import com.finderfeed.fdbosses.client.particles.smoke_particle.PixelatedSmokeParticleOptions;
 import com.finderfeed.fdbosses.client.particles.stripe_particle.StripeParticleOptions;
 import com.finderfeed.fdbosses.client.particles.vanilla_like.ASParticleType;
 import com.finderfeed.fdbosses.client.particles.vanilla_like.SpriteParticleOptions;
@@ -462,6 +463,9 @@ public class BossClientPackets {
             case BossUtil.NETZACH_PUSH_AWAY -> {
                 netzachPushAway(pos, data);
             }
+            case BossUtil.NETZACH_ROCKET_EXPLOSION -> {
+                netzachRocketExplosion(pos);
+            }
             case BossUtil.NETZACH_BAZOOKA_SHOT -> {
                 netzachBazookaShot(data);
             }
@@ -651,6 +655,39 @@ public class BossClientPackets {
 
                 }
             }
+        }
+    }
+
+    private static void netzachRocketExplosion(Vec3 pos){
+        Level level = FDClientHelpers.getClientLevel();
+        float size = 2f;
+        var explosion = SpriteParticleOptions.builder(BossParticles.NETZACH_ROCKET_EXPLOSION)
+                .size(size)
+                .lifetime(4)
+                .lookAtCameraY()
+                .lightenedUp()
+                .build();
+        level.addParticle(explosion, true, pos.x, pos.y + size / 2, pos.z, 0, 0, 0);
+
+        var crack = SpriteParticleOptions.builder(BossParticles.RADIAL_EARTH_CRACK_POINTED)
+                .size(size * 2)
+                .lifetime(5)
+                .particleLookDirection(0,1,0)
+                .alphaDecreasing()
+                .lightenedUp()
+                .build();
+        level.addParticle(crack, true, pos.x, pos.y + 0.01f, pos.z, 0, 0, 0);
+
+        for (Vec3 dir : new HorizontalCircleRandomDirections(level.random, 36, 1f)){
+            float color = 0.15f + level.random.nextFloat() * 0.1f;
+            double speed = 0.7 * Math.sqrt(level.random.nextDouble());
+            var smoke = PixelatedSmokeParticleOptions.builder()
+                    .color(color, color, color, 0.3f)
+                    .size(0.4f + level.random.nextFloat() * 0.4f)
+                    .friction(0.7f)
+                    .lifetime(0, 0, 10)
+                    .build();
+            level.addParticle(smoke, true, pos.x, pos.y + 0.12, pos.z, dir.x * speed, 0.035, dir.z * speed);
         }
     }
 
@@ -932,6 +969,18 @@ public class BossClientPackets {
         Vec3 ground = pos.add(0,-0.14,0);
 
         clockWyvernEarthCrack(level, ground, radius);
+
+        for (Vec3 dir : new HorizontalCircleRandomDirections(level.random, 80, 1f)){
+            float color = 0.15f + level.random.nextFloat() * 0.1f;
+            double speed = 1.1 * Math.sqrt(level.random.nextDouble());
+            var smoke = PixelatedSmokeParticleOptions.builder()
+                    .color(color, color, color, 0.3f)
+                    .size(0.4f + level.random.nextFloat() * 0.4f)
+                    .friction(0.7f)
+                    .lifetime(0, 0, 10)
+                    .build();
+            level.addParticle(smoke, true, ground.x, ground.y + 0.12, ground.z, dir.x * speed, 0.035, dir.z * speed);
+        }
 
         float step = 0.5f;
         for (float i = 0.5f; i < radius; i += step){

@@ -1,5 +1,6 @@
 package com.finderfeed.fdbosses.content.entities.netzach;
 
+import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.client.BossParticles;
 import com.finderfeed.fdbosses.client.particles.smoke_particle.PixelatedSmokeParticleOptions;
 import com.finderfeed.fdbosses.client.particles.vanilla_like.SpriteParticleOptions;
@@ -11,7 +12,6 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -102,23 +102,7 @@ public class NetzachRocket extends BossSimpleProjectile {
     @Override
     public void onBlockHit(BlockHitResult hit) {
         Vec3 pos = hit.getLocation();
-        float size = 2f;
-        var explosion = SpriteParticleOptions.builder(BossParticles.NETZACH_ROCKET_EXPLOSION)
-                .size(size)
-                .lifetime(4)
-                .lookAtCameraY()
-                .lightenedUp()
-                .build();
-        ((ServerLevel) this.level()).sendParticles(explosion, pos.x, pos.y + size / 2, pos.z, 1, 0, 0, 0, 0);
-
-
-        ((ServerLevel) this.level()).sendParticles(SpriteParticleOptions.builder(BossParticles.RADIAL_EARTH_CRACK_POINTED)
-                .size(size * 2)
-                .lifetime(5)
-                .particleLookDirection(0,1,0)
-                .alphaDecreasing()
-                .lightenedUp()
-                .build(), pos.x, pos.y + 0.01f, pos.z, 1, 0, 0, 0, 0);
+        BossUtil.netzachRocketExplosion(this.level(), pos);
         this.level().playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 1f, 1f);
         this.discard();
     }

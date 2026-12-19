@@ -4,7 +4,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.client.BossParticles;
 import com.finderfeed.fdbosses.client.particles.colored_jumping_particles.ColoredJumpingParticleOptions;
-import com.finderfeed.fdbosses.client.particles.smoke_particle.BigSmokeParticleOptions;
+import com.finderfeed.fdbosses.client.particles.smoke_particle.PixelatedSmokeParticleOptions;
 import com.finderfeed.fdbosses.client.particles.vanilla_like.SpriteParticleOptions;
 import com.finderfeed.fdbosses.content.entities.chesed_boss.falling_block.ChesedFallingBlock;
 import com.finderfeed.fdbosses.content.entities.netzach.NetzachEntity;
@@ -363,10 +363,10 @@ public class ClockAttack extends FDEntity implements AutoSerializable {
                 ChesedFallingBlock chesedFallingBlock = ChesedFallingBlock.summon(level(), state, pos, speed, 0, (float) Player.DEFAULT_BASE_GRAVITY * 0.75f);
 
                 float rnd = random.nextFloat() * 0.05f;
-                FDLibCalls.addParticleEmitter(level(), 120, ParticleEmitterData.builder(BigSmokeParticleOptions.builder()
-                                .color(0.35f - rnd, 0.35f - rnd, 0.35f - rnd)
+                FDLibCalls.addParticleEmitter(level(), 120, ParticleEmitterData.builder(PixelatedSmokeParticleOptions.builder()
+                                .color(0.35f - rnd, 0.35f - rnd, 0.35f - rnd, 0.3f)
                                 .lifetime(0, 0, 10)
-                                .size(1.5f)
+                                .size(0.75f)
                                 .build())
                         .lifetime(200)
                         .processor(new BoundToEntityProcessor(chesedFallingBlock.getId(), Vec3.ZERO))

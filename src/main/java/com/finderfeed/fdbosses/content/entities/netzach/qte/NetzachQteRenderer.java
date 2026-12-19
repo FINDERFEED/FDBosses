@@ -26,7 +26,7 @@ public class NetzachQteRenderer implements FDFreeEntityRenderer<NetzachQteAttack
             float progress = (attack.tickCount + partialTick) / NetzachQteAttack.PARRY_START_TICK;
             frame = Math.min(5, (int) (FDEasings.easeIn(progress) * 6));
         }else if (attack.tickCount < NetzachQteAttack.STRIKE_TICK){
-            frame = 6 - (attack.tickCount - NetzachQteAttack.PARRY_START_TICK) % 2;
+            frame = (attack.tickCount - NetzachQteAttack.PARRY_START_TICK) % 4 >= 2 ? 5 : 6;
         }else{
             frame = 5;
         }

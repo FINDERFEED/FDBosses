@@ -3,7 +3,7 @@ package com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack;
 import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.client.particles.arc_preparation_particle.ArcAttackPreparationParticleOptions;
-import com.finderfeed.fdbosses.client.particles.smoke_particle.BigSmokeParticleOptions;
+import com.finderfeed.fdbosses.client.particles.smoke_particle.PixelatedSmokeParticleOptions;
 import com.finderfeed.fdbosses.content.entities.chesed_boss.falling_block.ChesedFallingBlock;
 import com.finderfeed.fdbosses.content.util.HorizontalCircleRandomDirections;
 import com.finderfeed.fdbosses.init.BossEntities;
@@ -155,8 +155,8 @@ public class NetzachCaneAttack extends Entity implements AutoSerializable {
             block.softerSound = true;
 
             float color = random.nextFloat() * 0.1f + 0.2f;
-            FDLibCalls.addParticleEmitter(level, 120, ParticleEmitterData.builder(BigSmokeParticleOptions.builder()
-                            .color(color, color, color).lifetime(0, 0, 25).size(1.5f).build())
+            FDLibCalls.addParticleEmitter(level, 120, ParticleEmitterData.builder(PixelatedSmokeParticleOptions.builder()
+                            .color(color, color, color, 0.3f).lifetime(0, 0, 25).size(0.75f).build())
                     .lifetime(200).processor(new BoundToEntityProcessor(block.getId(), Vec3.ZERO))
                     .position(this.position()).build());
         }
@@ -188,8 +188,8 @@ public class NetzachCaneAttack extends Entity implements AutoSerializable {
                 block.softerSound = true;
 
                 float color = random.nextFloat() * 0.1f + 0.2f;
-                FDLibCalls.addParticleEmitter(level, 120, ParticleEmitterData.builder(BigSmokeParticleOptions.builder()
-                                .color(color, color, color).lifetime(0, 0, 25).size(1.5f).build())
+                FDLibCalls.addParticleEmitter(level, 120, ParticleEmitterData.builder(PixelatedSmokeParticleOptions.builder()
+                                .color(color, color, color, 0.3f).lifetime(0, 0, 25).size(0.75f).build())
                         .lifetime(200).processor(new BoundToEntityProcessor(block.getId(), Vec3.ZERO))
                         .position(this.position()).build());
             }

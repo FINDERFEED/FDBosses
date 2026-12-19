@@ -4,7 +4,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.INetzachBossBuddy;
 import com.finderfeed.fdbosses.BossUtil;
 import com.finderfeed.fdbosses.client.BossParticles;
 import com.finderfeed.fdbosses.client.particles.arc_preparation_particle.ArcAttackPreparationParticleOptions;
-import com.finderfeed.fdbosses.client.particles.smoke_particle.BigSmokeParticleOptions;
+import com.finderfeed.fdbosses.client.particles.smoke_particle.PixelatedSmokeParticleOptions;
 import com.finderfeed.fdbosses.client.particles.vanilla_like.SpriteParticleOptions;
 import com.finderfeed.fdbosses.content.entities.netzach.backtrack_entity.BacktrackEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.clock_o_ball.ClockWyvernClockOBall;
@@ -27,7 +27,6 @@ import com.finderfeed.fdlib.systems.entity.action_chain.AttackInstance;
 import com.finderfeed.fdlib.systems.entity.action_chain.AttackOptions;
 import com.finderfeed.fdlib.systems.shake.FDShakeData;
 import com.finderfeed.fdlib.systems.shake.PositionedScreenShakePacket;
-import com.finderfeed.fdlib.util.FDColor;
 import com.finderfeed.fdlib.util.FDTargetFinder;
 import com.finderfeed.fdlib.util.ProjectileMovementPath;
 import com.finderfeed.fdlib.util.client.particles.FDBlockParticleOptions;
@@ -217,13 +216,17 @@ public class ClockWyvern extends FDMob implements AutoSerializable, INetzachBoss
 
     @Override
     public boolean hurt(DamageSource source, float damage){
-        if (!level().isClientSide){
+        damage = this.stunnedTime == -1 ? damage * 0.1f : damage;
+
+
+        boolean result = super.hurt(source, damage);
+
+        if (!level().isClientSide && result){
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.HOSTILE, 2f ,0.8f);
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.MACE_SMASH_AIR, SoundSource.HOSTILE, 2f ,0.8f);
         }
 
-        damage = this.stunnedTime == -1 ? damage * 0.1f : damage;
-        return super.hurt(source, damage);
+        return result;
     }
 
     private void playStunAnimation(int startTime){
@@ -618,9 +621,9 @@ public class ClockWyvern extends FDMob implements AutoSerializable, INetzachBoss
         for (var direction : new HorizontalCircleRandomDirections(level().random, Math.round(p * 24), 1f)){
             float color = 0.2f + random.nextFloat() * 0.2f;
             float size = 0.5f + random.nextFloat() * 0.5f;
-            BigSmokeParticleOptions smoke = BigSmokeParticleOptions.builder()
+            PixelatedSmokeParticleOptions smoke = PixelatedSmokeParticleOptions.builder()
                     .size(size * p)
-                    .color(color, color, color, 1f)
+                    .color(color, color, color, 0.3f)
                     .lifetime(2,0,13)
                     .minSpeed(0.05f)
                     .friction(0.8f)
@@ -717,8 +720,8 @@ public class ClockWyvern extends FDMob implements AutoSerializable, INetzachBoss
 
                 float smokeColor = 0.2f - random.nextFloat() * 0.1f;
                 float size = minSize + FDEasings.easeIn(random.nextFloat()) * (maxSize - minSize);
-                BigSmokeParticleOptions options = BigSmokeParticleOptions.builder()
-                        .color(new FDColor(smokeColor, smokeColor, smokeColor, 1f))
+                PixelatedSmokeParticleOptions options = PixelatedSmokeParticleOptions.builder()
+                        .color(smokeColor, smokeColor, smokeColor, 0.3f)
                         .friction(smokesFriction)
                         .size(size)
                         .minSpeed(0.02f)
