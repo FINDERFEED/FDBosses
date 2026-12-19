@@ -1,11 +1,10 @@
 package com.finderfeed.fdbosses.content.entities.netzach;
 
 import com.finderfeed.fdbosses.client.BossParticles;
-import com.finderfeed.fdbosses.client.particles.smoke_particle.BigSmokeParticleOptions;
+import com.finderfeed.fdbosses.client.particles.smoke_particle.PixelatedSmokeParticleOptions;
 import com.finderfeed.fdbosses.client.particles.vanilla_like.SpriteParticleOptions;
 import com.finderfeed.fdbosses.content.entities.BossSimpleProjectile;
 import com.finderfeed.fdlib.util.rendering.FDRenderUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -52,9 +51,10 @@ public class NetzachRocket extends BossSimpleProjectile {
             FDRenderUtil.applyMovementMatrixRotations(sparkRotation, backward);
 
             float c = random.nextFloat() * 0.1f + 0.1f;
-            var smoke = BigSmokeParticleOptions.builder().size(smokeSize)
-                    .color(c,c,c)
-                    .lifetime(0, 4, 6)
+            var smoke = PixelatedSmokeParticleOptions.builder().size(smokeSize)
+                    .size(random.nextFloat() * 0.25f + 0.25f)
+                    .color(c, c, c, 0.4f)
+                    .lifetime(0, 0, 6)
                     .build();
 
             for (double offset = 0; offset <= length; offset += smokeSize) {
@@ -102,7 +102,23 @@ public class NetzachRocket extends BossSimpleProjectile {
     @Override
     public void onBlockHit(BlockHitResult hit) {
         Vec3 pos = hit.getLocation();
-        ((ServerLevel) this.level()).sendParticles(ParticleTypes.EXPLOSION, pos.x, pos.y, pos.z, 1, 0, 0, 0, 0);
+        float size = 2f;
+        var explosion = SpriteParticleOptions.builder(BossParticles.NETZACH_ROCKET_EXPLOSION)
+                .size(size)
+                .lifetime(4)
+                .lookAtCameraY()
+                .lightenedUp()
+                .build();
+        ((ServerLevel) this.level()).sendParticles(explosion, pos.x, pos.y + size / 2, pos.z, 1, 0, 0, 0, 0);
+
+
+        ((ServerLevel) this.level()).sendParticles(SpriteParticleOptions.builder(BossParticles.RADIAL_EARTH_CRACK_POINTED)
+                .size(size * 2)
+                .lifetime(5)
+                .particleLookDirection(0,1,0)
+                .alphaDecreasing()
+                .lightenedUp()
+                .build(), pos.x, pos.y + 0.01f, pos.z, 1, 0, 0, 0, 0);
         this.level().playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 1f, 1f);
         this.discard();
     }

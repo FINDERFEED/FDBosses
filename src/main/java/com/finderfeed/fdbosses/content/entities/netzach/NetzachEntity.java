@@ -274,7 +274,8 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .attackListener(this::attackListener)
                 .addAttack(0, AttackOptions.chainOptionsBuilder()
 
-                                .addAttack(REVOLVER_ATTACK)
+                                .addAttack(BAZOOKA_ATTACK)
+//                                .addAttack(JUMP_CRUSH)
 //                        .addAttack(aLotOfAttacks)
 //                        .addAttack(DISAPPEAR)
 //                        .addAttack(firstRandom)
@@ -292,7 +293,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 //
 //                        .addAttack(aLotOfAttacks)
 
-                        .addAttack(CALL_CLOCK_WYVERN)
+//                        .addAttack(CALL_CLOCK_WYVERN)
 
 //                        .addAttack(aLotOfAttacks)
 //                        .addAttack(DISAPPEAR)

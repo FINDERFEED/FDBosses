@@ -24,6 +24,7 @@ import com.finderfeed.fdbosses.client.particles.entity_ghost.EntityGhostParticle
 import com.finderfeed.fdbosses.client.particles.malkuth_slash.MalkuthHorizontalSlashParticle;
 import com.finderfeed.fdbosses.client.particles.rush_particle.RushParticle;
 import com.finderfeed.fdbosses.client.particles.smoke_particle.BigSmokeParticle;
+import com.finderfeed.fdbosses.client.particles.smoke_particle.PixelatedSmokeParticle;
 import com.finderfeed.fdbosses.client.particles.sonic_particle.SonicParticle;
 import com.finderfeed.fdbosses.client.particles.square_preparation_particle.RectanglePreparationParticle;
 import com.finderfeed.fdbosses.client.particles.stripe_particle.StripeParticle;
@@ -507,6 +508,7 @@ public class BossClientModEvents {
     public static void registerParticleFactories(RegisterParticleProvidersEvent event){
         event.registerSpecial(BossParticles.RUSH_PARTICLE.get(), new RushParticle.Factory());
         event.registerSpriteSet(BossParticles.BIS_SMOKE.get(), BigSmokeParticle.Factory::new);
+        event.registerSpriteSet(BossParticles.PIXELATED_SMOKE.get(), PixelatedSmokeParticle.Factory::new);
         event.registerSpriteSet(BossParticles.SONIC_PARTICLE.get(), SonicParticle.Factory::new);
         event.registerSpriteSet(BossParticles.FLAME_WITH_STONE.get(), FlameWithStoneParticle.Factory::new);
         event.registerSpriteSet(BossParticles.ICE_CHUNK.get(), IceChunkParticle.Factory::new);
@@ -538,6 +540,7 @@ public class BossClientModEvents {
         event.registerSpriteSet(BossParticles.CLOCK_WYVERN_BREATH.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.NETZACH_REVOLVER_SHOT.get(), AnimatedSpriteParticle.Factory::new);
         event.registerSpriteSet(BossParticles.EARTH_SPIKE.get(), AnimatedSpriteParticle.Factory::new);
+        event.registerSpriteSet(BossParticles.NETZACH_ROCKET_EXPLOSION.get(), AnimatedSpriteParticle.Factory::new);
     }
 
     @SubscribeEvent

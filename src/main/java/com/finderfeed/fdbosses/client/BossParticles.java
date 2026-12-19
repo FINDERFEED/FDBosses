@@ -13,6 +13,7 @@ import com.finderfeed.fdbosses.client.particles.entity_ghost.EntityGhostParticle
 import com.finderfeed.fdbosses.client.particles.malkuth_slash.MalkuthHorizontalSlashOptions;
 import com.finderfeed.fdbosses.client.particles.rush_particle.RushParticleOptions;
 import com.finderfeed.fdbosses.client.particles.smoke_particle.BigSmokeParticleOptions;
+import com.finderfeed.fdbosses.client.particles.smoke_particle.PixelatedSmokeParticleOptions;
 import com.finderfeed.fdbosses.client.particles.sonic_particle.SonicParticleOptions;
 import com.finderfeed.fdbosses.FDBosses;
 
@@ -84,6 +85,18 @@ public class BossParticles {
         @Override
         public StreamCodec<? super RegistryFriendlyByteBuf, BigSmokeParticleOptions> streamCodec() {
             return BigSmokeParticleOptions.STREAM_CODEC;
+        }
+    });
+
+    public static final Supplier<ParticleType<PixelatedSmokeParticleOptions>> PIXELATED_SMOKE = PARTICLES.register("pixelated_smoke",()-> new ParticleType<>(true) {
+        @Override
+        public MapCodec<PixelatedSmokeParticleOptions> codec() {
+            return PixelatedSmokeParticleOptions.MAP_CODEC;
+        }
+
+        @Override
+        public StreamCodec<? super RegistryFriendlyByteBuf, PixelatedSmokeParticleOptions> streamCodec() {
+            return PixelatedSmokeParticleOptions.STREAM_CODEC;
         }
     });
 
@@ -220,5 +233,6 @@ public class BossParticles {
     public static final Supplier<ASParticleType> CLOCK_WYVERN_BREATH = PARTICLES.register("clock_wyvern_breath", ()-> new ASParticleType(true));
     public static final Supplier<ASParticleType> NETZACH_REVOLVER_SHOT = PARTICLES.register("netzach_revolver_shot", ()-> new ASParticleType(true));
     public static final Supplier<ASParticleType> EARTH_SPIKE = PARTICLES.register("earth_spike", ()-> new ASParticleType(true));
+    public static final Supplier<ASParticleType> NETZACH_ROCKET_EXPLOSION = PARTICLES.register("netzach_rocket_explosion", ()-> new ASParticleType(true));
 
 }
