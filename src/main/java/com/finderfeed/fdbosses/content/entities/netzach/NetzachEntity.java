@@ -345,20 +345,12 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     private void hidePodsInSight(){
         Vec3 start = this.getEyePosition();
         Vec3 end = start.add(this.getLookAngle().scale(2 * Math.sqrt(2) * ARENA_RADIUS));
-        var pods = this.level().getEntitiesOfClass(NetzachEternitySpiritPod.class, this.constructArenaBox());
-        var podsInSight = FDHelpers.traceEntities(this.level(), start, end, 0, pods::contains);
 
-        for (var pod : pods){
-            if (!pod.isOpened() && pod.isPaused() && !podsInSight.contains(pod)){
-                pod.open();
-                pod.setPaused(false);
-            }
-        }
+        var podsInSight = FDHelpers.traceEntities(this.level(), start, end, 0, entity -> entity instanceof NetzachEternitySpiritPod);
 
         for (var entity : podsInSight){
-            if (entity instanceof NetzachEternitySpiritPod pod && pod.isOpened() && pod.isIdle()){
-                pod.close(false);
-                pod.setPaused(true);
+            if (entity instanceof NetzachEternitySpiritPod pod){
+                pod.feedWatchdog();
             }
         }
     }

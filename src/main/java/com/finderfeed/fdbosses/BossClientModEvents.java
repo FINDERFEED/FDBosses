@@ -760,6 +760,7 @@ public class BossClientModEvents {
                                 .renderType(RenderType.entityTranslucent(FDBosses.location("textures/entities/netzach/clock_dragon1.png")))
                                 .color((wyvern, partialTick) -> new FDColor(1f, 1f, 1f, wyvern.getAlpha(partialTick)))
                                 .build())
+                        .shouldRender(((clockWyvern, frustum, v, v1, v2) -> true))
                         .freeRender(new ClockWyvernRenderer())
                 .build());
 
