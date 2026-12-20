@@ -14,6 +14,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.backtrack_entity.Backtra
 import com.finderfeed.fdbosses.content.entities.netzach.clock_attack.ClockAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPod;
 import com.finderfeed.fdbosses.content.entities.netzach.giant_clock_arrow_attack.GiantClockArrowAttack;
+import com.finderfeed.fdbosses.content.entities.netzach.netzach_barrier.NetzachBarrier;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_cane_attack.NetzachCaneVisualStrike;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_clock_pendulum.NetzachClockPendulum;
@@ -27,6 +28,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.time_stabilizer.TimeStab
 import com.finderfeed.fdbosses.content.entities.netzach.train_attack.TrainAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.train_attack.FullTrainAttackPatterns;
 import com.finderfeed.fdbosses.content.util.AttackDecider;
+import com.finderfeed.fdbosses.content.util.top_down_camera.TopDownCameraPacket;
 import com.finderfeed.fdbosses.init.BossAnims;
 import com.finderfeed.fdbosses.init.BossEffects;
 import com.finderfeed.fdbosses.init.BossEntities;
@@ -668,6 +670,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
             }else if (tick == throwTick + 2) {
                 this.pushAllEntitiesAway(16);
             }else if (tick == throwTick + 5){
+                NetzachBarrier.summon(this.level(), this.spawnPos, 55, ARENA_RADIUS - 0.1f);
 
                 var combatants = this.getCombatants(true);
                 Vec3 between = new Vec3(1,0,0);
@@ -1049,18 +1052,24 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 this.summonClockArrow(pos, 4f + this.random.nextFloat() * 2f);
             }
 
+            for (var offset : SPIRIT_POD_OFFSETS){
+                double angle = this.random.nextDouble() * 2 * Math.PI;
+                Vec3 pos = this.spawnPos.add(offset).add(4 * Math.cos(angle), 1, 4 * Math.sin(angle));
+                this.summonClockArrow(pos, 3f + this.random.nextFloat() * 1f);
+            }
+
         }else if (attack == 1){
             float halfWidth = 2f;
+            double edge = ARENA_RADIUS - halfWidth;
+            double podClearance = halfWidth + 1.5;
+            double inner = POD_OFFSET + (this.random.nextBoolean() ? podClearance : -podClearance);
 
-            for (var stabilizer : this.getArenaStabilizers()){
-                Vec3 offset = stabilizer.position().subtract(this.spawnPos);
-                if (Math.abs(offset.x) > Math.abs(offset.z)){
-                    double x = offset.x + (offset.x > 0 ? -halfWidth : halfWidth);
-                    this.immediateClockPendulum(this.spawnPos.add(x, 0, 0), new Vec3(0, 0, 1), halfWidth);
-                }else{
-                    double z = offset.z + (offset.z > 0 ? -halfWidth : halfWidth);
-                    this.immediateClockPendulum(this.spawnPos.add(0, 0, z), new Vec3(1, 0, 0), halfWidth);
-                }
+            for (int side = -1; side <= 1; side += 2){
+                this.immediateClockPendulum(this.spawnPos.add(side * edge, 0, 0), new Vec3(0, 0, side), halfWidth);
+                this.immediateClockPendulum(this.spawnPos.add(0, 0, side * edge), new Vec3(-side, 0, 0), halfWidth);
+
+                this.immediateClockPendulum(this.spawnPos.add(side * inner, 0, 0), new Vec3(0, 0, -side), halfWidth);
+                this.immediateClockPendulum(this.spawnPos.add(0, 0, side * inner), new Vec3(-side, 0, 0), halfWidth);
             }
         }else{
             TrainAttack.summonFullPattern(this.level(), this.spawnPos, FullTrainAttackPatterns.STABILIZER_BLOCKING_TRAINS, 1f, 20, 10, 3);
@@ -1174,6 +1183,15 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     private boolean periodicSectorAttack(AttackInstance attackInstance){
         if (attackInstance.stage == 0){
             PeriodicSectorAttack.summon(this.level(), this.spawnPos, ARENA_RADIUS, 8, 35);
+
+            var camera = new TopDownCameraPacket(20, 100, 20, 0, new Vec3(0,6,0), new Vec3(0,-1,0));
+            for (var player : this.getCombatants(true)){
+                if (player instanceof ServerPlayer serverPlayer){
+                    BossUtil.netzachBacktrackEffectFor(serverPlayer, 140, 10);
+                    PacketDistributor.sendToPlayer(serverPlayer, camera);
+                }
+            }
+
             attackInstance.nextStage();
         }else if (attackInstance.stage == 1){
             return this.level().getEntitiesOfClass(PeriodicSectorAttack.class, this.constructArenaBox()).isEmpty();
@@ -1579,7 +1597,8 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         var tick = attackInstance.tick;
 
         if (tick == 0){
-            ClockAttack.summon(level(), this.spawnPos, 20, 100, this.getTarget());
+            NetzachBarrier.summon(this.level(), this.spawnPos, 130, ARENA_RADIUS - 0.1f);
+            ClockAttack.summon(this.level(), this.spawnPos, 20, 100, this.getTarget());
         }
 
         return tick >= 120;
@@ -1684,6 +1703,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
     private boolean hardPendulumsStrike(AttackInstance attackInstance){
         if (attackInstance.tick == 0){
+            NetzachBarrier.summon(this.level(), this.spawnPos, 130, ARENA_RADIUS - 0.1f);
             ClockAttack.summon(this.level(), this.spawnPos, 20, 100, this.getTarget());
         }
 
@@ -2948,13 +2968,17 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                     player.removeEffect(BossEffects.UNSTABLE_TIME);
                 }
             }
-            var box = this.constructArenaBox().inflate(10);
-            for (var timeStabilizer : level().getEntitiesOfClass(TimeStabilizer.class, box)){
-                timeStabilizer.remove(RemovalReason.DISCARDED);
+
+            if (false){
+                var box = this.constructArenaBox().inflate(10);
+                for (var timeStabilizer : level().getEntitiesOfClass(TimeStabilizer.class, box)){
+                    timeStabilizer.remove(RemovalReason.DISCARDED);
+                }
+                for (var pod : this.level().getEntitiesOfClass(NetzachEternitySpiritPod.class, box)){
+                    pod.discard();
+                }
             }
-            for (var pod : this.level().getEntitiesOfClass(NetzachEternitySpiritPod.class, box)){
-                pod.discard();
-            }
+
         }
         super.tickDeath();
     }

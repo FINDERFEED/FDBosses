@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -69,7 +70,7 @@ public class NetzachBarrier extends Entity {
 
             this.trapped.removeIf(entity -> !entity.isAlive() || entity.level() != this.level());
 
-            this.trapped.addAll(FDTargetFinder.getEntitiesInCylinder(LivingEntity.class, this.level(), this.position(), HEIGHT, radius, entity -> {
+            this.trapped.addAll(level().getEntitiesOfClass(LivingEntity.class, new AABB(-radius,-1,-radius,radius,HEIGHT,radius).move(this.position()), entity -> {
                 return entity.isAlive() && !(entity instanceof INetzachBossBuddy) && !this.trapped.contains(entity);
             }));
 

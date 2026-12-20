@@ -44,10 +44,10 @@ public class NetzachBarrierRenderer extends EntityRenderer<NetzachBarrier> {
 
         Matrix4f pose = matrices.last().pose();
 
-        this.renderWall(vertex, pose, maxRadius, angleStep, time, fade, 1f, 0.8f, 0.2f, 1f, 1f);
-        this.renderWall(vertex, pose, maxRadius, angleStep, time, fade, 1f, 0.8f, 0.4f, 1f, 0.5f);
-        this.renderFloor(vertex, pose, maxRadius, angleStep, time, fade, 1f, 0.8f, 0.2f, 1f, 1f);
-        this.renderFloor(vertex, pose, maxRadius, angleStep, time, fade, 1f, 0.8f, 0.4f, 1f, 0.5f);
+        this.renderWall(vertex, pose, maxRadius, angleStep, time, fade, 1f, 0.8f, 0.2f, 1f, 0.75f);
+        this.renderWall(vertex, pose, maxRadius, angleStep, time, fade, 1f, 0.8f, 0.4f, 1f, 0.35f);
+        this.renderFloor(vertex, pose, maxRadius, angleStep, time, fade, 1f, 0.8f, 0.2f, 1f, 0.75f);
+        this.renderFloor(vertex, pose, maxRadius, angleStep, time, fade, 1f, 0.8f, 0.4f, 1f, 0.35f);
 
         matrices.popPose();
     }
