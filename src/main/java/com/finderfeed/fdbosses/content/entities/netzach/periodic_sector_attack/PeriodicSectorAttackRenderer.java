@@ -11,8 +11,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
-import org.joml.Random;
 
 public class PeriodicSectorAttackRenderer extends EntityRenderer<PeriodicSectorAttack> {
 
@@ -24,15 +24,25 @@ public class PeriodicSectorAttackRenderer extends EntityRenderer<PeriodicSectorA
 
     @Override
     public void render(PeriodicSectorAttack attack, float yaw, float pticks, PoseStack matrices, MultiBufferSource buffers, int light){
+        int endTick = 7 * attack.interval;
+        float alpha = Mth.clamp((endTick - attack.tickCount - pticks) / attack.interval, 0f, 1f);
+
+        if (alpha <= 0) return;
+
         float radius = attack.getRadius();
         int repeats = attack.getSectorsPerSide();
         VertexConsumer vertex = buffers.getBuffer(RenderType.text(TEXTURE));
         Matrix4f pose = matrices.last().pose();
 
-        vertex.addVertex(pose, -radius, 0.025f, -radius).setColor(1f,1f,1f,1f).setUv(0, 0).setLight(LightTexture.FULL_BRIGHT);
-        vertex.addVertex(pose, -radius, 0.025f, radius).setColor(1f,1f,1f,1f).setUv(0, repeats).setLight(LightTexture.FULL_BRIGHT);
-        vertex.addVertex(pose, radius, 0.025f, radius).setColor(1f,1f,1f,1f).setUv(repeats, repeats).setLight(LightTexture.FULL_BRIGHT);
-        vertex.addVertex(pose, radius, 0.025f, -radius).setColor(1f,1f,1f,1f).setUv(repeats, 0).setLight(LightTexture.FULL_BRIGHT);
+        vertex.addVertex(pose, -radius, 0.025f, -radius).setColor(1f,1f,1f,alpha).setUv(0, 0).setLight(LightTexture.FULL_BRIGHT);
+        vertex.addVertex(pose, -radius, 0.025f, radius).setColor(1f,1f,1f,alpha).setUv(0, repeats).setLight(LightTexture.FULL_BRIGHT);
+        vertex.addVertex(pose, radius, 0.025f, radius).setColor(1f,1f,1f,alpha).setUv(repeats, repeats).setLight(LightTexture.FULL_BRIGHT);
+        vertex.addVertex(pose, radius, 0.025f, -radius).setColor(1f,1f,1f,alpha).setUv(repeats, 0).setLight(LightTexture.FULL_BRIGHT);
+
+        int textAlpha = Math.round(alpha * 255);
+
+        if (textAlpha < 4) return;
+        int textColor = (textAlpha << 24) | 0xffa348;
 
         Font font = this.getFont();
         float scale = Math.min(1.6f, attack.getSectorSize() * 0.32f) / font.lineHeight;
@@ -59,7 +69,7 @@ public class PeriodicSectorAttackRenderer extends EntityRenderer<PeriodicSectorA
             matrices.pushPose();
             matrices.translate(x, z, 0);
             matrices.mulPose(Axis.ZP.rotationDegrees(180));
-            font.drawInBatch(label, -font.width(label) * 0.5f, -font.lineHeight * 0.5f, 0xffffa348, true, matrices.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            font.drawInBatch(label, -font.width(label) * 0.5f, -font.lineHeight * 0.5f, textColor, true, matrices.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
             matrices.popPose();
         }
 

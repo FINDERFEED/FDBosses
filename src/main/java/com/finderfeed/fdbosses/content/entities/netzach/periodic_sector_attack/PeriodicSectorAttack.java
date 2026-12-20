@@ -29,7 +29,7 @@ public class PeriodicSectorAttack extends Entity implements IEntityWithComplexSp
 
     private float radius;
     private int sectorsPerSide;
-    private int interval;
+    protected int interval;
     private int[] sectors;
 
     private int warningSector = -1;
@@ -183,6 +183,7 @@ public class PeriodicSectorAttack extends Entity implements IEntityWithComplexSp
         buffer.writeFloat(this.radius);
         buffer.writeVarInt(this.sectorsPerSide);
         buffer.writeVarIntArray(this.sectors);
+        buffer.writeVarInt(this.interval);
     }
 
     @Override
@@ -190,6 +191,7 @@ public class PeriodicSectorAttack extends Entity implements IEntityWithComplexSp
         this.radius = buffer.readFloat();
         this.sectorsPerSide = buffer.readVarInt();
         this.sectors = buffer.readVarIntArray();
+        this.interval = buffer.readVarInt();
     }
 
     @Override

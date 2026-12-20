@@ -21,7 +21,12 @@ public class TopDownCameraHandler {
     public static ComplexEasingFunction cameraEasing;
 
     public static int currentTime;
+
     public static int maxTime;
+    public static int inTime;
+    public static int stayTime;
+    public static int outTime;
+
     public static float roll;
 
     public static Vec3 offset;
@@ -45,6 +50,8 @@ public class TopDownCameraHandler {
     public static void movementInput(MovementInputUpdateEvent event){
 
         if (!isActive()) return;
+
+        if (currentTime < inTime || currentTime > inTime + stayTime) return;
 
         var player = event.getEntity();
         var input = event.getInput();
@@ -98,6 +105,9 @@ public class TopDownCameraHandler {
         TopDownCameraHandler.roll = roll;
         TopDownCameraHandler.offset = offset;
         TopDownCameraHandler.lookDirection = lookDirection;
+        TopDownCameraHandler.inTime = inTime;
+        TopDownCameraHandler.stayTime = stayTime;
+        TopDownCameraHandler.outTime = outTime;
 
     }
 

@@ -21,6 +21,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyve
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_gear_crush.NetzachGearCrushAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_ghost_crush.NetzachGhostCrush;
 import com.finderfeed.fdbosses.content.entities.netzach.qte.NetzachQteAttack;
+import com.finderfeed.fdbosses.content.entities.netzach.periodic_sector_attack.PeriodicSectorAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.sector_attack.SectorAttack;
 import com.finderfeed.fdbosses.content.entities.netzach.time_stabilizer.TimeStabilizer;
 import com.finderfeed.fdbosses.content.entities.netzach.train_attack.TrainAttack;
@@ -126,6 +127,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     public static final String CLOCK_ARROW_ATTACKS = "clock_arrow_attacks";
     public static final String CALL_CLOCK_WYVERN = "call_clock_wyvern";
     public static final String SECTOR_ATTACK = "sector_attack";
+    public static final String PERIODIC_SECTOR_ATTACK = "periodic_sector_attack";
 
     public static final String TRAIN_DIRECT_ROWS_A = "train_direct_rows_a";
     public static final String TRAIN_DIRECT_ROWS_B = "train_direct_rows_b";
@@ -209,6 +211,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         AttackOptions<?> firstRandom = AttackOptions.builder()
                 .addAttack(randomTrainAndPendulums)
                 .addAttack(SECTOR_ATTACK)
+                .addAttack(PERIODIC_SECTOR_ATTACK)
                 .addAttack(HARD_PENDULUMS_STRIKE)
                 .build();
 
@@ -226,6 +229,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         AttackOptions<?> secondRandom = AttackOptions.builder()
                 .addAttack(randomTrainAndClockArrows)
                 .addAttack(SECTOR_ATTACK)
+                .addAttack(PERIODIC_SECTOR_ATTACK)
                 .addAttack(HARD_PENDULUMS_STRIKE)
                 .addAttack(CLOCK_ARROW_ATTACKS)
                 .build();
@@ -246,6 +250,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 .registerAttack(CLOCK_ARROW_ATTACKS, this::netzachClockArrowAttacks)
                 .registerAttack(CALL_CLOCK_WYVERN, this::callClockWyvern)
                 .registerAttack(SECTOR_ATTACK, this::sectorAttack)
+                .registerAttack(PERIODIC_SECTOR_ATTACK, this::periodicSectorAttack)
                 .registerAttack(TRAIN_DIRECT_ROWS_A, this::trainDirectRowsAPendulum)
                 .registerAttack(TRAIN_DIRECT_ROWS_B, this::trainDirectRowsBPendulum)
                 .registerAttack(TRAIN_TRACK_MANIA_1, this::trainTrackMania1Pendulum)
@@ -1162,6 +1167,16 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
         if (attack.tick >= BossAnims.NETZACH_BAZOOKA_SHOOT.get().getAnimTime() - 1) {
             this.getModelSystem().removeAttachment(BAZOOKA_ATTACHMENT);
             return true;
+        }
+        return false;
+    }
+
+    private boolean periodicSectorAttack(AttackInstance attackInstance){
+        if (attackInstance.stage == 0){
+            PeriodicSectorAttack.summon(this.level(), this.spawnPos, ARENA_RADIUS, 8, 35);
+            attackInstance.nextStage();
+        }else if (attackInstance.stage == 1){
+            return this.level().getEntitiesOfClass(PeriodicSectorAttack.class, this.constructArenaBox()).isEmpty();
         }
         return false;
     }
