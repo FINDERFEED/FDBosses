@@ -349,10 +349,15 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
 
 
     private void hidePodsInSight(){
+
+        if (stunTicks > 0){
+            return;
+        }
+
         Vec3 start = this.getEyePosition();
         Vec3 end = start.add(this.getLookAngle().scale(2 * Math.sqrt(2) * ARENA_RADIUS));
 
-        var podsInSight = FDHelpers.traceEntities(this.level(), start, end, 0, entity -> entity instanceof NetzachEternitySpiritPod);
+        var podsInSight = FDHelpers.traceEntities(this.level(), start, end, 2, entity -> entity instanceof NetzachEternitySpiritPod);
 
         for (var entity : podsInSight){
             if (entity instanceof NetzachEternitySpiritPod pod){
@@ -1039,7 +1044,7 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
     }
 
     private void stunnedTimeDefence(){
-        if (this.stunDefenceTicks++ % 100 != 0) return;
+        if (this.stunDefenceTicks++ % 120 != 0) return;
 
         int attack = this.nextStunDefenceAttack;
         this.nextStunDefenceAttack = (attack + 1) % 3;
@@ -1072,7 +1077,8 @@ public class NetzachEntity extends FDMob implements BossSpawnerContextAssignable
                 this.immediateClockPendulum(this.spawnPos.add(0, 0, side * inner), new Vec3(-side, 0, 0), halfWidth);
             }
         }else{
-            TrainAttack.summonFullPattern(this.level(), this.spawnPos, FullTrainAttackPatterns.STABILIZER_BLOCKING_TRAINS, 1f, 20, 10, 3);
+            String patternId = this.random.nextBoolean() ? FullTrainAttackPatterns.STUN_DEFENCE : FullTrainAttackPatterns.STUN_DEFENCE_ROTATED_90;
+            TrainAttack.summonFullPattern(this.level(), this.spawnPos, patternId, 1f, 20, 10, 3);
         }
 
     }

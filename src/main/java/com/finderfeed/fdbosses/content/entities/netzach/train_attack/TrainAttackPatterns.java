@@ -57,6 +57,17 @@ public class TrainAttackPatterns {
     public static final String TRACK_MANIA_3_ROTATED_90_PATH_3 = "track_mania_3_rotated_90_path_3";
     public static final String TRACK_MANIA_3_ROTATED_90_PATH_4 = "track_mania_3_rotated_90_path_4";
 
+    public static final String STUN_DEFENCE_PATH_1 = "stun_defence_path_1";
+    public static final String STUN_DEFENCE_PATH_2 = "stun_defence_path_2";
+    public static final String STUN_DEFENCE_PATH_3 = "stun_defence_path_3";
+    public static final String STUN_DEFENCE_PATH_4 = "stun_defence_path_4";
+    public static final String STUN_DEFENCE_PATH_5 = "stun_defence_path_5";
+
+    public static final String STUN_DEFENCE_PATH_1_ROTATED = "stun_defence_path_1_rotated";
+    public static final String STUN_DEFENCE_PATH_2_ROTATED = "stun_defence_path_2_rotated";
+    public static final String STUN_DEFENCE_PATH_3_ROTATED = "stun_defence_path_3_rotated";
+    public static final String STUN_DEFENCE_PATH_4_ROTATED = "stun_defence_path_4_rotated";
+    public static final String STUN_DEFENCE_PATH_5_ROTATED = "stun_defence_path_5_rotated";
 
     public static final TrainAttackPattern DIRECT_ROWS_A_PATH_1_ATTACK_PATTERN = register(DIRECT_ROWS_A_PATH_1, new TrainAttackPattern(
             new BlockPos(-21,0,18),
@@ -207,6 +218,37 @@ public class TrainAttackPatterns {
             new BlockPos(4,0,18),
             new BlockPos(21,0,18)));
 
+    public static final TrainAttackPattern STUN_DEFENCE_PATH_1_ATTACK_PATTERN = register(STUN_DEFENCE_PATH_1, new TrainAttackPattern(
+            new BlockPos(-11,0,21),
+            new BlockPos(-11,0,3),
+            new BlockPos(-17,0,3),
+            new BlockPos(-17,0,-3),
+            new BlockPos(-21,0,-3)));
+
+    public static final TrainAttackPattern STUN_DEFENCE_PATH_2_ATTACK_PATTERN = register(STUN_DEFENCE_PATH_2, new TrainAttackPattern(
+            new BlockPos(11,0,-21),
+            new BlockPos(11,0,-3),
+            new BlockPos(17,0,-3),
+            new BlockPos(17,0,3),
+            new BlockPos(21,0,3)));
+
+    public static final TrainAttackPattern STUN_DEFENCE_PATH_3_ATTACK_PATTERN = register(STUN_DEFENCE_PATH_3, new TrainAttackPattern(
+            new BlockPos(-6,0,21),
+            new BlockPos(-6,0,15),
+            new BlockPos(6,0,15),
+            new BlockPos(6,0,21)));
+
+    public static final TrainAttackPattern STUN_DEFENCE_PATH_4_ATTACK_PATTERN = register(STUN_DEFENCE_PATH_4, new TrainAttackPattern(
+            new BlockPos(6,0,-21),
+            new BlockPos(6,0,-15),
+            new BlockPos(-6,0,-15),
+            new BlockPos(-6,0,-21)));
+
+    public static final TrainAttackPattern STUN_DEFENCE_PATH_5_ATTACK_PATTERN = register(STUN_DEFENCE_PATH_5, new TrainAttackPattern(
+            new BlockPos(21,0,11),
+            new BlockPos(0,0,11),
+            new BlockPos(0,0,-10),
+            new BlockPos(-21,0,-10)));
 
     public static final TrainAttackPattern TRACK_MANIA_1_ROTATED_90_PATH_1_ATTACK_PATTERN = register(TRACK_MANIA_1_ROTATED_90_PATH_1, rotate90(TRACK_MANIA_1_PATH_1_ATTACK_PATTERN));
     public static final TrainAttackPattern TRACK_MANIA_1_ROTATED_90_PATH_2_ATTACK_PATTERN = register(TRACK_MANIA_1_ROTATED_90_PATH_2, rotate90(TRACK_MANIA_1_PATH_2_ATTACK_PATTERN));
@@ -222,6 +264,13 @@ public class TrainAttackPatterns {
     public static final TrainAttackPattern TRACK_MANIA_3_ROTATED_90_PATH_2_ATTACK_PATTERN = register(TRACK_MANIA_3_ROTATED_90_PATH_2, rotate90(TRACK_MANIA_3_PATH_2_ATTACK_PATTERN));
     public static final TrainAttackPattern TRACK_MANIA_3_ROTATED_90_PATH_3_ATTACK_PATTERN = register(TRACK_MANIA_3_ROTATED_90_PATH_3, rotate90(TRACK_MANIA_3_PATH_3_ATTACK_PATTERN));
     public static final TrainAttackPattern TRACK_MANIA_3_ROTATED_90_PATH_4_ATTACK_PATTERN = register(TRACK_MANIA_3_ROTATED_90_PATH_4, rotate90(TRACK_MANIA_3_PATH_4_ATTACK_PATTERN));
+
+    public static final TrainAttackPattern STUN_DEFENCE_PATH_1_ATTACK_PATTERN_ROTATED = register(STUN_DEFENCE_PATH_1_ROTATED, rotate90(STUN_DEFENCE_PATH_1_ATTACK_PATTERN));
+    public static final TrainAttackPattern STUN_DEFENCE_PATH_2_ATTACK_PATTERN_ROTATED = register(STUN_DEFENCE_PATH_2_ROTATED, rotate90(STUN_DEFENCE_PATH_2_ATTACK_PATTERN));
+    public static final TrainAttackPattern STUN_DEFENCE_PATH_3_ATTACK_PATTERN_ROTATED = register(STUN_DEFENCE_PATH_3_ROTATED, rotate90(STUN_DEFENCE_PATH_3_ATTACK_PATTERN));
+    public static final TrainAttackPattern STUN_DEFENCE_PATH_4_ATTACK_PATTERN_ROTATED = register(STUN_DEFENCE_PATH_4_ROTATED, rotate90(STUN_DEFENCE_PATH_4_ATTACK_PATTERN));
+    public static final TrainAttackPattern STUN_DEFENCE_PATH_5_ATTACK_PATTERN_ROTATED = register(STUN_DEFENCE_PATH_5_ROTATED, rotate90(STUN_DEFENCE_PATH_5_ATTACK_PATTERN));
+
 
     private static TrainAttackPattern rotate90(TrainAttackPattern pattern){
         BlockPos[] points = pattern.getPoints().stream()

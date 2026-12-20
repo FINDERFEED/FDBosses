@@ -15,6 +15,9 @@ public class FullTrainAttackPatterns {
     public static final String TRACK_MANIA_2_ROTATED_90 = "track_mania_2_rotated_90";
     public static final String TRACK_MANIA_3_ROTATED_90 = "track_mania_3_rotated_90";
 
+    public static final String STUN_DEFENCE = "stun_defence";
+    public static final String STUN_DEFENCE_ROTATED_90 = "stun_defence_r90";
+
     public static final HashMap<String, List<TrainAttackPattern>> AUXILIARY_PATTERNS = new HashMap<>();
     public static final HashMap<String, List<TrainAttackPattern>> NORMAL_PATTERNS = new HashMap<>();
 
@@ -75,6 +78,20 @@ public class FullTrainAttackPatterns {
             TrainAttackPatterns.TRACK_MANIA_3_ROTATED_90_PATH_2_ATTACK_PATTERN,
             TrainAttackPatterns.TRACK_MANIA_3_ROTATED_90_PATH_3_ATTACK_PATTERN,
             TrainAttackPatterns.TRACK_MANIA_3_ROTATED_90_PATH_4_ATTACK_PATTERN);
+
+    public static final List<TrainAttackPattern> STUN_DEFENCE_FULL_ATTACK_PATTERN = register(STUN_DEFENCE, true,
+            TrainAttackPatterns.STUN_DEFENCE_PATH_1_ATTACK_PATTERN,
+            TrainAttackPatterns.STUN_DEFENCE_PATH_2_ATTACK_PATTERN,
+            TrainAttackPatterns.STUN_DEFENCE_PATH_3_ATTACK_PATTERN,
+            TrainAttackPatterns.STUN_DEFENCE_PATH_4_ATTACK_PATTERN,
+            TrainAttackPatterns.STUN_DEFENCE_PATH_5_ATTACK_PATTERN);
+
+    public static final List<TrainAttackPattern> STUN_DEFENCE_ROTATED_FULL_ATTACK_PATTERN = register(STUN_DEFENCE_ROTATED_90, true,
+            TrainAttackPatterns.STUN_DEFENCE_PATH_1_ATTACK_PATTERN_ROTATED,
+            TrainAttackPatterns.STUN_DEFENCE_PATH_2_ATTACK_PATTERN_ROTATED,
+            TrainAttackPatterns.STUN_DEFENCE_PATH_3_ATTACK_PATTERN_ROTATED,
+            TrainAttackPatterns.STUN_DEFENCE_PATH_4_ATTACK_PATTERN_ROTATED,
+            TrainAttackPatterns.STUN_DEFENCE_PATH_5_ATTACK_PATTERN_ROTATED);
 
     public static List<TrainAttackPattern> register(String id, boolean auxiliary, TrainAttackPattern... patterns){
         List<TrainAttackPattern> result = List.of(patterns);
