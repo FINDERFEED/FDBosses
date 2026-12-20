@@ -1,6 +1,8 @@
 package com.finderfeed.fdbosses.mixin;
 
+import com.finderfeed.fdbosses.content.util.top_down_camera.TopDownCameraHandler;
 import com.finderfeed.fdbosses.init.BossItems;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -26,6 +28,17 @@ public abstract class LocalPlayerMixin {
             this.input.forwardImpulse /= 0.2F;
             this.sprintTriggerTime = 7;
         }
+    }
+
+    @ModifyExpressionValue(
+            method = "aiStep",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/KeyMapping;isDown()Z"
+            )
+    )
+    private boolean holdSprint(boolean pressed){
+        return pressed || TopDownCameraHandler.isActive();
     }
 
 }

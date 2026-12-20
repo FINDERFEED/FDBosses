@@ -47,8 +47,8 @@ public class PeriodicSectorAttackRenderer extends EntityRenderer<PeriodicSectorA
         for (int i = 0; i < attack.getSectorCount(); i++){
             String label = Integer.toString(attack.getSectorId(i));
 
-            float x = attack.getSectorX(i) / scale - font.width(label) * 0.5f;
-            float z = attack.getSectorZ(i) / scale - font.lineHeight * 0.5f;
+            float x = attack.getSectorX(i) / scale;
+            float z = attack.getSectorZ(i) / scale;
 
             if (i == attack.getWarningSector()){
                 float time = attack.tickCount + pticks;
@@ -56,7 +56,11 @@ public class PeriodicSectorAttackRenderer extends EntityRenderer<PeriodicSectorA
                 z += (float) Math.sin(time * 3.9f) * 0.55f;
             }
 
-            font.drawInBatch(label, x, z, 0xffffa348, true, matrices.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            matrices.pushPose();
+            matrices.translate(x, z, 0);
+            matrices.mulPose(Axis.ZP.rotationDegrees(180));
+            font.drawInBatch(label, -font.width(label) * 0.5f, -font.lineHeight * 0.5f, 0xffffa348, true, matrices.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            matrices.popPose();
         }
 
         matrices.popPose();

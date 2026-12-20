@@ -13,9 +13,11 @@
   ],
   "minVersion": "0.8",
   "client": [
+    "BossCameraMixin",
     "GameRendererMixin",
     "InputMixin",
     "IrisRenderingPipelineAccessor",
-    "LocalPlayerMixin"
+    "LocalPlayerMixin",
+    "MouseMixin"
   ]
 }
