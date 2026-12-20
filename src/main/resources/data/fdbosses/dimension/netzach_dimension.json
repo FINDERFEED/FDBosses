@@ -1,0 +1,13 @@
+{
+  "type": "fdbosses:netzach_dimension",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "minecraft:the_void",
+      "layers": [],
+      "structure_overrides": [],
+      "features": false,
+      "lakes": false
+    }
+  }
+}

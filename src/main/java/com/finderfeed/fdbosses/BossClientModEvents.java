@@ -8,6 +8,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.Netz
 
 import com.finderfeed.fdbosses.client.BossParticles;
 import com.finderfeed.fdbosses.client.BossRenderUtil;
+import com.finderfeed.fdbosses.content.entities.netzach.dimension.NetzachDimensionEffects;
 import com.finderfeed.fdbosses.client.boss_screen.text_block_processors.BossConfigFloatValueProcessor;
 import com.finderfeed.fdbosses.client.boss_screen.text_block_processors.MobEffectTextProcessor;
 import com.finderfeed.fdbosses.client.overlay.BossNoteOverlay;
@@ -173,6 +174,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -183,6 +185,11 @@ import org.joml.Vector3f;
 
 @EventBusSubscriber(value = Dist.CLIENT,modid = FDBosses.MOD_ID)
 public class BossClientModEvents {
+
+    @SubscribeEvent
+    public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
+        event.register(FDBosses.location("netzach"), new NetzachDimensionEffects());
+    }
 
     public static final ResourceLocation DIVINE_GEAR = FDBosses.location("textures/entities/geburah/divine_gear.png");
 
