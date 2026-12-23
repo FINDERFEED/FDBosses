@@ -19,13 +19,9 @@ public class BossCoreShaders {
     public static ShaderInstance PARTICLE_NO_DISCARD;
     public static ShaderInstance CHESED_ITEM_OVERLAY;
     public static ShaderInstance CODEX_UI;
-    public static ShaderInstance NETZACH_SKY;
 
     @SubscribeEvent
     public static void registerShaders(RegisterShadersEvent event) throws IOException {
-        event.registerShader(new ShaderInstance(event.getResourceProvider(), FDBosses.location("netzach_sky"), DefaultVertexFormat.POSITION), (inst) -> {
-            NETZACH_SKY = inst;
-        });
         event.registerShader(new ShaderInstance(event.getResourceProvider(), FDBosses.location("malkuth_boss_bar"), DefaultVertexFormat.POSITION_TEX_COLOR), (inst) -> {
             MALKUTH_BOSS_BAR = inst;
         });

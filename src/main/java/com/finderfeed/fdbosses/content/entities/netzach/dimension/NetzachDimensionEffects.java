@@ -1,19 +1,18 @@
 package com.finderfeed.fdbosses.content.entities.netzach.dimension;
 
 import com.finderfeed.fdbosses.FDBosses;
-import com.finderfeed.fdbosses.init.BossCoreShaders;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -26,6 +25,13 @@ import javax.annotation.Nullable;
 
 @EventBusSubscriber(modid = FDBosses.MOD_ID, value = Dist.CLIENT)
 public class NetzachDimensionEffects extends DimensionSpecialEffects {
+
+    private static final ResourceLocation SKY_NX = FDBosses.location("textures/skyboxes/netzach/netzach_sky_nx.png");
+    private static final ResourceLocation SKY_PX = FDBosses.location("textures/skyboxes/netzach/netzach_sky_px.png");
+    private static final ResourceLocation SKY_NZ = FDBosses.location("textures/skyboxes/netzach/netzach_sky_nz.png");
+    private static final ResourceLocation SKY_PZ = FDBosses.location("textures/skyboxes/netzach/netzach_sky_pz.png");
+    private static final ResourceLocation SKY_NY = FDBosses.location("textures/skyboxes/netzach/netzach_sky_ny.png");
+    private static final ResourceLocation SKY_PY = FDBosses.location("textures/skyboxes/netzach/netzach_sky_py.png");
 
     @Nullable
     private Matrix4f skyProjection;
@@ -45,62 +51,69 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
     @Override
     public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f modelViewMatrix, Camera camera, Matrix4f projectionMatrix, boolean isFoggy, Runnable setupFog) {
 
-        Matrix4f previousProjection = RenderSystem.getProjectionMatrix();
-        VertexSorting previousSorting = RenderSystem.getVertexSorting();
-
-
-
         Matrix4f projection = this.skyProjection != null ? this.skyProjection : projectionMatrix;
         this.skyProjection = null;
 
-        RenderSystem.setProjectionMatrix(projection, VertexSorting.DISTANCE_TO_ORIGIN);
         RenderSystem.depthMask(false);
 
-        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        this.renderCube(modelViewMatrix, projection);
 
-        this.renderCube(builder, 1.0F);
+        RenderSystem.depthMask(true);
 
-        var shader = BossCoreShaders.NETZACH_SKY;
+        return true;
+    }
+
+    private void renderCube(Matrix4f modelViewMatrix, Matrix4f projection) {
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        builder.addVertex(-1, 1, 1).setUv(0, 0);
+        builder.addVertex(-1, -1, 1).setUv(0, 1);
+        builder.addVertex(-1, -1, -1).setUv(1, 1);
+        builder.addVertex(-1, 1, -1).setUv(1, 0);
+        this.drawFace(builder, SKY_NX, modelViewMatrix, projection);
+
+        builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        builder.addVertex(1, 1, -1).setUv(0, 0);
+        builder.addVertex(1, -1, -1).setUv(0, 1);
+        builder.addVertex(1, -1, 1).setUv(1, 1);
+        builder.addVertex(1, 1, 1).setUv(1, 0);
+        this.drawFace(builder, SKY_PX, modelViewMatrix, projection);
+
+        builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        builder.addVertex(-1, 1, -1).setUv(0, 0);
+        builder.addVertex(-1, -1, -1).setUv(0, 1);
+        builder.addVertex(1, -1, -1).setUv(1, 1);
+        builder.addVertex(1, 1, -1).setUv(1, 0);
+        this.drawFace(builder, SKY_NZ, modelViewMatrix, projection);
+
+        builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        builder.addVertex(1, 1, 1).setUv(0, 0);
+        builder.addVertex(1, -1, 1).setUv(0, 1);
+        builder.addVertex(-1, -1, 1).setUv(1, 1);
+        builder.addVertex(-1, 1, 1).setUv(1, 0);
+        this.drawFace(builder, SKY_PZ, modelViewMatrix, projection);
+
+        builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        builder.addVertex(-1, -1, -1).setUv(0, 0);
+        builder.addVertex(-1, -1, 1).setUv(0, 1);
+        builder.addVertex(1, -1, 1).setUv(1, 1);
+        builder.addVertex(1, -1, -1).setUv(1, 0);
+        this.drawFace(builder, SKY_NY, modelViewMatrix, projection);
+
+        builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        builder.addVertex(-1, 1, 1).setUv(0, 0);
+        builder.addVertex(-1, 1, -1).setUv(0, 1);
+        builder.addVertex(1, 1, -1).setUv(1, 1);
+        builder.addVertex(1, 1, 1).setUv(1, 0);
+        this.drawFace(builder, SKY_PY, modelViewMatrix, projection);
+    }
+
+    private void drawFace(BufferBuilder builder, ResourceLocation texture, Matrix4f modelViewMatrix, Matrix4f projection) {
+        RenderSystem.setShaderTexture(0, texture);
+        var shader = GameRenderer.getPositionTexShader();
         shader.setDefaultUniforms(VertexFormat.Mode.QUADS, modelViewMatrix, projection, Minecraft.getInstance().getWindow());
         shader.apply();
         BufferUploader.draw(builder.buildOrThrow());
         shader.clear();
-
-        RenderSystem.depthMask(true);
-        RenderSystem.setProjectionMatrix(previousProjection, previousSorting);
-        return true;
-    }
-
-    private void renderCube(VertexConsumer vertex, float half) {
-        vertex.addVertex(-half, -half, half);
-        vertex.addVertex(-half, -half, -half);
-        vertex.addVertex(-half, half, -half);
-        vertex.addVertex(-half, half, half);
-
-        vertex.addVertex(half, -half, -half);
-        vertex.addVertex(half, -half, half);
-        vertex.addVertex(half, half, half);
-        vertex.addVertex(half, half, -half);
-
-        vertex.addVertex(-half, half, -half);
-        vertex.addVertex(-half, -half, -half);
-        vertex.addVertex(half, -half, -half);
-        vertex.addVertex(half, half, -half);
-
-        vertex.addVertex(-half, -half, half);
-        vertex.addVertex(-half, half, half);
-        vertex.addVertex(half, half, half);
-        vertex.addVertex(half, -half, half);
-
-        vertex.addVertex(half, -half, -half);
-        vertex.addVertex(-half, -half, -half);
-        vertex.addVertex(-half, -half, half);
-        vertex.addVertex(half, -half, half);
-
-        vertex.addVertex(-half, half, -half);
-        vertex.addVertex(half, half, -half);
-        vertex.addVertex(half, half, half);
-        vertex.addVertex(-half, half, half);
     }
 
     @Override
