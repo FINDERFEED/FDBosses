@@ -2,6 +2,7 @@ package com.finderfeed.fdbosses.content.entities.netzach.dimension;
 
 import com.finderfeed.fdbosses.FDBosses;
 import com.finderfeed.fdbosses.init.BossCoreShaders;
+import com.finderfeed.fdlib.util.FDColor;
 import com.finderfeed.fdlib.util.math.FDMathUtil;
 import com.finderfeed.fdlib.util.rendering.FDRenderUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -12,16 +13,25 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
 @EventBusSubscriber(modid = FDBosses.MOD_ID, value = Dist.CLIENT)
 public class NetzachDimensionEffects extends DimensionSpecialEffects {
@@ -33,6 +43,8 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
     private static final ResourceLocation SKY_NY = FDBosses.location("textures/skyboxes/netzach/netzach_sky_ny.png");
     private static final ResourceLocation SKY_PY = FDBosses.location("textures/skyboxes/netzach/netzach_sky_py.png");
     private static final ResourceLocation SKY_GEAR = FDBosses.location("textures/skyboxes/netzach/netzach_sky_gear.png");
+
+    private static List<NetzachDimensionLightning> lightnings = new ArrayList<>();
 
     @Nullable
     private Matrix4f skyProjection;
@@ -49,6 +61,50 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
         }
     }
 
+    @SubscribeEvent
+    public static void tick(ClientTickEvent.Pre event){
+        if (Minecraft.getInstance().isPaused()) return;
+
+        Level level = Minecraft.getInstance().level;
+        if (level == null) return;
+
+        Iterator<NetzachDimensionLightning> l = lightnings.iterator();
+        while (l.hasNext()){
+            var lightning = l.next();
+            lightning.tick(3);
+            if (lightning.ended()){
+                l.remove();
+            }
+        }
+
+        if (level.random.nextFloat() > 0.5f){
+            NetzachDimensionEffects.addLightning(level.random);
+        }
+
+    }
+
+    private static void addLightning(RandomSource randomSource){
+        float r = randomSource.nextFloat() * FDMathUtil.FPI;
+        float ry = randomSource.nextFloat() * 2 - 1;
+
+        float rad = (float) Math.sqrt(1 - ry * ry);
+
+        NetzachDimensionLightning lightning = new NetzachDimensionLightning(
+                new Vec3(
+                        Math.sin(r) * rad,
+                        ry,
+                        Math.cos(r) * rad
+                ),
+                8 + randomSource.nextInt(6),
+                new Vec3(1,0,0).yRot(FDMathUtil.FPI * 2 * randomSource.nextFloat()),
+                FDMathUtil.FPI / 3,
+                5,
+                new FDColor(1f,0.6f,0.05f,0.75f)
+        );
+
+        lightnings.add(lightning);
+    }
+
     @Override
     public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f modelViewMatrix, Camera camera, Matrix4f projectionMatrix, boolean isFoggy, Runnable setupFog) {
         if (Minecraft.getInstance().level == null) return true;
@@ -63,12 +119,54 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
 
         var mc = Minecraft.getInstance();
         float time = mc.level.getGameTime() + partialTick;
-        this.renderSkybox(clockDir, time, modelViewMatrix, projection);
+
+        float lightningScale = 0.01f;
+        float lightningDistance = 0.5f;
+
+        this.renderSkybox(lightningScale, lightningDistance, time, modelViewMatrix, projection, partialTick);
+        this.renderLightnings(lightningScale, lightningDistance, modelViewMatrix, projection, partialTick);
         this.renderClock(clockDir, time, modelViewMatrix, projection, partialTick);
         
         RenderSystem.depthMask(true);
 
         return true;
+    }
+
+    private void renderLightnings(float lightningScale, float lightningDistance, Matrix4f modelViewMatrix, Matrix4f projection, float pticks){
+
+        PoseStack matrices = new PoseStack();
+        matrices.pushPose();
+
+        RenderSystem.enableBlend();
+
+        var builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        var shader = GameRenderer.getRendertypeLightningShader();
+        shader.setDefaultUniforms(VertexFormat.Mode.QUADS, modelViewMatrix, projection, Minecraft.getInstance().getWindow());
+        shader.apply();
+
+        for (var lightning : lightnings){
+            matrices.pushPose();
+
+            FDRenderUtil.applyMovementMatrixRotations(matrices, lightning.getPos().reverse());
+            matrices.translate(0, -lightningDistance, 0);
+            matrices.scale(lightningScale, lightningScale, lightningScale);
+            Vec3 center = lightning.getCenter();
+
+            Matrix4f mat = matrices.last().pose();
+            lightning.render(mat, builder, pticks);
+
+            matrices.popPose();
+        }
+
+        var mesh = builder.build();
+        if (mesh != null) {
+            BufferUploader.draw(mesh);
+        }
+        shader.clear();
+
+        RenderSystem.disableBlend();
+
+        matrices.popPose();
     }
 
     private void renderClock(Vec3 clockDir, float time, Matrix4f modelViewMatrix, Matrix4f projection, float pticks){
@@ -130,8 +228,6 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
 
 
         matrices.translate(0, -clockDistance, 0);
-        
-
 
         float clockSize = 0.35f;
 
@@ -216,14 +312,43 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
     }
     
     
+    private void lightningsUniforms(ShaderInstance shaderInstance, float lightningScale, float lightningDistance, float pticks){
+        int maxLightnings = 5;
+        float[] lightningData = new float[maxLightnings * 5];
+        int index = 0;
 
+        Frustum frustum = Minecraft.getInstance().levelRenderer.getFrustum();
 
-    private void renderSkybox(Vec3 clockDir, float time, Matrix4f modelViewMatrix, Matrix4f projection) {
+        for (var lightning : lightnings) {
+            Vec3 pos = lightning.getPos();
+
+            float size = Math.max(lightning.getXSpan(), lightning.getZSpan()) * lightningScale;
+            Vec3 center = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().add(pos.scale(lightningDistance));
+
+            AABB box = AABB.ofSize(center, size, size, size);
+            if (!frustum.isVisible(box)) continue;
+
+            lightningData[index++] = (float) pos.x;
+            lightningData[index++] = (float) pos.y;
+            lightningData[index++] = (float) pos.z;
+            lightningData[index++] = size * 0.5f / lightningDistance;
+            lightningData[index++] = lightning.getAlpha(pticks);
+
+            if (index == lightningData.length) break;
+        }
+
+        shaderInstance.safeGetUniform("lightningsData").set(lightningData);
+    }
+
+    private void renderSkybox(float lightningScale, float lightningDistance, float time, Matrix4f modelViewMatrix, Matrix4f projection, float pticks) {
         var vertex = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         var shader = BossCoreShaders.NETZACH_SKY;
         shader.setDefaultUniforms(VertexFormat.Mode.QUADS, modelViewMatrix, projection, Minecraft.getInstance().getWindow());
         shader.safeGetUniform("time").set(time);
+
+        this.lightningsUniforms(shader, lightningScale, lightningDistance, pticks);
+
         shader.apply();
 
         

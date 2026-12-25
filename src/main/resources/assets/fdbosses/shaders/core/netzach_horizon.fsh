@@ -8,6 +8,11 @@ uniform sampler2D Sampler0;
 uniform vec4 ColorModulator;
 uniform float time;
 
+#define LIGHTNINGS_MAX 5
+
+// x y z size alpha
+uniform float lightningsData[LIGHTNINGS_MAX * 5];
+
 out vec4 fragColor;
 
 #define PI 3.14
@@ -148,6 +153,31 @@ float perlinNoise3d(float x,float y,float z,float sections){
     return final;
 }
 
+vec4 lightnings(vec3 spherePos, vec4 col){
+    vec4 result = col;
+
+    for (int i = 0; i < LIGHTNINGS_MAX; i++){
+        int index = i * 5;
+
+        float lx = lightningsData[index];
+        float ly = lightningsData[index + 1];
+        float lz = lightningsData[index + 2];
+        float lrad = lightningsData[index + 3];
+        float lalpha = lightningsData[index + 4];
+
+        if (lalpha == 0) continue;
+
+        float d = dot(spherePos, normalize(vec3(lx, ly, lz)));
+
+        float edge = 1.0 / sqrt(1.0 + lrad * lrad);
+        float strength = smoothstep(edge, 1.0, d);
+
+        result += lalpha * strength * vec4(1.0, 0.75, 0.35, 0.0);
+    }
+
+    return result;
+}
+
 void main() {
 
     vec4 brass = vec4(1.0, 0.59, 0.16, 1);
@@ -208,6 +238,8 @@ void main() {
     float md = 1 + (distortionStrength * (sin(time * 0.04) + 1) * 0.5);
 
     vec4 col = vec4(texelR.r * md, texelG.g * md, texelB.b * md, texelR.a) + horizon + clock;
+
+    col = lightnings(spherePos, col);
 
     fragColor = col * ColorModulator;
 }
