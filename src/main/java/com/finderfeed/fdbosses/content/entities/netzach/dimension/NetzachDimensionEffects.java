@@ -61,21 +61,20 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
         
         Vec3 clockDir = new Vec3(-1,0,0);
 
-        this.renderSkybox(clockDir, modelViewMatrix, projection);
-        this.renderClock(clockDir, modelViewMatrix, projection, partialTick);
+        var mc = Minecraft.getInstance();
+        float time = mc.level.getGameTime() + partialTick;
+        this.renderSkybox(clockDir, time, modelViewMatrix, projection);
+        this.renderClock(clockDir, time, modelViewMatrix, projection, partialTick);
         
         RenderSystem.depthMask(true);
 
         return true;
     }
 
-    private void renderClock(Vec3 clockDir, Matrix4f modelViewMatrix, Matrix4f projection, float pticks){
+    private void renderClock(Vec3 clockDir, float time, Matrix4f modelViewMatrix, Matrix4f projection, float pticks){
         var shader = GameRenderer.getPositionTexColorShader();
-        var mc = Minecraft.getInstance();
 
         float texSize = 300;
-
-        float time = mc.level.getGameTime() + pticks;
 
         FDRenderUtil.bindTexture(SKY_GEAR);
         shader.setDefaultUniforms(VertexFormat.Mode.QUADS, modelViewMatrix, projection, Minecraft.getInstance().getWindow());
@@ -219,12 +218,14 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
     
 
 
-    private void renderSkybox(Vec3 clockDir, Matrix4f modelViewMatrix, Matrix4f projection) {
+    private void renderSkybox(Vec3 clockDir, float time, Matrix4f modelViewMatrix, Matrix4f projection) {
         var vertex = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         var shader = BossCoreShaders.NETZACH_SKY;
         shader.setDefaultUniforms(VertexFormat.Mode.QUADS, modelViewMatrix, projection, Minecraft.getInstance().getWindow());
+        shader.safeGetUniform("time").set(time);
         shader.apply();
+
         
         vertex.addVertex(-1, 1, 1).setUv(0, 0).setColor(1f,1f,1f,1f);
         vertex.addVertex(-1, -1, 1).setUv(0, 1).setColor(1f,1f,1f,1f);
