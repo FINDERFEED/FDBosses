@@ -2,6 +2,7 @@ package com.finderfeed.fdbosses.content.entities.netzach.dimension;
 
 import com.finderfeed.fdbosses.FDBosses;
 import com.finderfeed.fdbosses.init.BossCoreShaders;
+import com.finderfeed.fdlib.util.math.FDMathUtil;
 import com.finderfeed.fdlib.util.rendering.FDRenderUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
@@ -72,11 +73,15 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
         var shader = GameRenderer.getPositionTexColorShader();
         var mc = Minecraft.getInstance();
 
+        float texSize = 300;
+
         float time = mc.level.getGameTime() + pticks;
 
         FDRenderUtil.bindTexture(SKY_GEAR);
         shader.setDefaultUniforms(VertexFormat.Mode.QUADS, modelViewMatrix, projection, Minecraft.getInstance().getWindow());
         shader.apply();
+        var vertex = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+
 
         float hour = time;
         float minute = hour * 12;
@@ -85,21 +90,57 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
         matrices.pushPose();
 
         float clockDistance = 0.9f;
-        
+
         FDRenderUtil.applyMovementMatrixRotations(matrices, clockDir.reverse());
+
+        Matrix4f mat = matrices.last().pose();
+
+
+        float circleSizeX = 80;
+        float circleSizeY = 48;
+        float circleSizeXP = 80 / texSize;
+        float circleSizeYP = 48 / texSize;
+
+        float circlePosX = 0;
+        float circlePosY = 233;
+
+        float circlePosXP = circlePosX / texSize;
+        float circlePosYP = circlePosY / texSize;
+
+        float circleRenderedSizeX = 0.21f;
+        float circleRenderedSizeY = circleRenderedSizeX * (circleSizeY / circleSizeX);
+
+        int count = 28;
+        float angle = FDMathUtil.FPI * 2 / count;
+        for (int i = 0; i < count; i++){
+            matrices.pushPose();
+
+            matrices.mulPose(Axis.ZP.rotation(i * angle));
+            matrices.translate(0,-clockDistance - 0.01f, 0);
+
+            mat = matrices.last().pose();
+
+            vertex.addVertex(mat, -circleRenderedSizeX / 2, 0, -circleRenderedSizeY / 2).setUv(circlePosXP, circlePosYP).setColor(1f,1f,1f,1f);
+            vertex.addVertex(mat, -circleRenderedSizeX / 2, 0, circleRenderedSizeY / 2).setUv(circlePosXP, circlePosYP + circleSizeYP).setColor(1f,1f,1f,1f);
+            vertex.addVertex(mat, circleRenderedSizeX / 2, 0, circleRenderedSizeY / 2).setUv(circlePosXP + circleSizeXP, circlePosYP + circleSizeYP).setColor(1f,1f,1f,1f);
+            vertex.addVertex(mat, circleRenderedSizeX / 2, 0, -circleRenderedSizeY / 2).setUv(circlePosXP + circleSizeXP, circlePosYP).setColor(1f,1f,1f,1f);
+
+            matrices.popPose();
+        }
+
+
+
         matrices.translate(0, -clockDistance, 0);
         
-        var vertex = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+
 
         float clockSize = 0.35f;
 
         float clockXTexSize = 232;
-        float texSize = 300;
+
+        mat = matrices.last().pose();
 
         float clockP = clockXTexSize / texSize;
-
-        Matrix4f mat = matrices.last().pose();
-
         vertex.addVertex(mat, -clockSize,0,-clockSize).setUv(0, 0).setColor(1f,1f,1f,1f);
         vertex.addVertex(mat, -clockSize,0,clockSize).setUv(0, clockP).setColor(1f,1f,1f,1f);
         vertex.addVertex(mat, clockSize,0,clockSize).setUv(clockP, clockP).setColor(1f,1f,1f,1f);
@@ -107,7 +148,7 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
 
         matrices.pushPose();
 
-        float hourHandPosX = 231;
+        float hourHandPosX = 232;
         float hourHandPosY = 114;
         float hourHandSizeX = 20;
         float hourHandSizeY = 80;
@@ -139,7 +180,7 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
 
         matrices.pushPose();
 
-        float minuteHandPosX = 231;
+        float minuteHandPosX = 232;
         float minuteHandPosY = 0;
         float minuteHandSizeX = 44;
         float minuteHandSizeY = 114;
@@ -168,8 +209,8 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
 
         matrices.popPose();
 
-        matrices.popPose();
 
+        matrices.popPose();
         BufferUploader.draw(vertex.build());
 
         shader.clear();
