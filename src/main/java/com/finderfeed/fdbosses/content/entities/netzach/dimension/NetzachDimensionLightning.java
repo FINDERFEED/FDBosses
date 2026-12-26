@@ -1,12 +1,17 @@
 package com.finderfeed.fdbosses.content.entities.netzach.dimension;
 
+import com.finderfeed.fdbosses.BossClientPackets;
 import com.finderfeed.fdlib.util.FDColor;
+import com.finderfeed.fdlib.util.math.FDMathUtil;
+import com.finderfeed.fdlib.util.rendering.FDEasings;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import oshi.util.tuples.Pair;
 
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 public class NetzachDimensionLightning {
@@ -24,6 +29,8 @@ public class NetzachDimensionLightning {
     private final FDColor color;
 
     private int fadeTicks = -1;
+
+    private List<Point> lightningPoints;
 
     private float minX;
     private float maxX;
@@ -58,47 +65,178 @@ public class NetzachDimensionLightning {
         return this.fadeTicks >= fadeOutTime;
     }
 
+    private void generateFullLightning(Point origin, float xDir, float zDir, float baseLength, int maxDepth){
+
+        List<Pair<Integer, List<Point>>> branches = new ArrayList<>();
+        List<Point> firstBranch = generatePointsFor(origin, xDir, zDir, baseLength);
+        branches.add(new Pair<>(0, firstBranch));
+
+        while (!branches.isEmpty()){
+            var branch = branches.getFirst();
+            this.lightningPoints.addAll(branch.getB());
+            branches.remove(branch);
+
+            int branchDepth = branch.getA();
+
+            if ((random.nextInt(maxDepth) + 1) > branchDepth){
+                continue;
+            }
+
+            int randomPointsAmount = 1 + random.nextInt((int) Math.ceil(branch.getB().size() / 4f));
+
+            List<Integer> indices = new ArrayList<>();
+
+            int retries = 0;
+
+            while (indices.size() < randomPointsAmount && retries < 3){
+
+                float rnd = FDEasings.easeInOut(random.nextFloat());
+                int index = (int) Math.floor(branch.getB().size() * rnd);
+
+                if (indices.contains((Integer) index)){
+                    retries++;
+                    continue;
+                }
+
+                indices.add(index);
+                retries = 0;
+            }
+
+            for (var index : indices){
+
+                Point point = branch.getB().get(index);
+                float xnDir;
+                float znDir;
+
+                Point next = point.next;
+                Point prev = point.parent;
+
+                if (next != null && prev != null){
+                    float xDiffNext = next.x - point.x;
+                    float zDiffNext = next.z - point.z;
+
+                    float xDiffPrev = prev.x - point.x;
+                    float zDiffPrev = prev.z - point.z;
+
+                    Vec3 dir = new Vec3(xDiffNext + xDiffPrev, 0, zDiffNext + zDiffPrev).normalize();
+
+                    xnDir = (float) dir.x;
+                    znDir = (float) dir.z;
+
+                }else if (next != null){
+                    float xDiffNext = point.x - next.x;
+                    float zDiffNext = point.z - next.z;
+
+                    Vec3 dir = new Vec3(xDiffNext, 0, zDiffNext).normalize().yRot(FDEasings.easeOut(random.nextFloat()) * FDMathUtil.FPI / 2 * BossClientPackets.randomPlusMinus());
+
+                    xnDir = (float) dir.x;
+                    znDir = (float) dir.z;
+
+                }else if (prev != null){
+                    float xDiffPrev = point.x - prev.x;
+                    float zDiffPrev = point.z - prev.z;
+
+                    Vec3 dir = new Vec3(xDiffPrev, 0, zDiffPrev).normalize().yRot(FDEasings.easeOut(random.nextFloat()) * FDMathUtil.FPI / 2 * BossClientPackets.randomPlusMinus());
+
+                    xnDir = (float) dir.x;
+                    znDir = (float) dir.z;
+
+                }else{
+                    continue;
+                }
+
+                int newDepth = branchDepth + 1;
+                float length = FDMathUtil.lerp(baseLength, baseLength / 2, (float) newDepth / maxDepth);
+
+                var points = generatePointsFor(point, xnDir, znDir, length);
+
+                branches.add(new Pair<>(newDepth, points));
+
+            }
+
+        }
+
+
+    }
+
+    private List<Point> generatePointsFor(Point origin, float xDir, float zDir, float length){
+
+        Point point1 = new Point(
+                null,
+                origin,
+                origin.x + xDir * length,
+                origin.z + zDir * length,
+                0
+        );
+
+        origin.parent = point1;
+
+        Point point2 = new Point(
+                origin,
+                null,
+                origin.x - xDir * length,
+                origin.z - zDir * length,
+                0
+        );
+
+        origin.next = point2;
+
+        List<Point> points = this.splitAndRandomize(List.of(point1, origin, point2));
+
+        return points;
+    }
+
+    private List<Point> splitAndRandomize(List<Point> points){
+
+        while (true){
+            List<Point> newPoints = new ArrayList<>();
+
+            Point first = points.get(0);
+            Point second = points.get(1);
+            if (first.distToSqr(second) < 0.25 * 0.25){
+                return points;
+            }
+
+            for (int i = 0; i < points.size() - 1; i++){
+                Point p1 = points.get(i);
+                Point p2 = points.get(i + 1);
+
+                float xc = (p2.x - p1.x) / 2;
+                float zc = (p2.z - p1.z) / 2;
+
+                Vec3 b = new Vec3(p2.x - p1.x, 0, p2.z - p1.z);
+                Vec3 normal = b.cross(new Vec3(0,1,0));
+
+                float len = (float) Math.sqrt(xc * xc + zc * zc);
+
+                float length = len * (0.5f + random.nextFloat() * 0.5f) * BossClientPackets.randomPlusMinus();
+
+                Point point = new Point(
+                        p1,
+                        second,
+                        xc + (float) normal.x * length,
+                        zc + (float) normal.z * length,
+                        (p1.weight + p2.weight) / 2
+                );
+
+                newPoints.add(p1);
+                newPoints.add(point);
+
+                p2.parent = point;
+                p1.next = point;
+
+            }
+
+            newPoints.add(points.getLast());
+            points = newPoints;
+
+        }
+    }
+
+
+
     private void step() {
-        List<Point> thePoints = this.newPoints;
-        this.points.addAll(thePoints);
-        this.newPoints = new ArrayList<>();
 
-        for (Point point : thePoints) {
-            if (point.weight == 0) continue;
-
-            double dx = this.direction.x;
-            double dz = this.direction.z;
-            if (point.parent != null) {
-                double courseCorrection = 0.15;
-                double previousDx = point.x - point.parent.x;
-                double previousDz = point.z - point.parent.z;
-
-                dx = previousDx * (1 - courseCorrection) + this.direction.x * courseCorrection;
-                dz = previousDz * (1 - courseCorrection) + this.direction.z * courseCorrection;
-
-                double length = Math.sqrt(dx * dx + dz * dz);
-                dx /= length;
-                dz /= length;
-
-                float l = random.nextFloat() * 0.5f + 0.5f;
-                dx *= l;
-                dz *= l;
-            }
-
-            if (point.weight >= 2 && this.random.nextBoolean()) {
-                int remaining = point.weight - 2;
-                int secondary = Math.round(remaining * (0.1f + this.random.nextFloat() * 0.25f));
-
-                this.addPoint(point, dx, dz, this.angle / 2 + this.random.nextFloat() * this.angle - this.angle / 2, remaining - secondary);
-                this.addPoint(point, dx, dz, -this.angle / 2 + this.random.nextFloat() * this.angle - this.angle / 2, secondary);
-            } else {
-                this.addPoint(point, dx, dz, (this.random.nextFloat() - 0.5f) * this.angle, point.weight - 1);
-            }
-        }
-
-        if (this.newPoints.isEmpty()) {
-            this.fadeTicks = 0;
-        }
     }
 
     private void addPoint(Point parent, double dx, double dz, float rotation, int weight) {
@@ -183,6 +321,25 @@ public class NetzachDimensionLightning {
 
     }
 
-    private record Point(Point parent, float x, float z, int weight) {}
+    private class Point {
+
+        private Point next;
+        private Point parent;
+        private float x;
+        private float z;
+        private float weight;
+
+        public Point(Point parent, Point next, float x, float z, float weight) {
+            this.parent = parent;
+            this.x = x;
+            this.z = z;
+            this.weight = weight;
+        }
+
+        public float distToSqr(Point point){
+            return (float) Math.pow(x - point.x, 2) + (float) Math.pow(z - point.z, 2);
+        }
+
+    }
 
 }

@@ -95,6 +95,10 @@ public class BossClientPackets {
 
     private static Random random = new Random();
 
+    public static int randomPlusMinus(){
+        return random.nextBoolean() ? -1 : 1;
+    }
+
     public static void showBossNote(BossNote bossNote, BossNote.Boss boss){
         BossNoteOverlay.show(bossNote.getComponent(), boss);
     }
