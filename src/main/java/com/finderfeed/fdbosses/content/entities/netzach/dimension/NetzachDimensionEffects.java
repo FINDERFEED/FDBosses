@@ -17,7 +17,6 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -65,13 +64,16 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
     public static void tick(ClientTickEvent.Pre event){
         if (Minecraft.getInstance().isPaused()) return;
 
-        Level level = Minecraft.getInstance().level;
-        if (level == null) return;
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || !(level.effects() instanceof NetzachDimensionEffects)) {
+            lightnings.clear();
+            return;
+        }
 
         Iterator<NetzachDimensionLightning> l = lightnings.iterator();
         while (l.hasNext()){
             var lightning = l.next();
-            lightning.tick(3);
+            lightning.tick();
             if (lightning.ended()){
                 l.remove();
             }
@@ -89,16 +91,22 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
 
         float rad = (float) Math.sqrt(1 - ry * ry);
 
+        int weight = 11;
+        float baseLength = 7f;
+        int maxDepth = 3;
+        float baseWidth = 0.255f;
+        int fadeInTime = 1;
+        int stayTime = 1;
+        int fadeOutTime = 5;
         NetzachDimensionLightning lightning = new NetzachDimensionLightning(
                 new Vec3(
                         Math.sin(r) * rad,
                         ry,
                         Math.cos(r) * rad
                 ),
-                8 + randomSource.nextInt(6),
+                weight,
                 new Vec3(1,0,0).yRot(FDMathUtil.FPI * 2 * randomSource.nextFloat()),
-                FDMathUtil.FPI / 3,
-                5,
+                baseLength, maxDepth, baseWidth, fadeInTime, stayTime, fadeOutTime,
                 new FDColor(1f,0.6f,0.05f,0.75f)
         );
 
@@ -151,6 +159,7 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
             matrices.translate(0, -lightningDistance, 0);
             matrices.scale(lightningScale, lightningScale, lightningScale);
             Vec3 center = lightning.getCenter();
+            matrices.translate(-center.x, 0, -center.z);
 
             Matrix4f mat = matrices.last().pose();
             lightning.render(mat, builder, pticks);

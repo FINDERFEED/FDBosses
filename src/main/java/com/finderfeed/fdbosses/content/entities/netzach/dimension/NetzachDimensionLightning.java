@@ -11,64 +11,64 @@ import org.joml.Matrix4f;
 import oshi.util.tuples.Pair;
 
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
 
 public class NetzachDimensionLightning {
 
     private final RandomSource random = RandomSource.create();
-    private final List<Point> points = new ArrayList<>();
-    private List<Point> newPoints = new ArrayList<>();
+    private final List<Point> lightningPoints = new ArrayList<>();
 
     private final Vec3 pos;
-    private final Vec3 direction;
-
-    private final float angle;
-    private final int fadeOutTime;
-
+    private final float baseWidth;
+    private final float maxWeight;
     private final FDColor color;
-
-    private int fadeTicks = -1;
-
-    private List<Point> lightningPoints;
+    private final int fadeInTime;
+    private final int stayTime;
+    private final int fadeOutTime;
+    private int age;
 
     private float minX;
     private float maxX;
     private float minZ;
     private float maxZ;
 
-    public NetzachDimensionLightning(Vec3 pos, int weight, Vec3 direction, float angle, int fadeOutTime, FDColor color) {
-        this.direction = direction.multiply(1,0,1).normalize();
-        this.angle = angle;
-        this.fadeOutTime = fadeOutTime;
-        this.color = color;
-        this.newPoints.add(new Point(null, 0, 0, weight));
+    public NetzachDimensionLightning(Vec3 pos, int weight, Vec3 direction, float baseLength, int maxDepth, float baseWidth, int fadeInTime, int stayTime, int fadeOutTime, FDColor color) {
         this.pos = pos;
-        this.step();
-    }
+        this.baseWidth = baseWidth;
+        this.maxWeight = weight;
+        this.color = color;
+        this.fadeInTime = fadeInTime;
+        this.stayTime = stayTime;
+        this.fadeOutTime = fadeOutTime;
 
-    public void tick(int stepsPerTick) {
-        if (this.fadeTicks < 0) {
-            for (int i = 0; i < stepsPerTick; i++){
-                this.step();
-            }
-        } else {
-            this.fadeTicks++;
+        Vec3 axis = direction.multiply(1, 0, 1).normalize();
+        Point origin = new Point(null, null, 0, 0, weight);
+        this.generateFullLightning(origin, (float) axis.x, (float) axis.z, baseLength, maxDepth);
+
+        for (Point point : this.lightningPoints) {
+            this.minX = Math.min(this.minX, point.x);
+            this.maxX = Math.max(this.maxX, point.x);
+            this.minZ = Math.min(this.minZ, point.z);
+            this.maxZ = Math.max(this.maxZ, point.z);
         }
     }
 
-    public Vec3 getPos() {
-        return pos;
+    public void tick() {
+        this.age++;
     }
 
-    public boolean ended(){
-        return this.fadeTicks >= fadeOutTime;
+    public Vec3 getPos() {
+        return this.pos;
+    }
+
+    public boolean ended() {
+        return this.age >= this.fadeInTime + this.stayTime + this.fadeOutTime;
     }
 
     private void generateFullLightning(Point origin, float xDir, float zDir, float baseLength, int maxDepth){
 
         List<Pair<Integer, List<Point>>> branches = new ArrayList<>();
-        List<Point> firstBranch = generatePointsFor(origin, xDir, zDir, baseLength);
+        List<Point> firstBranch = generatePointsFor(origin, xDir, zDir, baseLength, true);
         branches.add(new Pair<>(0, firstBranch));
 
         while (!branches.isEmpty()){
@@ -78,11 +78,22 @@ public class NetzachDimensionLightning {
 
             int branchDepth = branch.getA();
 
-            if ((random.nextInt(maxDepth) + 1) > branchDepth){
+            if (branchDepth >= maxDepth || random.nextInt(maxDepth) < branchDepth) {
                 continue;
             }
 
-            int randomPointsAmount = 1 + random.nextInt((int) Math.ceil(branch.getB().size() / 4f));
+
+            int maxBranches;
+
+            if (branchDepth == 0){
+                maxBranches = 5;
+            }else if (branchDepth == 1){
+                maxBranches = 3;
+            }else{
+                maxBranches = 2;
+            }
+
+            int randomPointsAmount = 1 + random.nextInt(maxBranches);
 
             List<Integer> indices = new ArrayList<>();
 
@@ -90,7 +101,7 @@ public class NetzachDimensionLightning {
 
             while (indices.size() < randomPointsAmount && retries < 3){
 
-                float rnd = FDEasings.easeInOut(random.nextFloat());
+                float rnd = FDEasings.easeInOutInverse(this.random.nextFloat());
                 int index = (int) Math.floor(branch.getB().size() * rnd);
 
                 if (indices.contains((Integer) index)){
@@ -118,7 +129,10 @@ public class NetzachDimensionLightning {
                     float xDiffPrev = prev.x - point.x;
                     float zDiffPrev = prev.z - point.z;
 
-                    Vec3 dir = new Vec3(xDiffNext + xDiffPrev, 0, zDiffNext + zDiffPrev).normalize();
+                    Vec3 nextDir = new Vec3(xDiffNext, 0, zDiffNext).normalize();
+                    Vec3 prevDir = new Vec3(xDiffPrev, 0, zDiffPrev).normalize();
+
+                    Vec3 dir = nextDir.add(prevDir).normalize().reverse();
 
                     xnDir = (float) dir.x;
                     znDir = (float) dir.z;
@@ -146,9 +160,11 @@ public class NetzachDimensionLightning {
                 }
 
                 int newDepth = branchDepth + 1;
-                float length = FDMathUtil.lerp(baseLength, baseLength / 2, (float) newDepth / maxDepth);
+                float length = baseLength * (float) Math.pow(0.6, newDepth);
 
-                var points = generatePointsFor(point, xnDir, znDir, length);
+                Point newOrigin = new Point(null, null, point.x, point.z, point.weight * 0.75f);
+
+                var points = generatePointsFor(newOrigin, xnDir, znDir, length, false);
 
                 branches.add(new Pair<>(newDepth, points));
 
@@ -159,31 +175,49 @@ public class NetzachDimensionLightning {
 
     }
 
-    private List<Point> generatePointsFor(Point origin, float xDir, float zDir, float length){
+    private List<Point> generatePointsFor(Point origin, float xDir, float zDir, float length, boolean inBothDirections){
 
-        Point point1 = new Point(
-                null,
-                origin,
-                origin.x + xDir * length,
-                origin.z + zDir * length,
-                0
-        );
+        if (inBothDirections){
+            Point point1 = new Point(
+                    null,
+                    origin,
+                    origin.x - xDir * length,
+                    origin.z - zDir * length,
+                    0
+            );
 
-        origin.parent = point1;
+            origin.parent = point1;
 
-        Point point2 = new Point(
-                origin,
-                null,
-                origin.x - xDir * length,
-                origin.z - zDir * length,
-                0
-        );
+            Point point2 = new Point(
+                    origin,
+                    null,
+                    origin.x + xDir * length,
+                    origin.z + zDir * length,
+                    0
+            );
 
-        origin.next = point2;
+            origin.next = point2;
 
-        List<Point> points = this.splitAndRandomize(List.of(point1, origin, point2));
+            List<Point> points = this.splitAndRandomize(List.of(point1, origin, point2));
 
-        return points;
+            return points;
+        }else{
+
+            Point point1 = new Point(
+                    origin,
+                    null,
+                    origin.x + xDir * length,
+                    origin.z + zDir * length,
+                    0
+            );
+
+            origin.next = point1;
+
+            List<Point> points = this.splitAndRandomize(List.of(origin, point1));
+            return points;
+
+        }
+
     }
 
     private List<Point> splitAndRandomize(List<Point> points){
@@ -191,29 +225,33 @@ public class NetzachDimensionLightning {
         while (true){
             List<Point> newPoints = new ArrayList<>();
 
-            Point first = points.get(0);
-            Point second = points.get(1);
-            if (first.distToSqr(second) < 0.25 * 0.25){
-                return points;
-            }
+            int displacementsDone = 0;
 
             for (int i = 0; i < points.size() - 1; i++){
                 Point p1 = points.get(i);
                 Point p2 = points.get(i + 1);
 
-                float xc = (p2.x - p1.x) / 2;
-                float zc = (p2.z - p1.z) / 2;
+                float xl = (p2.x - p1.x) / 2;
+                float zl = (p2.z - p1.z) / 2;
+                float len = (float) Math.sqrt(xl * xl + zl * zl);
+
+                if (len <= 0.345){
+                    newPoints.add(p1);
+                    continue;
+                }
+
+                float xc = (p2.x + p1.x) / 2;
+                float zc = (p2.z + p1.z) / 2;
 
                 Vec3 b = new Vec3(p2.x - p1.x, 0, p2.z - p1.z);
-                Vec3 normal = b.cross(new Vec3(0,1,0));
+                Vec3 normal = b.cross(new Vec3(0,1,0)).normalize();
 
-                float len = (float) Math.sqrt(xc * xc + zc * zc);
 
-                float length = len * (0.5f + random.nextFloat() * 0.5f) * BossClientPackets.randomPlusMinus();
+                float length = len * (0.18f + random.nextFloat() * 0.3f) * BossClientPackets.randomPlusMinus();
 
                 Point point = new Point(
                         p1,
-                        second,
+                        p2,
                         xc + (float) normal.x * length,
                         zc + (float) normal.z * length,
                         (p1.weight + p2.weight) / 2
@@ -225,33 +263,19 @@ public class NetzachDimensionLightning {
                 p2.parent = point;
                 p1.next = point;
 
+                displacementsDone++;
+            }
+
+            if (displacementsDone == 0){
+                break;
             }
 
             newPoints.add(points.getLast());
             points = newPoints;
 
         }
-    }
 
-
-
-    private void step() {
-
-    }
-
-    private void addPoint(Point parent, double dx, double dz, float rotation, int weight) {
-        double cos = Math.cos(rotation);
-        double sin = Math.sin(rotation);
-
-        float x = parent.x + (float) (dx * cos + dz * sin);
-        float z = parent.z + (float) (dz * cos - dx * sin);
-
-        this.newPoints.add(new Point(parent, x, z, weight));
-
-        this.minX = Math.min(this.minX, x);
-        this.maxX = Math.max(this.maxX, x);
-        this.minZ = Math.min(this.minZ, z);
-        this.maxZ = Math.max(this.maxZ, z);
+        return points;
     }
 
     public Vec3 getCenter() {
@@ -283,45 +307,51 @@ public class NetzachDimensionLightning {
     }
 
     public float getAlpha(float partialTicks) {
-        if (this.fadeTicks < 0) return this.color.a;
-        if (this.fadeTicks >= this.fadeOutTime) return 0;
+        int fadeOutAge = this.age - this.fadeInTime - this.stayTime;
+        if (fadeOutAge < 0) return this.color.a;
+        if (this.ended()) return 0;
 
-        return this.color.a * (1 - (this.fadeTicks + partialTicks) / this.fadeOutTime);
+        return this.color.a * (1 - (fadeOutAge + partialTicks) / this.fadeOutTime);
     }
 
     public void render(Matrix4f matrix, VertexConsumer vertex, float pticks) {
         float alpha = this.getAlpha(pticks);
         if (alpha <= 0) return;
 
-        float halfWidth = 0.025f;
-        float coreScale = 0.5f;
+        float progress = this.age < this.fadeInTime ? (this.age + pticks) / this.fadeInTime : 1;
+        float minWeight = (1 - progress) * this.maxWeight;
 
-        this.renderLayer(matrix, vertex, this.points, halfWidth, this.color.r, this.color.g, this.color.b, alpha);
-        this.renderLayer(matrix, vertex, this.points, halfWidth * coreScale, 1, 1, 1, alpha);
+        float coreScale = 0.5f;
+        this.renderLayer(matrix, vertex, minWeight, 1, this.color.r, this.color.g, this.color.b, alpha);
+        this.renderLayer(matrix, vertex, minWeight, coreScale, 1, 1, 1, alpha);
     }
 
-    private void renderLayer(Matrix4f matrix, VertexConsumer vertex, List<Point> points, float halfWidth, float r, float g, float b, float alpha) {
-        for (Point point : points) {
+    private void renderLayer(Matrix4f matrix, VertexConsumer vertex, float minWeight, float widthScale, float r, float g, float b, float alpha) {
+        float halfWidthPerWeight = this.baseWidth * widthScale * 0.5f / this.maxWeight;
+
+        for (Point point : this.lightningPoints) {
             Point start = point.parent;
-            if (start == null) continue;
+            if (start == null || start.weight == 0 && point.weight == 0) continue;
+            if (start.weight < minWeight || point.weight < minWeight) continue;
 
             float dx = point.x - start.x;
             float dz = point.z - start.z;
+            float length = (float) Math.sqrt(dx * dx + dz * dz);
+            if (length == 0) continue;
 
-            float scale = halfWidth / (float) Math.sqrt(dx * dx + dz * dz);
+            float nx = -dz / length;
+            float nz = dx / length;
+            float startHalfWidth = start.weight * halfWidthPerWeight;
+            float endHalfWidth = point.weight * halfWidthPerWeight;
 
-            float offsetX = -dz * scale;
-            float offsetZ = dx * scale;
-
-            vertex.addVertex(matrix, start.x - offsetX, 0, start.z - offsetZ).setColor(r, g, b, alpha);
-            vertex.addVertex(matrix, start.x + offsetX, 0, start.z + offsetZ).setColor(r, g, b, alpha);
-            vertex.addVertex(matrix, point.x + offsetX, 0, point.z + offsetZ).setColor(r, g, b, alpha);
-            vertex.addVertex(matrix, point.x - offsetX, 0, point.z - offsetZ).setColor(r, g, b, alpha);
+            vertex.addVertex(matrix, start.x - nx * startHalfWidth, 0, start.z - nz * startHalfWidth).setColor(r, g, b, alpha);
+            vertex.addVertex(matrix, start.x + nx * startHalfWidth, 0, start.z + nz * startHalfWidth).setColor(r, g, b, alpha);
+            vertex.addVertex(matrix, point.x + nx * endHalfWidth, 0, point.z + nz * endHalfWidth).setColor(r, g, b, alpha);
+            vertex.addVertex(matrix, point.x - nx * endHalfWidth, 0, point.z - nz * endHalfWidth).setColor(r, g, b, alpha);
         }
-
     }
 
-    private class Point {
+    private static class Point {
 
         private Point next;
         private Point parent;
@@ -331,13 +361,10 @@ public class NetzachDimensionLightning {
 
         public Point(Point parent, Point next, float x, float z, float weight) {
             this.parent = parent;
+            this.next = next;
             this.x = x;
             this.z = z;
             this.weight = weight;
-        }
-
-        public float distToSqr(Point point){
-            return (float) Math.pow(x - point.x, 2) + (float) Math.pow(z - point.z, 2);
         }
 
     }

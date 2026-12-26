@@ -239,7 +239,7 @@ void main() {
 
     vec4 col = vec4(texelR.r * md, texelG.g * md, texelB.b * md, texelR.a) + horizon + clock;
 
-    col = lightnings(spherePos, col);
+    //col = lightnings(spherePos, col);
 
     fragColor = col * ColorModulator;
 }
