@@ -329,25 +329,47 @@ public class NetzachDimensionLightning {
     private void renderLayer(Matrix4f matrix, VertexConsumer vertex, float minWeight, float widthScale, float r, float g, float b, float alpha) {
         float halfWidthPerWeight = this.baseWidth * widthScale * 0.5f / this.maxWeight;
 
+        Vec3 up = new Vec3(0, 1, 0);
+        Vec3 startOffset = Vec3.ZERO;
+
         for (Point point : this.lightningPoints) {
             Point start = point.parent;
-            if (start == null || start.weight == 0 && point.weight == 0) continue;
-            if (start.weight < minWeight || point.weight < minWeight) continue;
+            Point next = point.next;
 
-            float dx = point.x - start.x;
-            float dz = point.z - start.z;
-            float length = (float) Math.sqrt(dx * dx + dz * dz);
-            if (length == 0) continue;
+            float halfWidth = point.weight * halfWidthPerWeight;
+            Vec3 endOffset = Vec3.ZERO;
 
-            float nx = -dz / length;
-            float nz = dx / length;
-            float startHalfWidth = start.weight * halfWidthPerWeight;
-            float endHalfWidth = point.weight * halfWidthPerWeight;
+            if (next != null && halfWidth != 0) {
+                Vec3 center = new Vec3(point.x, 0, point.z);
+                Vec3 toNext = new Vec3(next.x, 0, next.z).subtract(center).normalize();
+                Vec3 normal = toNext.cross(up);
+                endOffset = normal.scale(halfWidth);
 
-            vertex.addVertex(matrix, start.x - nx * startHalfWidth, 0, start.z - nz * startHalfWidth).setColor(r, g, b, alpha);
-            vertex.addVertex(matrix, start.x + nx * startHalfWidth, 0, start.z + nz * startHalfWidth).setColor(r, g, b, alpha);
-            vertex.addVertex(matrix, point.x + nx * endHalfWidth, 0, point.z + nz * endHalfWidth).setColor(r, g, b, alpha);
-            vertex.addVertex(matrix, point.x - nx * endHalfWidth, 0, point.z - nz * endHalfWidth).setColor(r, g, b, alpha);
+                if (start != null && !toNext.equals(Vec3.ZERO)) {
+                    Vec3 toStart = new Vec3(start.x, 0, start.z).subtract(center).normalize();
+                    Vec3 bisector = toStart.add(toNext);
+
+                    if (!toStart.equals(Vec3.ZERO) && bisector.length() >= 0.001) {
+                        bisector = bisector.normalize();
+                        if (bisector.dot(normal) < 0) {
+                            bisector = bisector.reverse();
+                        }
+
+                        double angle = Math.acos(Math.clamp(toStart.dot(toNext), -1.0, 1.0));
+                        double sin = angle != 0 ? Math.sin(angle / 2) : 1;
+                        endOffset = bisector.scale(halfWidth / sin);
+                    }
+                }
+            }
+
+            if (start != null && start.weight >= minWeight && point.weight >= minWeight && (start.weight != 0 || point.weight != 0) && (start.x != point.x || start.z != point.z)) {
+                vertex.addVertex(matrix, start.x - (float) startOffset.x, 0, start.z - (float) startOffset.z).setColor(r, g, b, alpha);
+                vertex.addVertex(matrix, start.x + (float) startOffset.x, 0, start.z + (float) startOffset.z).setColor(r, g, b, alpha);
+                vertex.addVertex(matrix, point.x + (float) endOffset.x, 0, point.z + (float) endOffset.z).setColor(r, g, b, alpha);
+                vertex.addVertex(matrix, point.x - (float) endOffset.x, 0, point.z - (float) endOffset.z).setColor(r, g, b, alpha);
+            }
+
+            startOffset = endOffset;
         }
     }
 

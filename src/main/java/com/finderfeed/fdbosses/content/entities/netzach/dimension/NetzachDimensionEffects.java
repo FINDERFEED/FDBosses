@@ -79,7 +79,7 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
             }
         }
 
-        if (level.random.nextFloat() > 0.5f){
+        if (level.random.nextFloat() > 0.8f){
             NetzachDimensionEffects.addLightning(level.random);
         }
 
