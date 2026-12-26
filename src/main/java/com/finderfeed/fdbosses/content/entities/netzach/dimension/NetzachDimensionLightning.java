@@ -321,7 +321,7 @@ public class NetzachDimensionLightning {
         float progress = this.age < this.fadeInTime ? (this.age + pticks) / this.fadeInTime : 1;
         float minWeight = (1 - progress) * this.maxWeight;
 
-        float coreScale = 0.5f;
+        float coreScale = 0.3f;
         this.renderLayer(matrix, vertex, minWeight, 1, this.color.r, this.color.g, this.color.b, alpha);
         this.renderLayer(matrix, vertex, minWeight, coreScale, 1, 1, 1, alpha);
     }

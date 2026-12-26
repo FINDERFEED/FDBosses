@@ -107,7 +107,7 @@ public class NetzachDimensionEffects extends DimensionSpecialEffects {
                 weight,
                 new Vec3(1,0,0).yRot(FDMathUtil.FPI * 2 * randomSource.nextFloat()),
                 baseLength, maxDepth, baseWidth, fadeInTime, stayTime, fadeOutTime,
-                new FDColor(1f,0.6f,0.05f,0.75f)
+                new FDColor(1f,0.6f,0.1f,0.75f)
         );
 
         lightnings.add(lightning);

@@ -169,10 +169,11 @@ vec4 lightnings(vec3 spherePos, vec4 col){
 
         float d = dot(spherePos, normalize(vec3(lx, ly, lz)));
 
-        float edge = 1.0 / sqrt(1.0 + lrad * lrad);
+        float edge = 1.0 / sqrt(1.0 + lrad * lrad * 2);
         float strength = smoothstep(edge, 1.0, d);
 
-        result += lalpha * strength * vec4(1.0, 0.75, 0.35, 0.0);
+        result *= 1 + strength * lalpha * 2 + vec4(1, 0.6, 0.1, 0) * strength * lalpha;
+
     }
 
     return result;
@@ -239,7 +240,7 @@ void main() {
 
     vec4 col = vec4(texelR.r * md, texelG.g * md, texelB.b * md, texelR.a) + horizon + clock;
 
-    //col = lightnings(spherePos, col);
+    col = lightnings(spherePos, col);
 
     fragColor = col * ColorModulator;
 }
