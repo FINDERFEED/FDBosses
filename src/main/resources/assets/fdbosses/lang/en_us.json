@@ -1,4 +1,7 @@
 {
+  "entity.fdbosses.timed_moving_platform": "Timed Moving Platform",
+  "entity.fdbosses.timed_moving_wall_x": "Timed Moving Wall X",
+  "entity.fdbosses.timed_moving_wall_z": "Timed Moving Wall Z",
   "entity.fdbosses.netzach_eternity_spirit_pod": "Eternity Spirit",
   "entity.fdbosses.netzach_eternity_spirit_pod_button": "Pod Button",
   "block.fdbosses.chesed_trophy": "Chesed Trophy",
@@ -16,6 +19,8 @@
   "block.fdbosses.polished_justicestone_slab": "Polished Justicestone Slab",
   "block.fdbosses.justicestone_bricks_slab": "Justicestone Bricks Slab",
   "block.fdbosses.geburah_respite_point": "Respite Point",
+  "block.fdbosses.platform_controller": "Platform Controller",
+  "block.fdbosses.platform_controller.busy": "Another player is using this controller.",
   "item.fdbosses.qliphothic_codex": "Qliphothic Codex",
   "item.fdbosses.lightning_core": "Lightning Core",
   "item.fdbosses.justice_core": "Justice Core",

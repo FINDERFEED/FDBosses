@@ -4,6 +4,7 @@ import com.finderfeed.fdbosses.FDBosses;
 import com.finderfeed.fdbosses.content.blocks.NoEntitySpawnBlock;
 import com.finderfeed.fdbosses.content.blocks.TrophyBlock;
 import com.finderfeed.fdbosses.content.entities.geburah.respawn_point_setter_block.GeburahRespiteBlock;
+import com.finderfeed.fdbosses.content.entities.netzach.dimension.platform_controller.PlatformControllerBlock;
 import com.finderfeed.fdbosses.content.tile_entities.TrophyBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.*;
@@ -18,6 +19,8 @@ import java.util.function.Supplier;
 public class BossBlocks {
 
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, FDBosses.MOD_ID);
+
+    public static final Supplier<PlatformControllerBlock> PLATFORM_CONTROLLER = BLOCKS.register("platform_controller", PlatformControllerBlock::new);
 
     public static final Supplier<Block> NO_ENTITY_SPAWN_BLOCK = BLOCKS.register("no_entity_spawn_block",()->new NoEntitySpawnBlock());
 

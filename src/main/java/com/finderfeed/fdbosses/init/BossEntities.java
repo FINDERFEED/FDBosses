@@ -1,6 +1,9 @@
 package com.finderfeed.fdbosses.init;
 
 import com.finderfeed.fdbosses.content.entities.hit_target.HitTargetEntity;
+import com.finderfeed.fdbosses.content.entities.netzach.dimension.timed_moving_platform.square_platform.SquareMovingPlatform;
+import com.finderfeed.fdbosses.content.entities.netzach.dimension.timed_moving_platform.wall_x.TimedMovingWallX;
+import com.finderfeed.fdbosses.content.entities.netzach.dimension.timed_moving_platform.wall_z.TimedMovingWallZ;
 import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPod;
 import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPodButton;
 
@@ -454,6 +457,24 @@ public class BossEntities {
             .sized(0.4f, 0.4f)
             .clientTrackingRange(10)
             .build("hit_target"));
+
+    public static final Supplier<EntityType<SquareMovingPlatform>> TIMED_MOVING_PLATFORM = ENTITIES.register("timed_moving_platform", () -> EntityType.Builder.of(
+                    SquareMovingPlatform::new, MobCategory.MISC)
+            .sized(3f, 1f)
+            .updateInterval(1)
+            .build("timed_moving_platform"));
+
+    public static final Supplier<EntityType<TimedMovingWallX>> TIMED_MOVING_WALL_X = ENTITIES.register("timed_moving_wall_x", () -> EntityType.Builder.of(
+                    TimedMovingWallX::new, MobCategory.MISC)
+            .sized(3f, 4f)
+            .updateInterval(1)
+            .build("timed_moving_wall_x"));
+
+    public static final Supplier<EntityType<TimedMovingWallZ>> TIMED_MOVING_WALL_Z = ENTITIES.register("timed_moving_wall_z", () -> EntityType.Builder.of(
+                    TimedMovingWallZ::new, MobCategory.MISC)
+            .sized(3f, 4f)
+            .updateInterval(1)
+            .build("timed_moving_wall_z"));
 
     public static final Supplier<EntityType<NetzachEternitySpiritPod>> NETZACH_ETERNITY_SPIRIT_POD = ENTITIES.register("netzach_eternity_spirit_pod", () -> EntityType.Builder.of(
                     NetzachEternitySpiritPod::new, MobCategory.MISC)

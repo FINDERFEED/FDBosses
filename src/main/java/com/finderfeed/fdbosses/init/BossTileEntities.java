@@ -2,6 +2,7 @@ package com.finderfeed.fdbosses.init;
 
 import com.finderfeed.fdbosses.FDBosses;
 import com.finderfeed.fdbosses.content.entities.geburah.respawn_point_setter_block.GeburahRespiteBlockEntity;
+import com.finderfeed.fdbosses.content.entities.netzach.dimension.platform_controller.PlatformControllerBlockEntity;
 import com.finderfeed.fdbosses.content.tile_entities.ChesedTrophyTileEntity;
 import com.finderfeed.fdbosses.content.tile_entities.GeburahTrophyBlockEntity;
 import com.finderfeed.fdbosses.content.tile_entities.MalkuthTrophyBlockEntity;
@@ -26,6 +27,10 @@ public class BossTileEntities {
 
     public static final Supplier<BlockEntityType<? extends TrophyBlockEntity>> GEBURAH_TROPHY = TILE_ENTITIES.register("geburah_trophy_tile_entity",()->BlockEntityType.Builder.<GeburahTrophyBlockEntity>of(
             GeburahTrophyBlockEntity::new,BossBlocks.GEBURAH_TROPHY.get()
+    ).build(null));
+
+    public static final Supplier<BlockEntityType<PlatformControllerBlockEntity>> PLATFORM_CONTROLLER = TILE_ENTITIES.register("platform_controller", () -> BlockEntityType.Builder.of(
+            PlatformControllerBlockEntity::new, BossBlocks.PLATFORM_CONTROLLER.get()
     ).build(null));
 
     public static final Supplier<BlockEntityType<GeburahRespiteBlockEntity>> GEBURAH_RESPITE_BLOCK = TILE_ENTITIES.register("geburah_respite_point",()->BlockEntityType.Builder.of(

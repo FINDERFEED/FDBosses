@@ -35,6 +35,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.NetzachEntity;
 import com.finderfeed.fdbosses.content.entities.netzach.distorted_slam.DistortedSlamEffect;
 import com.finderfeed.fdbosses.content.entities.netzach.distorted_slam.DistortedSlamEffectHandler;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_dragon.ClockWyvern;
+import com.finderfeed.fdbosses.content.entities.netzach.dimension.platform_controller.PlatformControllerScreen;
 import com.finderfeed.fdbosses.content.entities.netzach.netzach_minigame.TimeStabilizerScreen;
 import com.finderfeed.fdbosses.content.items.chesed.PhaseSphereHandler;
 import com.finderfeed.fdbosses.content.util.HorizontalCircleRandomDirections;
@@ -101,6 +102,10 @@ public class BossClientPackets {
 
     public static void showBossNote(BossNote bossNote, BossNote.Boss boss){
         BossNoteOverlay.show(bossNote.getComponent(), boss);
+    }
+
+    public static void openPlatformControllerScreen(BlockPos controllerPos, Vec3 cutsceneDirection){
+        Minecraft.getInstance().setScreen(new PlatformControllerScreen(controllerPos, cutsceneDirection));
     }
 
     public static void openTimeStabilizerScreen(int timeStabilizer, float currentDisplacement, float targetDisplacement){

@@ -3,6 +3,9 @@ package com.finderfeed.fdbosses;
 import com.finderfeed.fdbosses.content.entities.hit_target.HitTargetEntity;
 import com.finderfeed.fdbosses.content.entities.hit_target.HitTargetRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.EternitySpiritPodRenderer;
+import com.finderfeed.fdbosses.content.entities.netzach.dimension.timed_moving_platform.square_platform.SquareMovingPlatformRenderer;
+import com.finderfeed.fdbosses.content.entities.netzach.dimension.timed_moving_platform.wall_x.TimedMovingWallXRenderer;
+import com.finderfeed.fdbosses.content.entities.netzach.dimension.timed_moving_platform.wall_z.TimedMovingWallZRenderer;
 import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPod;
 import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.NetzachEternitySpiritPodButton;
 
@@ -581,6 +584,10 @@ public class BossClientModEvents {
         event.registerEntityRenderer(BossEntities.HIT_TARGET.get(), FDEntityRendererBuilder.<HitTargetEntity>builder()
                 .freeRender(new HitTargetRenderer())
                 .build());
+
+        event.registerEntityRenderer(BossEntities.TIMED_MOVING_PLATFORM.get(), SquareMovingPlatformRenderer::new);
+        event.registerEntityRenderer(BossEntities.TIMED_MOVING_WALL_X.get(), TimedMovingWallXRenderer::new);
+        event.registerEntityRenderer(BossEntities.TIMED_MOVING_WALL_Z.get(), TimedMovingWallZRenderer::new);
 
         event.registerEntityRenderer(BossEntities.NETZACH_ETERNITY_SPIRIT_POD.get(), FDEntityRendererBuilder.<NetzachEternitySpiritPod>builder()
                 .addLayer(FDEntityRenderLayerOptions.<NetzachEternitySpiritPod>builder()
