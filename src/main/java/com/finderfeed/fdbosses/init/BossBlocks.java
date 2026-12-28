@@ -65,5 +65,6 @@ public class BossBlocks {
     public static final Supplier<Block> POLISHED_JUSTICESTONE_STAIRS = BLOCKS.register("polished_justicestone_stairs", ()->new StairBlock(POLISHED_JUSTICESTONE.get().defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_STAIRS)));
     public static final Supplier<Block> GEBURAH_RESPAWN_POINT_SETTER = BLOCKS.register("geburah_respite_point", ()->new GeburahRespiteBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BEDROCK)));
 
+    public static final Supplier<Block> TIMESTUCK_BRASS_BLOCK = BLOCKS.register("timestuck_brass_block", ()->new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
 
 }

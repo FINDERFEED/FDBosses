@@ -1,0 +1,50 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 0.75, 0]
+			},
+			"bones": [
+				{
+					"name": "platform_controller",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-5, 0, -5], "size": [10, 2, 10], "uv": [0, 0]},
+						{"origin": [-5, 12, -5], "size": [10, 2, 10], "uv": [0, 12]},
+						{"origin": [-3, 2, -3], "size": [6, 10, 6], "uv": [40, 0]}
+					]
+				},
+				{
+					"name": "clock",
+					"parent": "platform_controller",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-7, 14.25, -7], "size": [14, 0, 14], "uv": [-14, 24]}
+					]
+				},
+				{
+					"name": "hour",
+					"parent": "clock",
+					"pivot": [0, 14.15, 0],
+					"cubes": [
+						{"origin": [-1, 14.5, -1], "size": [2, 0, 6], "uv": [42, 53]}
+					]
+				},
+				{
+					"name": "minute",
+					"parent": "clock",
+					"pivot": [0, 14, 0],
+					"cubes": [
+						{"origin": [-1, 14.35, -1], "size": [2, 0, 8], "uv": [24, 24]}
+					]
+				}
+			]
+		}
+	]
+}
