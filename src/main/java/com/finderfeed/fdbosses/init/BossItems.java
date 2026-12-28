@@ -75,6 +75,9 @@ public class BossItems {
     public static final Supplier<Item> JUSTICESTONE_WALL = ITEMS.register("justicestone_wall",
             ()->new BlockItem(BossBlocks.JUSTICESTONE_WALL.get(), new Item.Properties()));
 
+    public static final Supplier<Item> PLATFORM_CONTROLLER = ITEMS.register("platform_controller",
+            ()->new BlockItem(BossBlocks.PLATFORM_CONTROLLER.get(), new Item.Properties()));
+
     public static final Supplier<Item> TIMESTUCK_BRASS_BLOCK = ITEMS.register("timestuck_brass_block",
             ()->new BlockItem(BossBlocks.TIMESTUCK_BRASS_BLOCK.get(), new Item.Properties()));
 
@@ -153,6 +156,7 @@ public class BossItems {
                 event.accept(POLISHED_JUSTICESTONE_STAIRS.get());
                 event.accept(POLISHED_JUSTICESTONE_SLAB.get());
                 event.accept(JUSTICESTONE_BRICKS_SLAB.get());
+                event.accept(PLATFORM_CONTROLLER.get());
                 event.accept(TIMESTUCK_BRASS_BLOCK.get());
                 event.accept(GEBURAH_RESPITE_POINT.get());
             }else if (event.getTabKey().equals(CreativeModeTabs.SPAWN_EGGS)){

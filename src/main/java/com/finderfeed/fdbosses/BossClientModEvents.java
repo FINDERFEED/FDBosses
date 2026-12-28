@@ -128,6 +128,8 @@ import com.finderfeed.fdbosses.content.items.malkuth.MalkuthFistChain;
 import com.finderfeed.fdbosses.content.items.malkuth.MalkuthFistChainRenderer;
 import com.finderfeed.fdbosses.content.projectiles.renderers.MalkuthPlayerFireIceBallRenderer;
 import com.finderfeed.fdbosses.content.tile_entities.ChesedTrophyTileEntity;
+import com.finderfeed.fdbosses.content.entities.netzach.dimension.platform_controller.PlatformControllerBlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import com.finderfeed.fdbosses.content.tile_entities.GeburahTrophyBlockEntity;
 import com.finderfeed.fdbosses.content.tile_entities.MalkuthTrophyBlockEntity;
 import com.finderfeed.fdbosses.content.tile_entities.TrophyBlockEntity;
@@ -419,6 +421,11 @@ public class BossClientModEvents {
                     return new Vector3f(0.1f,0f,0f);
                 })
         ), BossItems.MALKUTH_TROPHY.get());
+
+        event.registerItem(FDModelItemRenderer.createExtensions(FDModelItemRendererOptions.create()
+                .addModel(BossModels.NETZACH_PLATFORM_CONTROLLER, RenderType.entityCutoutNoCull(FDBosses.location("textures/block/netzach_platform_controller.png")))
+                .setScale(ctx -> ctx == ItemDisplayContext.GUI ? 0.8f : 0.45f)
+        ), BossItems.PLATFORM_CONTROLLER.get());
     }
 
     @SubscribeEvent
@@ -434,6 +441,29 @@ public class BossClientModEvents {
             });
 
 
+
+            BlockEntityRenderers.register(BossTileEntities.PLATFORM_CONTROLLER.get(),
+                    FDBlockEntityRendererBuilder.<PlatformControllerBlockEntity>builder()
+                            .addLayer(FDBlockRenderLayerOptions.<PlatformControllerBlockEntity>builder()
+                                    .model(BossModels.NETZACH_PLATFORM_CONTROLLER)
+                                    .renderType(RenderType.entityCutoutNoCull(FDBosses.location("textures/block/netzach_platform_controller.png")))
+                                    .addBoneController("platform_controller", (controller, model, part, matrices, src, name, light, overlay, pticks) -> {
+                                        var facing = controller.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+                                        part.setYRot(switch (facing){
+                                            case SOUTH -> 180;
+                                            case WEST -> 90;
+                                            case EAST -> 270;
+                                            default -> 0;
+                                        });
+                                    })
+                                    .addBoneController("minute", (controller, model, part, matrices, src, name, light, overlay, pticks) -> {
+                                        part.setYRot(-360 * controller.getRotation(pticks));
+                                    })
+                                    .addBoneController("hour", (controller, model, part, matrices, src, name, light, overlay, pticks) -> {
+                                        part.setYRot(-30 * controller.getRotation(pticks));
+                                    })
+                                    .build())
+                            .build());
 
             FDBlockEntityTransformation<TrophyBlockEntity> baseTransform = (trophy,matrices,pticks)->{
                 matrices.mulPose(Axis.YP.rotationDegrees(trophy.getAngleFromState()));

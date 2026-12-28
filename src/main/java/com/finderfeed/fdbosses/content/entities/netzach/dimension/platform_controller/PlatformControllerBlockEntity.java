@@ -1,6 +1,9 @@
 package com.finderfeed.fdbosses.content.entities.netzach.dimension.platform_controller;
 
 import com.finderfeed.fdbosses.content.entities.netzach.dimension.platform_controller.packets.OpenPlatformControllerScreenPacket;
+import com.finderfeed.fdbosses.content.entities.netzach.dimension.platform_controller.packets.RotatePlatformControllerPacket;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import com.finderfeed.fdbosses.init.BossTileEntities;
 import com.finderfeed.fdlib.nbt.AutoSerializable;
 import com.finderfeed.fdlib.nbt.SerializableField;
@@ -25,6 +28,11 @@ public class PlatformControllerBlockEntity extends FDBlockEntity implements Auto
     @SerializableField
     private Vec3 cutsceneDirection = new Vec3(0,0,1);
 
+    @SerializableField
+    private float clockRotation;
+
+    private float clockRotationOld;
+    private boolean rotatedThisTick;
     private ServerPlayer interactingPlayer;
     private List<PCPlatformInstance> platforms = new ArrayList<>();
 
@@ -36,16 +44,53 @@ public class PlatformControllerBlockEntity extends FDBlockEntity implements Auto
     public void tick() {
         super.tick();
 
-        if (!this.level.isClientSide){
+        if (this.level.isClientSide){
+            if (!this.rotatedThisTick){
+                this.clockRotationOld = this.clockRotation;
+            }
+            this.rotatedThisTick = false;
+        }else{
             if (this.interactingPlayer != null && !this.canKeepScreenOpen(this.interactingPlayer)){
                 this.interactingPlayer = null;
             }
         }
 
         for (var platform : this.platforms){
-            platform.tick(0);
+            platform.tick(this.getRotation(1));
         }
 
+    }
+
+    public float getRotation(float pticks) {
+        return Mth.lerp(pticks, this.clockRotationOld, this.clockRotation);
+    }
+
+    public void setRotation(float rotation) {
+        if (this.level.isClientSide){
+            if (!this.rotatedThisTick){
+                this.clockRotationOld = this.clockRotation;
+            }
+            this.rotatedThisTick = true;
+        }
+        this.clockRotation = Mth.clamp(rotation, 0, 1);
+    }
+
+    public void setRotation(ServerPlayer player, float rotation) {
+        if (this.interactingPlayer != player || !this.canKeepScreenOpen(player)) return;
+
+        this.setRotation(rotation);
+
+        var packet = new RotatePlatformControllerPacket(this.getBlockPos(), this.clockRotation);
+        for (var observer : player.serverLevel().getChunkSource().chunkMap.getPlayers(new ChunkPos(this.getBlockPos()), false)){
+            if (observer != player){
+                PacketDistributor.sendToPlayer(observer, packet);
+            }
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     public Vec3 getCutsceneDirection() {
@@ -102,6 +147,7 @@ public class PlatformControllerBlockEntity extends FDBlockEntity implements Auto
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.autoLoad(tag);
+        this.clockRotationOld = this.clockRotation;
 
         this.cutsceneDirection = this.cutsceneDirection.normalize();
 

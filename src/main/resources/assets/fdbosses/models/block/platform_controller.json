@@ -1,6 +1,5 @@
 {
-  "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "minecraft:block/lodestone_top"
+    "particle": "fdbosses:block/netzach_platform_controller"
   }
 }

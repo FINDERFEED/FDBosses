@@ -64,6 +64,7 @@ public class BossModels {
     //Netzach
     public static final Supplier<FDModelInfo> NETZACH_ETERNITY_SPIRIT = INFOS.register("netzach_eternity_spirit", () -> new FDModelInfo(FDBosses.location("netzach_eternity_spirit"), 1f));
     public static final Supplier<FDModelInfo> NETZACH_ETERNITY_SPIRIT_BUTTON = INFOS.register("netzach_eternity_spirit_button", () -> new FDModelInfo(FDBosses.location("netzach_eternity_spirit_button"), 1f));
+    public static final Supplier<FDModelInfo> NETZACH_PLATFORM_CONTROLLER = INFOS.register("netzach_platform_controller", () -> new FDModelInfo(FDBosses.location("netzach_platform_controller"), 1f));
     public static final Supplier<FDModelInfo> NETZACH = INFOS.register("netzach",()->new FDModelInfo(ResourceLocation.tryBuild(FDBosses.MOD_ID,"netzach"),1.0f));
     public static final Supplier<FDModelInfo> NETZACH_LAYER = INFOS.register("netzach_layer",()->new FDModelInfo(ResourceLocation.tryBuild(FDBosses.MOD_ID,"netzach"),1.05f));
     public static final Supplier<FDModelInfo> NETZACH_CANE = INFOS.register("netzach_cane",()->new FDModelInfo(ResourceLocation.tryBuild(FDBosses.MOD_ID,"netzach_cane"),1.0f));
