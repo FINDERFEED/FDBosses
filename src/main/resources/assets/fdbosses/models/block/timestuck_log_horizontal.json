@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "fdbosses:block/timestuck_log_top",
+    "side": "fdbosses:block/timestuck_log"
+  }
+}

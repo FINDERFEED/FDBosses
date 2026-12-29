@@ -11,6 +11,7 @@ import com.finderfeed.fdbosses.content.entities.netzach.eternity_spirit_pod.Netz
 
 import com.finderfeed.fdbosses.client.BossParticles;
 import com.finderfeed.fdbosses.client.BossRenderUtil;
+import com.finderfeed.fdbosses.client.TimestuckBrassPlateModel;
 import com.finderfeed.fdbosses.content.entities.netzach.dimension.NetzachDimensionEffects;
 import com.finderfeed.fdbosses.client.boss_screen.text_block_processors.BossConfigFloatValueProcessor;
 import com.finderfeed.fdbosses.client.boss_screen.text_block_processors.MobEffectTextProcessor;
@@ -164,6 +165,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
@@ -179,6 +181,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
@@ -190,6 +193,18 @@ import org.joml.Vector3f;
 
 @EventBusSubscriber(value = Dist.CLIENT,modid = FDBosses.MOD_ID)
 public class BossClientModEvents {
+
+    @SubscribeEvent
+    public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
+        TimestuckBrassPlateModel.forEachVariant(event::register);
+    }
+
+    @SubscribeEvent
+    public static void modifyBakingResult(ModelEvent.ModifyBakingResult event) {
+        var models = event.getModels();
+        var id = new ModelResourceLocation(FDBosses.location("timestuck_brass_plate"), "");
+        models.computeIfPresent(id, (key, base) -> new TimestuckBrassPlateModel(base, models));
+    }
 
     @SubscribeEvent
     public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {

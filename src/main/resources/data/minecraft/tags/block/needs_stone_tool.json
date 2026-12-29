@@ -1,6 +1,7 @@
 {
   "values": [
-    "fdbosses:timestuck_brass_block"
+    "fdbosses:timestuck_brass_block",
+    "fdbosses:timestuck_brass_plate"
   ],
   "replace": false
 }
