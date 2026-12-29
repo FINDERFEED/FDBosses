@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "fdbosses:block/timestuck_slab"
+    },
+    "type=double": {
+      "model": "fdbosses:block/timestuck_planks"
+    },
+    "type=top": {
+      "model": "fdbosses:block/timestuck_slab_top"
+    }
+  }
+}

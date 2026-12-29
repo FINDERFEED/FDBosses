@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "hole=0": {
+      "model": "fdbosses:block/timestuck_planks"
+    },
+    "hole=1": {
+      "model": "fdbosses:block/timestuck_planks_hole_1"
+    },
+    "hole=2": {
+      "model": "fdbosses:block/timestuck_planks_hole_2"
+    },
+    "hole=3": {
+      "model": "fdbosses:block/timestuck_planks_hole_3"
+    },
+    "hole=4": {
+      "model": "fdbosses:block/timestuck_planks_hole_4"
+    }
+  }
+}

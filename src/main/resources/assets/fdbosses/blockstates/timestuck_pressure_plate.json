@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "fdbosses:block/timestuck_pressure_plate"
+    },
+    "powered=true": {
+      "model": "fdbosses:block/timestuck_pressure_plate_down"
+    }
+  }
+}
