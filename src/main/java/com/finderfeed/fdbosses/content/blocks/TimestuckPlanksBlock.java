@@ -1,6 +1,7 @@
 package com.finderfeed.fdbosses.content.blocks;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandomList;
@@ -15,14 +16,6 @@ public class TimestuckPlanksBlock extends Block {
 
     public static final IntegerProperty HOLE = IntegerProperty.create("hole", 0, 4);
 
-    private static final WeightedRandomList<WeightedEntry.Wrapper<Integer>> VARIANTS = WeightedRandomList.create(
-            WeightedEntry.wrap(0, 10),
-            WeightedEntry.wrap(1, 4),
-            WeightedEntry.wrap(2, 2),
-            WeightedEntry.wrap(3, 2),
-            WeightedEntry.wrap(4, 4)
-    );
-
     public TimestuckPlanksBlock() {
         super(Properties.ofFullCopy(Blocks.OAK_PLANKS));
         this.registerDefaultState(this.defaultBlockState().setValue(HOLE, 0));
@@ -35,21 +28,16 @@ public class TimestuckPlanksBlock extends Block {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockPos pos = context.getClickedPos();
-        var level = context.getLevel();
+        var player = context.getPlayer();
+        if (player == null) return this.defaultBlockState();
 
-        if (this.hasHole(level.getBlockState(pos.above())) || this.hasHole(level.getBlockState(pos.west())) || this.hasHole(level.getBlockState(pos.north()))){
+        if (!player.isCrouching()){
             return this.defaultBlockState();
         }
 
-        var random = RandomSource.create(pos.asLong());
-        int hole = VARIANTS.getRandom(random).orElseThrow().data();
-
-        return this.defaultBlockState().setValue(HOLE, hole);
+        var random = context.getLevel().random;
+        return this.defaultBlockState().setValue(HOLE, 1 + random.nextInt(4));
     }
 
-    private boolean hasHole(BlockState state) {
-        return state.is(this) && state.getValue(HOLE) != 0;
-    }
 
 }

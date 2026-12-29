@@ -2,6 +2,7 @@ package com.finderfeed.fdbosses.init;
 
 import com.finderfeed.fdbosses.FDBosses;
 import com.finderfeed.fdbosses.content.blocks.NoEntitySpawnBlock;
+import com.finderfeed.fdbosses.content.blocks.TimestuckLanternBlock;
 import com.finderfeed.fdbosses.content.blocks.TimestuckPlanksBlock;
 import com.finderfeed.fdbosses.content.blocks.TrophyBlock;
 import com.finderfeed.fdbosses.content.entities.geburah.respawn_point_setter_block.GeburahRespiteBlock;
@@ -76,6 +77,7 @@ public class BossBlocks {
     public static final Supplier<Block> TIMESTUCK_FENCE_GATE = BLOCKS.register("timestuck_fence_gate", ()->new FenceGateBlock(WoodType.OAK, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE_GATE)));
     public static final Supplier<Block> TIMESTUCK_BUTTON = BLOCKS.register("timestuck_button", ()->new ButtonBlock(BlockSetType.OAK, 30, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_BUTTON)));
     public static final Supplier<Block> TIMESTUCK_PRESSURE_PLATE = BLOCKS.register("timestuck_pressure_plate", ()->new PressurePlateBlock(BlockSetType.OAK, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE)));
+    public static final Supplier<Block> TIMESTUCK_LANTERN = BLOCKS.register("timestuck_lantern", ()->new TimestuckLanternBlock());
     public static final Supplier<Block> TIMESTUCK_BRASS_BLOCK = BLOCKS.register("timestuck_brass_block", ()->new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
     public static final Supplier<Block> TIMESTUCK_BRASS_PLATE = BLOCKS.register("timestuck_brass_plate", ()->new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
 

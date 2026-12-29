@@ -102,6 +102,9 @@ public class BossItems {
     public static final Supplier<Item> TIMESTUCK_PRESSURE_PLATE = ITEMS.register("timestuck_pressure_plate",
             ()->new BlockItem(BossBlocks.TIMESTUCK_PRESSURE_PLATE.get(), new Item.Properties()));
 
+    public static final Supplier<Item> TIMESTUCK_LANTERN = ITEMS.register("timestuck_lantern",
+            ()->new BlockItem(BossBlocks.TIMESTUCK_LANTERN.get(), new Item.Properties()));
+
     public static final Supplier<Item> TIMESTUCK_BRASS_BLOCK = ITEMS.register("timestuck_brass_block",
             ()->new BlockItem(BossBlocks.TIMESTUCK_BRASS_BLOCK.get(), new Item.Properties()));
 
@@ -191,6 +194,7 @@ public class BossItems {
                 event.accept(TIMESTUCK_FENCE_GATE.get());
                 event.accept(TIMESTUCK_BUTTON.get());
                 event.accept(TIMESTUCK_PRESSURE_PLATE.get());
+                event.accept(TIMESTUCK_LANTERN.get());
                 event.accept(TIMESTUCK_BRASS_BLOCK.get());
                 event.accept(TIMESTUCK_BRASS_PLATE.get());
                 event.accept(GEBURAH_RESPITE_POINT.get());

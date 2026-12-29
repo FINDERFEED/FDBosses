@@ -3,7 +3,7 @@
   "generator": {
     "type": "minecraft:flat",
     "settings": {
-      "biome": "minecraft:the_void",
+      "biome": "fdbosses:netzach",
       "layers": [],
       "structure_overrides": [],
       "features": false,

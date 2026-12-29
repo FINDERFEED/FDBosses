@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "hanging=false": { "model": "fdbosses:block/timestuck_lantern" },
+    "hanging=true": { "model": "fdbosses:block/timestuck_lantern_hanging" }
+  }
+}
