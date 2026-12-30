@@ -37,8 +37,8 @@
         "east": "false"
       },
       "apply": {
-        "model": "fdbosses:block/timestuck_glass_pane_end",
-        "y": 90
+        "model": "fdbosses:block/timestuck_glass_pane_end_alt",
+        "y": 0
       }
     },
     {
@@ -55,8 +55,8 @@
         "south": "false"
       },
       "apply": {
-        "model": "fdbosses:block/timestuck_glass_pane_end",
-        "y": 180
+        "model": "fdbosses:block/timestuck_glass_pane_end_alt",
+        "y": 90
       }
     },
     {
