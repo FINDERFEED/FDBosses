@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "broken=false,facing=east,half=lower,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_bottom_left"
+    },
+    "broken=false,facing=east,half=lower,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_bottom_left_open",
+      "y": 90
+    },
+    "broken=false,facing=east,half=lower,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_bottom_right"
+    },
+    "broken=false,facing=east,half=lower,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_bottom_right_open",
+      "y": 270
+    },
+    "broken=false,facing=east,half=upper,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_top_left"
+    },
+    "broken=false,facing=east,half=upper,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_top_left_open",
+      "y": 90
+    },
+    "broken=false,facing=east,half=upper,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_top_right"
+    },
+    "broken=false,facing=east,half=upper,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_top_right_open",
+      "y": 270
+    },
+    "broken=false,facing=north,half=lower,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_bottom_left",
+      "y": 270
+    },
+    "broken=false,facing=north,half=lower,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_bottom_left_open"
+    },
+    "broken=false,facing=north,half=lower,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_bottom_right",
+      "y": 270
+    },
+    "broken=false,facing=north,half=lower,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_bottom_right_open",
+      "y": 180
+    },
+    "broken=false,facing=north,half=upper,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_top_left",
+      "y": 270
+    },
+    "broken=false,facing=north,half=upper,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_top_left_open"
+    },
+    "broken=false,facing=north,half=upper,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_top_right",
+      "y": 270
+    },
+    "broken=false,facing=north,half=upper,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_top_right_open",
+      "y": 180
+    },
+    "broken=false,facing=south,half=lower,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_bottom_left",
+      "y": 90
+    },
+    "broken=false,facing=south,half=lower,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_bottom_left_open",
+      "y": 180
+    },
+    "broken=false,facing=south,half=lower,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_bottom_right",
+      "y": 90
+    },
+    "broken=false,facing=south,half=lower,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_bottom_right_open"
+    },
+    "broken=false,facing=south,half=upper,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_top_left",
+      "y": 90
+    },
+    "broken=false,facing=south,half=upper,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_top_left_open",
+      "y": 180
+    },
+    "broken=false,facing=south,half=upper,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_top_right",
+      "y": 90
+    },
+    "broken=false,facing=south,half=upper,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_top_right_open"
+    },
+    "broken=false,facing=west,half=lower,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_bottom_left",
+      "y": 180
+    },
+    "broken=false,facing=west,half=lower,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_bottom_left_open",
+      "y": 270
+    },
+    "broken=false,facing=west,half=lower,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_bottom_right",
+      "y": 180
+    },
+    "broken=false,facing=west,half=lower,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_bottom_right_open",
+      "y": 90
+    },
+    "broken=false,facing=west,half=upper,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_top_left",
+      "y": 180
+    },
+    "broken=false,facing=west,half=upper,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_top_left_open",
+      "y": 270
+    },
+    "broken=false,facing=west,half=upper,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_top_right",
+      "y": 180
+    },
+    "broken=false,facing=west,half=upper,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_top_right_open",
+      "y": 90
+    },
+    "broken=true,facing=east,half=lower,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_left"
+    },
+    "broken=true,facing=east,half=lower,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_left_open",
+      "y": 90
+    },
+    "broken=true,facing=east,half=lower,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_right"
+    },
+    "broken=true,facing=east,half=lower,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_right_open",
+      "y": 270
+    },
+    "broken=true,facing=east,half=upper,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_top_left"
+    },
+    "broken=true,facing=east,half=upper,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_top_left_open",
+      "y": 90
+    },
+    "broken=true,facing=east,half=upper,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_top_right"
+    },
+    "broken=true,facing=east,half=upper,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_top_right_open",
+      "y": 270
+    },
+    "broken=true,facing=north,half=lower,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_left",
+      "y": 270
+    },
+    "broken=true,facing=north,half=lower,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_left_open"
+    },
+    "broken=true,facing=north,half=lower,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_right",
+      "y": 270
+    },
+    "broken=true,facing=north,half=lower,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_right_open",
+      "y": 180
+    },
+    "broken=true,facing=north,half=upper,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_top_left",
+      "y": 270
+    },
+    "broken=true,facing=north,half=upper,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_top_left_open"
+    },
+    "broken=true,facing=north,half=upper,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_top_right",
+      "y": 270
+    },
+    "broken=true,facing=north,half=upper,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_top_right_open",
+      "y": 180
+    },
+    "broken=true,facing=south,half=lower,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_left",
+      "y": 90
+    },
+    "broken=true,facing=south,half=lower,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_left_open",
+      "y": 180
+    },
+    "broken=true,facing=south,half=lower,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_right",
+      "y": 90
+    },
+    "broken=true,facing=south,half=lower,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_right_open"
+    },
+    "broken=true,facing=south,half=upper,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_top_left",
+      "y": 90
+    },
+    "broken=true,facing=south,half=upper,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_top_left_open",
+      "y": 180
+    },
+    "broken=true,facing=south,half=upper,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_top_right",
+      "y": 90
+    },
+    "broken=true,facing=south,half=upper,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_top_right_open"
+    },
+    "broken=true,facing=west,half=lower,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_left",
+      "y": 180
+    },
+    "broken=true,facing=west,half=lower,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_left_open",
+      "y": 270
+    },
+    "broken=true,facing=west,half=lower,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_right",
+      "y": 180
+    },
+    "broken=true,facing=west,half=lower,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_bottom_right_open",
+      "y": 90
+    },
+    "broken=true,facing=west,half=upper,hinge=left,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_top_left",
+      "y": 180
+    },
+    "broken=true,facing=west,half=upper,hinge=left,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_top_left_open",
+      "y": 270
+    },
+    "broken=true,facing=west,half=upper,hinge=right,open=false": {
+      "model": "fdbosses:block/timestuck_door_broken_top_right",
+      "y": 180
+    },
+    "broken=true,facing=west,half=upper,hinge=right,open=true": {
+      "model": "fdbosses:block/timestuck_door_broken_top_right_open",
+      "y": 90
+    }
+  }
+}

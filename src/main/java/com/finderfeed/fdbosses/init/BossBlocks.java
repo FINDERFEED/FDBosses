@@ -2,8 +2,10 @@ package com.finderfeed.fdbosses.init;
 
 import com.finderfeed.fdbosses.FDBosses;
 import com.finderfeed.fdbosses.content.blocks.NoEntitySpawnBlock;
+import com.finderfeed.fdbosses.content.blocks.TimestuckDoorBlock;
 import com.finderfeed.fdbosses.content.blocks.TimestuckLanternBlock;
 import com.finderfeed.fdbosses.content.blocks.TimestuckPlanksBlock;
+import com.finderfeed.fdbosses.content.blocks.TimestuckStreetLanternBlock;
 import com.finderfeed.fdbosses.content.blocks.TrophyBlock;
 import com.finderfeed.fdbosses.content.entities.geburah.respawn_point_setter_block.GeburahRespiteBlock;
 import com.finderfeed.fdbosses.content.entities.netzach.dimension.platform_controller.PlatformControllerBlock;
@@ -70,14 +72,18 @@ public class BossBlocks {
     public static final Supplier<Block> GEBURAH_RESPAWN_POINT_SETTER = BLOCKS.register("geburah_respite_point", ()->new GeburahRespiteBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BEDROCK)));
 
     public static final Supplier<Block> TIMESTUCK_LOG = BLOCKS.register("timestuck_log", ()->new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG)));
-    public static final Supplier<Block> TIMESTUCK_PLANKS = BLOCKS.register("timestuck_planks", ()->new TimestuckPlanksBlock());
+    public static final Supplier<Block> TIMESTUCK_PLANKS = BLOCKS.register("timestuck_planks", TimestuckPlanksBlock::new);
     public static final Supplier<Block> TIMESTUCK_STAIRS = BLOCKS.register("timestuck_stairs", ()->new StairBlock(TIMESTUCK_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_STAIRS)));
     public static final Supplier<Block> TIMESTUCK_SLAB = BLOCKS.register("timestuck_slab", ()->new SlabBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SLAB)));
     public static final Supplier<Block> TIMESTUCK_FENCE = BLOCKS.register("timestuck_fence", ()->new FenceBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE)));
     public static final Supplier<Block> TIMESTUCK_FENCE_GATE = BLOCKS.register("timestuck_fence_gate", ()->new FenceGateBlock(WoodType.OAK, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE_GATE)));
+    public static final Supplier<Block> TIMESTUCK_DOOR = BLOCKS.register("timestuck_door", TimestuckDoorBlock::new);
+    public static final Supplier<Block> TIMESTUCK_GLASS_BLOCK = BLOCKS.register("timestuck_glass_block", ()->new TransparentBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)));
+    public static final Supplier<Block> TIMESTUCK_GLASS_PANE = BLOCKS.register("timestuck_glass_pane", ()->new IronBarsBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS_PANE)));
     public static final Supplier<Block> TIMESTUCK_BUTTON = BLOCKS.register("timestuck_button", ()->new ButtonBlock(BlockSetType.OAK, 30, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_BUTTON)));
     public static final Supplier<Block> TIMESTUCK_PRESSURE_PLATE = BLOCKS.register("timestuck_pressure_plate", ()->new PressurePlateBlock(BlockSetType.OAK, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE)));
-    public static final Supplier<Block> TIMESTUCK_LANTERN = BLOCKS.register("timestuck_lantern", ()->new TimestuckLanternBlock());
+    public static final Supplier<Block> TIMESTUCK_LANTERN = BLOCKS.register("timestuck_lantern", TimestuckLanternBlock::new);
+    public static final Supplier<Block> TIMESTUCK_STREET_LANTERN = BLOCKS.register("timestuck_street_lantern", TimestuckStreetLanternBlock::new);
     public static final Supplier<Block> TIMESTUCK_BRASS_BLOCK = BLOCKS.register("timestuck_brass_block", ()->new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
     public static final Supplier<Block> TIMESTUCK_BRASS_PLATE = BLOCKS.register("timestuck_brass_plate", ()->new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
 

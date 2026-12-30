@@ -1,0 +1,42 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "#pane",
+    "pane": "fdbosses:block/timestuck_glass_pane"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "up": {
+          "texture": "#pane",
+          "uv": [
+            0,
+            7,
+            2,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#pane",
+          "uv": [
+            0,
+            7,
+            2,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

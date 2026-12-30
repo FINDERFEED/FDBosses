@@ -96,6 +96,15 @@ public class BossItems {
     public static final Supplier<Item> TIMESTUCK_FENCE_GATE = ITEMS.register("timestuck_fence_gate",
             ()->new BlockItem(BossBlocks.TIMESTUCK_FENCE_GATE.get(), new Item.Properties()));
 
+    public static final Supplier<Item> TIMESTUCK_DOOR = ITEMS.register("timestuck_door",
+            ()->new DoubleHighBlockItem(BossBlocks.TIMESTUCK_DOOR.get(), new Item.Properties()));
+
+    public static final Supplier<Item> TIMESTUCK_GLASS_BLOCK = ITEMS.register("timestuck_glass_block",
+            ()->new BlockItem(BossBlocks.TIMESTUCK_GLASS_BLOCK.get(), new Item.Properties()));
+
+    public static final Supplier<Item> TIMESTUCK_GLASS_PANE = ITEMS.register("timestuck_glass_pane",
+            ()->new BlockItem(BossBlocks.TIMESTUCK_GLASS_PANE.get(), new Item.Properties()));
+
     public static final Supplier<Item> TIMESTUCK_BUTTON = ITEMS.register("timestuck_button",
             ()->new BlockItem(BossBlocks.TIMESTUCK_BUTTON.get(), new Item.Properties()));
 
@@ -104,6 +113,9 @@ public class BossItems {
 
     public static final Supplier<Item> TIMESTUCK_LANTERN = ITEMS.register("timestuck_lantern",
             ()->new BlockItem(BossBlocks.TIMESTUCK_LANTERN.get(), new Item.Properties()));
+
+    public static final Supplier<Item> TIMESTUCK_STREET_LANTERN = ITEMS.register("timestuck_street_lantern",
+            ()->new BlockItem(BossBlocks.TIMESTUCK_STREET_LANTERN.get(), new Item.Properties()));
 
     public static final Supplier<Item> TIMESTUCK_BRASS_BLOCK = ITEMS.register("timestuck_brass_block",
             ()->new BlockItem(BossBlocks.TIMESTUCK_BRASS_BLOCK.get(), new Item.Properties()));
@@ -192,9 +204,13 @@ public class BossItems {
                 event.accept(TIMESTUCK_SLAB.get());
                 event.accept(TIMESTUCK_FENCE.get());
                 event.accept(TIMESTUCK_FENCE_GATE.get());
+                event.accept(TIMESTUCK_DOOR.get());
+                event.accept(TIMESTUCK_GLASS_BLOCK.get());
+                event.accept(TIMESTUCK_GLASS_PANE.get());
                 event.accept(TIMESTUCK_BUTTON.get());
                 event.accept(TIMESTUCK_PRESSURE_PLATE.get());
                 event.accept(TIMESTUCK_LANTERN.get());
+                event.accept(TIMESTUCK_STREET_LANTERN.get());
                 event.accept(TIMESTUCK_BRASS_BLOCK.get());
                 event.accept(TIMESTUCK_BRASS_PLATE.get());
                 event.accept(GEBURAH_RESPITE_POINT.get());

@@ -1,0 +1,70 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "#pane",
+    "pane": "fdbosses:block/timestuck_glass_pane"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        0
+      ],
+      "to": [
+        9,
+        16,
+        7
+      ],
+      "faces": {
+        "up": {
+          "texture": "#pane",
+          "uv": [
+            0,
+            0,
+            2,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#pane",
+          "uv": [
+            0,
+            9,
+            2,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#pane",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "cullface": "north"
+        },
+        "west": {
+          "texture": "#pane",
+          "uv": [
+            16,
+            0,
+            9,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#pane",
+          "uv": [
+            9,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

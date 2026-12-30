@@ -1,0 +1,81 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "fdbosses:block/timestuck_glass_pane_post"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "fdbosses:block/timestuck_glass_pane_side",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "fdbosses:block/timestuck_glass_pane_end",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "fdbosses:block/timestuck_glass_pane_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "fdbosses:block/timestuck_glass_pane_end",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "fdbosses:block/timestuck_glass_pane_side_alt",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "fdbosses:block/timestuck_glass_pane_end",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "fdbosses:block/timestuck_glass_pane_side_alt",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "fdbosses:block/timestuck_glass_pane_end",
+        "y": 270
+      }
+    }
+  ]
+}

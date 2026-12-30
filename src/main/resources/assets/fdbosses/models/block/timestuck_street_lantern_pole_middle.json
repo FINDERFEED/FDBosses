@@ -1,0 +1,21 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"texture_size": [32, 32],
+	"textures": {
+		"0": "fdbosses:block/timestuck_street_lantern_down",
+		"particle": "fdbosses:block/timestuck_street_lantern_down"
+	},
+	"elements": [
+		{
+			"from": [7, 0, 7],
+			"to": [9, 16, 9],
+			"faces": {
+				"north": {"uv": [15, 5.333333, 16, 10.666667], "texture": "#0"},
+				"east": {"uv": [13, 5.333333, 14, 10.666667], "texture": "#0"},
+				"south": {"uv": [15, 5.333333, 16, 10.666667], "texture": "#0"},
+				"west": {"uv": [13, 5.333333, 14, 10.666667], "texture": "#0"}
+			}
+		}
+	]
+}

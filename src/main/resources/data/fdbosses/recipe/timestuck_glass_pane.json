@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "fdbosses:timestuck_glass_block"
+    }
+  },
+  "result": {
+    "id": "fdbosses:timestuck_glass_pane",
+    "count": 16
+  }
+}
