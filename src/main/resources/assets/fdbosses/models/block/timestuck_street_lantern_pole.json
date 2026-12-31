@@ -1,23 +1,90 @@
 {
 	"format_version": "1.9.0",
 	"credit": "Made with Blockbench",
-	"texture_size": [32, 32],
+	"texture_size": [
+		128,
+		128
+	],
 	"textures": {
-		"0": "fdbosses:block/timestuck_street_lantern_down",
-		"particle": "fdbosses:block/timestuck_street_lantern_down"
+		"0": "fdbosses:block/timestuck_street_lantern",
+		"particle": "#0"
 	},
 	"elements": [
 		{
-			"from": [7, -16, 7],
-			"to": [9, 32, 9],
-			"rotation": {"angle": 0, "axis": "y", "origin": [0, -16, 0]},
+			"from": [
+				7,
+				-16,
+				7
+			],
+			"to": [
+				9,
+				32,
+				9
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					0,
+					-16,
+					0
+				]
+			},
 			"faces": {
-				"north": {"uv": [15, 0, 16, 16], "texture": "#0"},
-				"east": {"uv": [13, 0, 14, 16], "texture": "#0"},
-				"south": {"uv": [15, 0, 16, 16], "texture": "#0"},
-				"west": {"uv": [13, 0, 14, 16], "texture": "#0"},
-				"up": {"uv": [15, 1, 14, 0], "texture": "#0"},
-				"down": {"uv": [15, 0, 14, 1], "texture": "#0"}
+				"north": {
+					"uv": [
+						0.25,
+						2.875,
+						0.5,
+						9.375
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						0.0,
+						2.875,
+						0.25,
+						9.375
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						0.75,
+						2.875,
+						1.0,
+						9.375
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0.5,
+						2.875,
+						0.75,
+						9.375
+					],
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						0.5,
+						2.875,
+						0.25,
+						2.625
+					],
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						0.75,
+						2.625,
+						0.5,
+						2.875
+					],
+					"texture": "#0"
+				}
 			}
 		}
 	]

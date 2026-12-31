@@ -1,64 +1,116 @@
 {
   "variants": {
-    "part=down": {
-      "model": "fdbosses:block/timestuck_street_lantern_down"
+    "part=down,facing=south": {
+      "model": "fdbosses:block/timestuck_street_lantern_down",
+      "y": 270
     },
-    "part=pole_bottom": {
-      "model": "fdbosses:block/timestuck_street_lantern_pole_bottom"
+    "part=down,facing=west": {
+      "model": "fdbosses:block/timestuck_street_lantern_down",
+      "y": 0
     },
-    "part=pole_middle": {
-      "model": "fdbosses:block/timestuck_street_lantern_pole_middle"
+    "part=down,facing=north": {
+      "model": "fdbosses:block/timestuck_street_lantern_down",
+      "y": 90
     },
-    "part=pole_top": {
-      "model": "fdbosses:block/timestuck_street_lantern_pole_top"
+    "part=down,facing=east": {
+      "model": "fdbosses:block/timestuck_street_lantern_down",
+      "y": 180
+    },
+    "part=pole_bottom,facing=south": {
+      "model": "fdbosses:block/timestuck_street_lantern_pole_bottom",
+      "y": 270
+    },
+    "part=pole_bottom,facing=west": {
+      "model": "fdbosses:block/timestuck_street_lantern_pole_bottom",
+      "y": 0
+    },
+    "part=pole_bottom,facing=north": {
+      "model": "fdbosses:block/timestuck_street_lantern_pole_bottom",
+      "y": 90
+    },
+    "part=pole_bottom,facing=east": {
+      "model": "fdbosses:block/timestuck_street_lantern_pole_bottom",
+      "y": 180
+    },
+    "part=pole_middle,facing=south": {
+      "model": "fdbosses:block/timestuck_street_lantern_pole_middle",
+      "y": 270
+    },
+    "part=pole_middle,facing=west": {
+      "model": "fdbosses:block/timestuck_street_lantern_pole_middle",
+      "y": 0
+    },
+    "part=pole_middle,facing=north": {
+      "model": "fdbosses:block/timestuck_street_lantern_pole_middle",
+      "y": 90
+    },
+    "part=pole_middle,facing=east": {
+      "model": "fdbosses:block/timestuck_street_lantern_pole_middle",
+      "y": 180
+    },
+    "part=pole_top,facing=south": {
+      "model": "fdbosses:block/timestuck_street_lantern_pole_top",
+      "y": 270
+    },
+    "part=pole_top,facing=west": {
+      "model": "fdbosses:block/timestuck_street_lantern_pole_top",
+      "y": 0
+    },
+    "part=pole_top,facing=north": {
+      "model": "fdbosses:block/timestuck_street_lantern_pole_top",
+      "y": 90
+    },
+    "part=pole_top,facing=east": {
+      "model": "fdbosses:block/timestuck_street_lantern_pole_top",
+      "y": 180
     },
     "part=up,facing=south": {
       "model": "fdbosses:block/timestuck_street_lantern_up",
-      "y": 0
+      "y": 270
     },
     "part=up,facing=west": {
       "model": "fdbosses:block/timestuck_street_lantern_up",
-      "y": 90
+      "y": 0
     },
     "part=up,facing=north": {
       "model": "fdbosses:block/timestuck_street_lantern_up",
-      "y": 180
+      "y": 90
     },
     "part=up,facing=east": {
       "model": "fdbosses:block/timestuck_street_lantern_up",
-      "y": 270
+      "y": 180
     },
     "part=up_next,facing=south": {
       "model": "fdbosses:block/timestuck_street_lantern_up_next",
-      "y": 0
+      "y": 270
     },
     "part=up_next,facing=west": {
       "model": "fdbosses:block/timestuck_street_lantern_up_next",
-      "y": 90
+      "y": 0
     },
     "part=up_next,facing=north": {
       "model": "fdbosses:block/timestuck_street_lantern_up_next",
-      "y": 180
+      "y": 90
     },
     "part=up_next,facing=east": {
       "model": "fdbosses:block/timestuck_street_lantern_up_next",
-      "y": 270
+      "y": 180
     },
     "part=up_next_next,facing=south": {
       "model": "fdbosses:block/timestuck_street_lantern_up_next_next",
-      "y": 0
+      "y": 270
     },
     "part=up_next_next,facing=west": {
       "model": "fdbosses:block/timestuck_street_lantern_up_next_next",
-      "y": 90
+      "y": 0
     },
     "part=up_next_next,facing=north": {
       "model": "fdbosses:block/timestuck_street_lantern_up_next_next",
-      "y": 180
+      "y": 90
     },
     "part=up_next_next,facing=east": {
       "model": "fdbosses:block/timestuck_street_lantern_up_next_next",
-      "y": 270
+      "y": 180
     }
   }
 }

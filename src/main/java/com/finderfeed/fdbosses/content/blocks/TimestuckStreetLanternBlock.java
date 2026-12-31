@@ -29,11 +29,11 @@ public class TimestuckStreetLanternBlock extends MultiblockBlock {
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
 
     private static final VoxelShape BASE = Shapes.or(
-            Block.box(6, 0, 6, 10, 10, 10),
-            Block.box(6.5, 10, 6.5, 9.5, 16, 9.5)
+            Block.box(6, 0, 6, 10, 14, 10),
+            Block.box(7, 14, 7, 9, 16, 9)
     );
     private static final VoxelShape POLE = Block.box(7, 0, 7, 9, 16, 9);
-    private static final VoxelShape JOINT = Block.box(6.5, -0.5, 6.5, 9.5, 2.5, 9.5);
+    private static final VoxelShape JOINT = Block.box(7, 0, 7, 9, 4, 9);
 
     public TimestuckStreetLanternBlock() {
         super(Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().pushReaction(PushReaction.BLOCK), TimestuckStreetLanternBlock::createShape);
@@ -69,7 +69,7 @@ public class TimestuckStreetLanternBlock extends MultiblockBlock {
         return switch (state.getValue(PART)){
             case DOWN -> BASE;
             case POLE_BOTTOM, POLE_MIDDLE, POLE_TOP -> POLE;
-            case UP -> Shapes.or(JOINT, beam(facing, 0, 11));
+            case UP -> Shapes.or(JOINT, beam(facing, 0, 7));
             case UP_NEXT, UP_NEXT_NEXT -> beam(facing, 0, 16);
         };
     }

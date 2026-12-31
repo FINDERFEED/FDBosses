@@ -1,35 +1,27 @@
 {
-	"format_version": "26.3",
-	"credit": "Made with Blockbench",
 	"render_type": "minecraft:cutout",
-	"texture_size": [128, 128],
 	"textures": {
-		"0": "fdbosses:block/timestuck_street_lantern_up",
-		"particle": "fdbosses:block/timestuck_street_lantern_up"
+		"lantern": "fdbosses:block/timestuck_street_lantern",
+		"particle": "#lantern"
 	},
 	"elements": [
 		{
-			"from": [7, 0, 0],
-			"to": [9, 2, 16],
+			"from": [0, 0, 7],
+			"to": [16, 2, 9],
 			"faces": {
-				"north": {"uv": [4, 10.5, 4.25, 10.75], "texture": "#0"},
-				"east": {"uv": [2, 12, 4, 12.25], "texture": "#0"},
-				"south": {"uv": [8.25, 10.5, 8.5, 10.75], "texture": "#0"},
-				"west": {"uv": [4, 12, 6, 12.25], "texture": "#0"},
-				"up": {"uv": [1.375, 14, 1.125, 12], "texture": "#0"},
-				"down": {"uv": [1.625, 12, 1.375, 14], "texture": "#0"}
+				"north": {"uv": [0.25, 2.375, 2.25, 2.625], "texture": "#lantern"},
+				"south": {"uv": [8.75, 2.375, 10.75, 2.625], "texture": "#lantern"},
+				"east": {"uv": [0, 2.375, 0.25, 2.625], "texture": "#lantern"},
+				"up": {"uv": [2.25, 2.375, 0.25, 2.125], "texture": "#lantern"},
+				"down": {"uv": [7.375, 2.125, 5.375, 2.375], "texture": "#lantern"}
 			}
 		},
 		{
-			"from": [8, -7, 1],
-			"to": [8, 9, 16],
+			"from": [0, -16, 8],
+			"to": [16, 7, 8],
 			"faces": {
-				"north": {"uv": [4.5, 4.5, 4.5, 6.5], "texture": "#0"},
-				"east": {"uv": [3.625, 4.5, 4.125, 6.5], "texture": "#0"},
-				"south": {"uv": [9, 4.5, 9, 6.5], "texture": "#0"},
-				"west": {"uv": [4.875, 4.5, 5.375, 6.5], "texture": "#0"},
-				"up": {"uv": [4.5, 4.5, 4.5, 0], "texture": "#0"},
-				"down": {"uv": [4.5, 0, 4.5, 4.5], "texture": "#0"}
+				"north": {"uv": [0, 9.375, 2, 12.25], "texture": "#lantern"},
+				"south": {"uv": [2, 9.375, 0, 12.25], "texture": "#lantern"}
 			}
 		}
 	]
